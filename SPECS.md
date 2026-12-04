@@ -185,7 +185,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 - [x] S10 (Low) `secrets.choice` بدل `random.choices`
   - Done: ما في `import random` بـ `app/`، و test الطول والحروف (0.5) passing بدون تعديل.
 
-- [ ] S11 (Low) حدود على `process_request`
+- [x] S11 (Low) حدود على `process_request`
   - الشغل: `chunck_size > 0`، و `overlap_size >= 0`، و `overlap_size < chunck_size`، و `file_id` طوله ≤ 255. اسم الـ field ما بيتغيّر.
   - **السلوك اللي بيتغيّر:** 422 بدل 500 للـ input الغلط.
   - Done: tests جديدة لكل حد، و tests الـ process الباقية passing.

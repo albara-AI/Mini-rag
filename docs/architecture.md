@@ -70,7 +70,8 @@ flowchart LR
 | `validate_project_id` | `app/routers/data_routers.py` | dependency: `project_id` لازم يكون `isalnum()`، وإلا 422 قبل أي DB أو disk |
 | `upload_file` | `app/routers/data_routers.py` | `POST /api/v1/data/upload/{project_id}`: بيعمل validate وبيحفظ الملف وبيسجّل asset. بيرجع `file_id` و `asset_id` و `project_id` |
 | `process_endpoint` | `app/routers/data_routers.py` | `POST /api/v1/data/process/{project_id}`: ملف واحد (`file_id`) بيتقسّم chunks، وبيتخزن، مع `do_reset` اختياري |
-| `process_request` (schema) | `app/routers/schemes/data_schemes.py` | `file_id` (إلزامي)، `chunck_size=100`، `overlap_size=20`، `do_reset=0` |
+| `process_request` (schema) | `app/routers/schemes/data_schemes.py` | `file_id` (إلزامي، ≤ 255)، `chunck_size=100` (> 0)، `overlap_size=20` (≥ 0)، `do_reset=0` |
+| `process_request.validate_overlap_smaller_than_chunk` | `app/routers/schemes/data_schemes.py` | `overlap_size` لازم يكون أصغر من `chunck_size`، وإلا 422 |
 
 ### 2.2 Controllers
 **المسؤولية:** الـ business logic (الملفات والـ chunking).
