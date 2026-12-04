@@ -24,3 +24,18 @@
 ---
 
 <!-- أول entry بيبلش من هون -->
+
+### 2026-12-04 — 0.1 إرجاع db_schemes للـ git
+- **Item:** 0.1 إرجاع `app/models/db_schemes/` للـ git
+- **Files:** `app/models/.gitignore` (فضي)، `app/models/db_schemes/{__init__,project,data_chunk,assite}.py` (انضافوا للـ git)
+- **Functions:** ما في
+- **Why:** الـ schemas كانوا ignored، فأي clone للـ repo كان رح يوقع، وما كنا نقدر نعمل commit لتعديلاتهم
+- **Tests:** ما في suite لسا (Unit 0). `git status --short --ignored app/models` ما بيطلع `!!` على `db_schemes`
+- **Security:** ok (الملفات ما فيها secrets)
+- **Notes:** خليت `app/models/.gitignore` فاضي بدل ما أحذفه (حذف الملفات ممنوع بالـ harness). بتقدر تحذفه إنت
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: سطر `db_schemes` بـ `.gitignore` كان مخبّي ملفات الكود المهمة عن الـ git.
+  - ليش هيك: الـ `.gitignore` للأشياء اللي بتتولّد أو السرية (venv، .env، data)، مش للكود. أي ملف `.py` بيستورده الكود لازم يكون tracked.
+  - اقرأ: `app/models/.gitignore`، بعدين `git log --stat -1`
+  - جرّب: `git ls-files app/models/db_schemes`
+

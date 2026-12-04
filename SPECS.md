@@ -36,7 +36,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 
 ## Unit 0 — تجهيز الـ tests (قبل أي تعديل تاني)
 
-- [ ] 0.1 إرجاع `app/models/db_schemes/` للـ git
+- [x] 0.1 إرجاع `app/models/db_schemes/` للـ git
   - الشغل: احذف سطر `db_schemes` من `app/models/.gitignore`، وأضف `project.py` و `data_chunk.py` و `assite.py` و `__init__.py` للـ git.
   - Done: `git log --stat -1` بيطلع الـ 4 ملفات كـ new files، و `git status --short --ignored app/models` ما بيطلع `db_schemes` كـ ignored (`!!`).
 

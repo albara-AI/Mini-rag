@@ -117,7 +117,7 @@ flowchart LR
 
 | Class | File | الوظيفة |
 |---|---|---|
-| `Project` + `validate_project_id` + `get_index` | `app/models/db_schemes/project.py` | `project_id` لازم يكون alphanumeric، و unique index. ⚠️ الفولدر ignored بالـ git |
+| `Project` + `validate_project_id` + `get_index` | `app/models/db_schemes/project.py` | `project_id` لازم يكون alphanumeric، و unique index |
 | `Asset` + `get_index` | `app/models/db_schemes/assite.py` | asset + unique على (project, name)، و `asset_pushed_at` = now UTC |
 | `DataChunk` + `get_index` | `app/models/db_schemes/data_chunk.py` | chunk (`text`، `metadata`، `order`، `project_id`) |
 | `data_base_enums` | `app/models/enums/data_base_enums.py` | `projects`، `chunks`، `assets` |
