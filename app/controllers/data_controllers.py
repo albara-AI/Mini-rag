@@ -1,3 +1,4 @@
+"""Data controller: validation and naming of uploaded files."""
 from .base_controllers import base_controllers
 from fastapi import UploadFile 
 from app.models import responses_signal
@@ -12,12 +13,24 @@ SUPPORTED_EXTENSIONS = {extension.value for extension in procces_enums}
 
 
 class data_controllers(base_controllers):
-    
+    """
+    Purpose: Business logic for uploaded files (validation, safe unique names).
+    """
     def __init__(self):
+        """
+        Purpose: Load base settings and the MB-to-bytes factor used for size checks.
+        """
         super().__init__()
         self.size_scale = (1024 * 1024)
         
     def validate_upload_file(self, file : UploadFile):
+        """
+        Purpose: Decide whether an uploaded file may be stored.
+        Args:
+            file: uploaded file with client content type, name and size.
+        Returns:
+            (True, file_upload_success) when valid, otherwise (False, file_type_not_supported | file_size_exceeded).
+        """
         if file.content_type not in self.app_settings.FILE_ALLOWED_TYPES:
             return False, responses_signal.FILE_TYPE_NOT_SUPPORTED.value
 
@@ -56,6 +69,14 @@ class data_controllers(base_controllers):
     
     def generate_unique_filepath(self, orig_file_name: str, project_id: str):
 
+        """
+        Purpose: Build a not-yet-used path "<random>_<clean name>" inside the project folder.
+        Args:
+            orig_file_name: client file name.
+            project_id: project the file belongs to (folder is created if missing).
+        Returns:
+            (absolute file path, file id) where file id is the stored file name.
+        """
         random_key = self.generate_random_string()
         project_path = project_controllers().get_project_path(project_id=project_id)
 
@@ -80,6 +101,13 @@ class data_controllers(base_controllers):
     def get_clean_file_name(self, orig_file_name: str):
 
         # remove any special characters, except underscore and .
+        """
+        Purpose: Strip every character except word characters and dots from a file name.
+        Args:
+            orig_file_name: client file name.
+        Returns:
+            Cleaned name (spaces and symbols removed, Unicode letters kept).
+        """
         cleaned_file_name = re.sub(r'[^\w.]', '', orig_file_name.strip())
 
         return cleaned_file_name
