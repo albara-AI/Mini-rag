@@ -338,7 +338,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
     - أمر طول الـ functions بيطلع فاضي لكل `app/`.
     - tests 0.7 passing.
 
-- [ ] 4.10 تسجيل الملاحظات اللي برا النطاق بـ `docs/tech-debt-tracker.md` (🔴)
+- [x] 4.10 تسجيل الملاحظات اللي برا النطاق بـ `docs/tech-debt-tracker.md` (🔴)
   - الملاحظات:
     - `langchain-community` sunset
     - API § 6 (الـ format، و 201، وقيم signals فيها مسافات)

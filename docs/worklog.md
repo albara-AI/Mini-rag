@@ -25,6 +25,26 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 4.10 تسجيل الملاحظات اللي برا النطاق
+- **Item:** 4.10 تسجيل الملاحظات اللي برا النطاق بـ `docs/tech-debt-tracker.md` (🔴)
+- **Files:** `docs/tech-debt-tracker.md` (TD-005 لـ TD-009)
+- **Functions:** ما في
+- **Why:** هدول أشياء بتغيّر السلوك أو بدها قرار، فما بتنعمل بـ refactor، بس لازم ما تنتسى
+- **Tests:** `.venv/bin/pytest -q` → 134 passed
+- **Security:** TD-005 (`langchain-community` sunset) بيأثر على الأمان على المدى البعيد
+- **Notes:** الـ 5 entries:
+  - TD-005: `langchain-community` sunset
+  - TD-006: API § 6، ومعه ملاحظات لقيتها خلال الشغل (3 أشكال errors، و 500 للملف المفقود، والـ project بينعمل قبل الـ validation)
+  - TD-007: `on_event`
+  - TD-008: `exclude_none` مقابل `exclude_unset`
+  - TD-009: side effect بـ `get_project_path`
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ tech-debt tracker هو "قائمة الأشياء اللي شفناها وقررنا ما نصلّحها هلأ"، مع السبب والحل.
+  - ليش هيك: بالـ refactor مهم ما نصلّح كل اشي بنشوفه، وإلا السلوك بيتغيّر بدون ما حدا يقرر. التسجيل بيخلي القرار إلك.
+  - اقرأ: `docs/tech-debt-tracker.md` (من TD-001 لـ TD-009)
+  - جرّب: —
+
+
 ### 2026-12-04 — 4.9 منطق الـ process انتقل للـ controller
 - **Item:** 4.9 نقل منطق الـ process من الـ route لـ `process_controllers`
 - **Files:** `app/controllers/process_controllers.py`، `app/routers/data_routers.py`، `tests/controllers/test_process_controllers_use_case.py` (جديد)، `docs/architecture.md` (الـ flow والطبقات انرسموا من جديد)
