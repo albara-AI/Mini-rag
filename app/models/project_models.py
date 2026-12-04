@@ -1,70 +1,47 @@
-from motor.motor_asyncio import AsyncIOMotorDatabase
-
+"""Project repository: CRUD for the projects collection."""
 from .base_data_model import base_data_model
 from .db_schemes.project import Project
 from .enums.data_base_enums import data_base_enums
-from bson.objectid import ObjectId
 
 class project_model(base_data_model):
+    """
+    Purpose: Data access for projects (collection "projects").
+    """
+    collection_name = data_base_enums.COLLECTION_PROJECT_NAME.value
+    schema_class = Project
 
-    def __init__(self, db_client: AsyncIOMotorDatabase):
-        super().__init__(db_client=db_client)
-        self.collection = self.db_client[data_base_enums.COLLECTION_PROJECT_NAME.value]
-    
-    @classmethod    
-    async def create_instance(cls, db_client: AsyncIOMotorDatabase):
-        instance = cls(db_client)
-        await instance.init_collection()
-        return instance
-        
-        
-    async def init_collection(self,):
-        all_collection = await self.db_client.list_collection_names()
-        if data_base_enums.COLLECTION_PROJECT_NAME.value not in all_collection:
-            self.collection = self.db_client[data_base_enums.COLLECTION_PROJECT_NAME.value]
-            indexes = Project.get_index()
-            for index in indexes:
-                await self.collection.create_index(
-                    index["key"],
-                    name = index["name"],
-                    unique = index["unique"]
-                )
-    async def create_project(self, project: Project):
+    async def create_project(self, project: Project) -> Project:
+        """
+        Purpose: Insert a project document.
+        Args:
+            project: project to store (id is ignored).
+        Returns:
+            The same project with its new Mongo id set.
+        """
         result = await self.collection.insert_one(
-            project.model_dump(by_alias=True, exclude_none=True)  ## same project.dict()
+            # exclude_none drops the empty _id so Mongo generates one.
+            project.model_dump(by_alias=True, exclude_none=True)
         )
         project.id = result.inserted_id
         return project
     
-    async def get_project_or_create_one(self, project_id : str):
+    async def get_project_or_create_one(self, project_id : str) -> Project:
+        """
+        Purpose: Fetch a project by its public id, creating it when missing.
+        Args:
+            project_id: alphanumeric public project id.
+        Returns:
+            The stored Project (with id).
+        Raises:
+            pydantic.ValidationError: if project_id is not alphanumeric.
+        """
         record = await self.collection.find_one (
             {"project_id" : project_id}
         )
         
         if record is None:
-            #create new project
             project = Project(project_id=project_id)
             project = await self.create_project(project=project)
             
             return project
         return Project(**record)
-
-    async def get_all_projects(self, page: int=1, page_size: int=10):
-
-        # count total number of documents
-        total_documents = await self.collection.count_documents({})
-
-        # calculate total number of pages
-        total_pages = total_documents // page_size
-        if total_documents % page_size > 0:
-            total_pages += 1
-
-        cursor = self.collection.find().skip( (page-1) * page_size ).limit(page_size)
-        projects = []
-        async for document in cursor:
-            projects.append(
-                Project(**document)
-            )
-
-        return projects, total_pages
-        
