@@ -74,3 +74,11 @@
   1. **API key بـ header** (`X-API-Key`) عن طريق FastAPI dependency، والمفتاح بالـ `.env`. أبسط اشي، ومناسب لو الـ API داخلي لتطبيق واحد.
   2. **JWT (OAuth2 password / bearer)** مع collection `users`، وحقل `owner_id` على الـ `projects`، وفحص الـ ownership بكل endpoint. ضروري لو في أكتر من مستخدم.
 - **لما تنحل:** item جديد بـ `SPECS.md`، وبيشمل tests للـ 401 و 403 (مستخدم بيحاول يوصل project مش إله).
+
+### TD-003 — ما في rate limiting (S8، Medium)
+- **الحالة:** 🔴 بيستنى قرار المستخدم. ما في كود، لأنه بدّه dependency جديدة أو إعداد infrastructure.
+- **المشكلة:** `/api/v1/data/upload/*` (disk + DB) و `/api/v1/data/process/*` (CPU للـ PDF parsing والـ chunking، و bulk writes) ما عليهم أي حد للطلبات. client واحد بيقدر يعبّي الـ disk أو يوقّف السيرفر.
+- **الخيارات:**
+  1. **`slowapi`** (limiter فوق FastAPI، مثلاً `10/minute` لكل IP على الـ upload و `5/minute` على الـ process). بيحتاج package جديد، و storage (memory أو Redis) إذا في أكتر من worker.
+  2. **Reverse proxy** (nginx `limit_req` أو Traefik) قدّام الـ app. ما بيحتاج كود، بس بدّه deployment.
+- **لما تنحل:** item جديد بـ `SPECS.md` مع tests للـ 429.
