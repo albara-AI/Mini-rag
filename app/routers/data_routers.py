@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, Depends, UploadFile, status, Request
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, UploadFile, status, Request
 from fastapi.responses import JSONResponse
 from app.helpers.config import get_settings, Settings
 from app.controllers import data_controllers, project_controllers
@@ -33,8 +33,26 @@ data_router = APIRouter(
 logger = logging.getLogger("uvicorn.error")
 
 
+def validate_project_id(project_id: str) -> str:
+    """
+    Purpose: Reject project ids that are not alphanumeric before they reach the filesystem or DB.
+    Args:
+        project_id: path parameter from the URL.
+    Returns:
+        The same project_id when valid.
+    Raises:
+        HTTPException: 422 when project_id is not alphanumeric (same rule as the Project schema).
+    """
+    if not project_id.isalnum():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="project_id must be alphanumeric",
+        )
+    return project_id
+
+
 @data_router.post("/upload/{project_id}")
-async def upload_file(request : Request, project_id : str , file : UploadFile,
+async def upload_file(request : Request, file : UploadFile, project_id : str = Depends(validate_project_id),
                        app_settings : Settings = Depends(get_settings)):  # all info comming and carries the app from main
 
     ProjectModel = await project_model.create_instance(
@@ -106,7 +124,7 @@ async def upload_file(request : Request, project_id : str , file : UploadFile,
     )
     
 @data_router.post("/process/{project_id}")
-async def process_endpoint(request: Request, project_id: str, process_request: process_request):
+async def process_endpoint(request: Request, process_request: process_request, project_id: str = Depends(validate_project_id)):
     file_id = process_request.file_id
     chunck_size = process_request.chunck_size
     overlap_size = process_request.overlap_size

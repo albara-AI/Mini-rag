@@ -154,7 +154,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: entry 🔴 بـ `docs/tech-debt-tracker.md` فيها الخيارات، و `# TECH-DEBT` comment فوق `data_router`. **بدون كود auth.**
   - Done: الـ entry موجودة ومكتوب إنها بتستنى قرار المستخدم.
 
-- [ ] S4 (Medium) validation لـ `project_id` بالـ route + containment بـ `get_project_path`
+- [x] S4 (Medium) validation لـ `project_id` بالـ route + containment بـ `get_project_path`
   - الشغل:
     - dependency بالـ route بنفس قاعدة `Project` (`str.isalnum()`، عشان الـ ids العربية تضل مقبولة).
     - `get_project_path` بيرمي error إذا الـ path طالع برا `file_dir`.

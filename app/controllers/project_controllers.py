@@ -12,6 +12,9 @@ class project_controllers(base_controllers):
             self.file_dir, 
             project_id
         )
+        # Defense in depth: the folder must be a direct child of file_dir, whatever the caller validated.
+        if os.path.dirname(os.path.realpath(project_dir)) != os.path.realpath(self.file_dir):
+            raise ValueError("project_id resolves outside the files directory")
         os.makedirs(project_dir, exist_ok=True)
 
         return project_dir
