@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 3.2 docstrings للـ routers والـ schemas
+- **Item:** 3.2 `app/routers/` و `app/routers/schemes/`
+- **Files:** `app/routers/base_routers.py`، `app/routers/data_routers.py`، `app/routers/schemes/data_schemes.py`
+- **Functions:** docstrings لـ `welcome`، و `upload_file`، و `process_endpoint`، و class `process_request`، ومعهم module docstrings. و `validate_project_id` و `validate_overlap_smaller_than_chunk` كان إلهم docstrings من قبل
+- **Why:** `docs/rules.md` § 4
+- **Tests:** `.venv/bin/pytest -q` → 109 passed. `ruff --select D1xx` على `app/routers` → All checks passed، وكل docstring فيه `Purpose:`
+- **Security:** ok
+- **Notes:** FastAPI بيعرض docstring الـ route كـ description بـ `/docs` (OpenAPI). فصار الـ Swagger يشرح كل endpoint والـ responses تبعه
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: docstring الـ route بيكتب الـ status codes والـ bodies الممكنة، فاللي بيستعمل الـ API بيعرف شو يتوقع.
+  - ليش هيك: هيك الـ docs والكود بمكان واحد. لما يتغيّر الـ response، بتتغيّر الـ docstring بنفس الـ commit (`docs/rules.md` § 4).
+  - اقرأ: `app/routers/data_routers.py::upload_file`
+  - جرّب: `uvicorn main:app --reload` وافتح `http://localhost:8000/docs`
+
+
 ### 2026-12-04 — 3.1 docstrings للـ entry والـ config
 - **Item:** 3.1 `main.py` و `app/app_factory.py` و `app/helpers/config.py`
 - **Files:** `main.py`، `app/app_factory.py`، `app/helpers/config.py`

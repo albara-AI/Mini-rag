@@ -259,7 +259,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 > - `pytest -q` passing.
 
 - [x] 3.1 `main.py` و `app/app_factory.py` و `app/helpers/config.py`
-- [ ] 3.2 `app/routers/` و `app/routers/schemes/`
+- [x] 3.2 `app/routers/` و `app/routers/schemes/`
 - [ ] 3.3 `app/controllers/`
 - [ ] 3.4 `app/models/*.py` (الـ models والـ base)
 - [ ] 3.5 `app/models/db_schemes/` و `app/models/enums/`

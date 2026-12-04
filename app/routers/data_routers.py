@@ -1,3 +1,4 @@
+"""Data API router: upload files to a project and process them into stored chunks."""
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status, Request
 from fastapi.responses import JSONResponse
 from app.helpers.config import get_settings, Settings
@@ -47,6 +48,18 @@ def validate_project_id(project_id: str) -> str:
 @data_router.post("/upload/{project_id}")
 async def upload_file(request : Request, file : UploadFile, project_id : str = Depends(validate_project_id),
                        app_settings : Settings = Depends(get_settings)):
+    """
+    Purpose: POST /api/v1/data/upload/{project_id} - validate an uploaded file, save it in the project
+             folder and record it as an asset.
+    Args:
+        request: current request (gives access to app.db_client).
+        file: multipart file sent by the client.
+        project_id: alphanumeric project id from the URL (validated by validate_project_id).
+        app_settings: injected settings (read chunk size for streaming to disk).
+    Returns:
+        200 {"signal", "file_id", "asset_id", "project_id"} on success;
+        400 {"signal"} when validation or the disk write fails.
+    """
 
     ProjectModel = await project_model.create_instance(
         db_client=request.app.db_client
@@ -113,6 +126,17 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
     
 @data_router.post("/process/{project_id}")
 async def process_endpoint(request: Request, process_request: process_request, project_id: str = Depends(validate_project_id)):
+    """
+    Purpose: POST /api/v1/data/process/{project_id} - split one stored file into chunks and save them,
+             optionally replacing the project's existing chunks.
+    Args:
+        request: current request (gives access to app.db_client).
+        process_request: body with file_id, chunck_size, overlap_size and do_reset.
+        project_id: alphanumeric project id from the URL (validated by validate_project_id).
+    Returns:
+        200 {"signal", "inserted_chunks"} on success;
+        400 {"signal": "processing failed"} for unsafe/unsupported files or empty results.
+    """
     file_id = process_request.file_id
     chunck_size = process_request.chunck_size
     overlap_size = process_request.overlap_size
