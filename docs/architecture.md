@@ -16,7 +16,7 @@
 - Config: `.env` بالـ root (بينقرا من الـ CWD) عن طريق `app/helpers/config.py::Settings`
 - Test framework: pytest 8.3 + pytest-asyncio + mongomock-motor (`requirements-dev.txt`، `pytest.ini`)، و ruff للـ lint
 - Run command: `cd docker && docker compose up -d`، وبعدها من الـ root: `uvicorn main:app --reload`
-- Test command: `.venv/bin/pytest -q` من الـ root. ⏳ بيشتغل بعد Unit 0
+- Test command: `.venv/bin/pytest -q` من الـ root (الـ fixtures بـ `tests/conftest.py`: env vars وهمية، و mongomock-motor، و `tmp_path` بدل `app/assets/file`)
 
 ## 1. صورة الطبقات
 
