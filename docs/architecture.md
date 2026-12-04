@@ -94,6 +94,7 @@ flowchart LR
 | `data_controllers.has_supported_extension` | `app/controllers/data_controllers.py` | الامتداد (case-insensitive) لازم يكون من `procces_enums` |
 | `data_controllers.has_pdf_signature` | `app/controllers/data_controllers.py` | أول 5 bytes لازم يكونوا `%PDF-`، وبيرجّع مكان القراءة للبداية |
 | `data_controllers.generate_unique_filepath` | `app/controllers/data_controllers.py` | `<random>_<clean_name>` ما إله تكرار، وبيرجع `(path, file_id)` |
+| `data_controllers.build_file_id` | `app/controllers/data_controllers.py` | `"<random_key>_<clean_name>"` (الصيغة الوحيدة لاسم الملف المخزّن) |
 | `data_controllers.get_clean_file_name` | `app/controllers/data_controllers.py` | بيشيل أي حرف مش `\w` أو `.` |
 | `process_controllers.__init__` | `app/controllers/process_controllers.py` | بيحسب ويحفظ `project_path` |
 | `process_controllers.get_file_extention` | `app/controllers/process_controllers.py` | امتداد الـ `file_id` |
@@ -217,7 +218,7 @@ sequenceDiagram
 | `base_controllers.__init__` | `get_settings` | كل الـ controllers |
 | `validate_upload_file` | `has_supported_extension`، `has_pdf_signature` | `upload_file` |
 | `generate_random_string` | — | `generate_unique_filepath` |
-| `generate_unique_filepath` | `generate_random_string`، `get_clean_file_name`، `project_controllers.get_project_path` | `upload_file` |
+| `generate_unique_filepath` | `generate_random_string`، `get_clean_file_name`، `build_file_id`، `project_controllers.get_project_path` | `upload_file` |
 | `process_controllers.__init__` | `project_controllers.get_project_path` | `process_endpoint` |
 | `get_file_content` | `get_file_lodder` → `is_safe_file_id`، `get_file_extention` | `process_endpoint` |
 | `get_project_path` | `os.makedirs` | `generate_unique_filepath`، `process_controllers.__init__` |

@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 4.5 build_file_id
+- **Item:** 4.5 شيل تكرار `random_key + "_" + cleaned_file_name`
+- **Files:** `app/controllers/data_controllers.py`، `tests/controllers/test_data_controllers.py`، `docs/architecture.md`
+- **Functions:** أُضيفت `data_controllers.build_file_id`، وتعدّلت `generate_unique_filepath` (صارت أقصر، والـ path بينبني من `file_id`)
+- **Why:** نفس الـ concatenation كان مكتوب 3 مرات بنفس الـ function
+- **Tests:** `.venv/bin/pytest -q` → 117 passed. الـ tests القديمة (الشكل والـ collision) مرقت بدون تعديل. والـ 2 الجداد لـ `build_file_id`: happy و edge
+- **Security:** ok
+- **Notes:** —
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: أي "صيغة" (format) متكررة بتصير function، فلو بدك تغيّرها (مثلاً `-` بدل `_`) بتغيّرها بمكان واحد.
+  - ليش هيك: قبل، لو تغيّرت الصيغة بمكان ونسيت التاني، كان الـ path المفحوص يختلف عن الاسم اللي بيرجع، وهيك بيصير bug صعب تلاقيه.
+  - اقرأ: `app/controllers/data_controllers.py::generate_unique_filepath`
+  - جرّب: `.venv/bin/pytest -q -k "unique_filepath or build_file_id" -v`
+
+
 ### 2026-12-04 — 4.4 توحيد create_instance و init_collection
 - **Item:** 4.4 توحيد `create_instance` و `init_collection` بـ `base_data_model`
 - **Files:** `app/models/base_data_model.py`، `app/models/{project_models,assets_model,chunk_model}.py`، `tests/models/test_base_data_model.py` (جديد)، `docs/architecture.md`

@@ -69,7 +69,6 @@ class data_controllers(base_controllers):
         return header == PDF_SIGNATURE
     
     def generate_unique_filepath(self, orig_file_name: str, project_id: str) -> tuple[str, str]:
-
         """
         Purpose: Build a not-yet-used path "<random>_<clean name>" inside the project folder.
         Args:
@@ -80,25 +79,25 @@ class data_controllers(base_controllers):
         """
         random_key = self.generate_random_string()
         project_path = project_controllers().get_project_path(project_id=project_id)
-
-        cleaned_file_name = self.get_clean_file_name(
-            orig_file_name=orig_file_name
-        )   
-
-        new_file_path = os.path.join(
-            project_path,
-            random_key + "_" + cleaned_file_name
-        )
+        cleaned_file_name = self.get_clean_file_name(orig_file_name=orig_file_name)
+        file_id = self.build_file_id(random_key=random_key, cleaned_file_name=cleaned_file_name)
 
         # Random keys can collide; retry so an existing upload is never overwritten.
-        while os.path.exists(new_file_path):
-            random_key = self.generate_random_string()
-            new_file_path = os.path.join(
-                project_path,
-                random_key + "_" + cleaned_file_name
-            )
+        while os.path.exists(os.path.join(project_path, file_id)):
+            file_id = self.build_file_id(random_key=self.generate_random_string(), cleaned_file_name=cleaned_file_name)
 
-        return new_file_path, random_key + "_" + cleaned_file_name
+        return os.path.join(project_path, file_id), file_id
+
+    def build_file_id(self, random_key: str, cleaned_file_name: str) -> str:
+        """
+        Purpose: Join a random key and a cleaned name into the stored file name.
+        Args:
+            random_key: unique random prefix.
+            cleaned_file_name: output of get_clean_file_name.
+        Returns:
+            "<random_key>_<cleaned_file_name>".
+        """
+        return f"{random_key}_{cleaned_file_name}"
 
     def get_clean_file_name(self, orig_file_name: str) -> str:
 

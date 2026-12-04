@@ -178,3 +178,17 @@ def test_has_supported_extension_without_extension_is_false() -> None:
     Purpose: Edge case - a name without extension is not supported.
     """
     assert data_controllers().has_supported_extension(file_name="README") is False
+
+
+def test_build_file_id_joins_key_and_name() -> None:
+    """
+    Purpose: The stored name is "<key>_<name>".
+    """
+    assert data_controllers().build_file_id(random_key="abc123", cleaned_file_name="a.txt") == "abc123_a.txt"
+
+
+def test_build_file_id_with_empty_name_keeps_separator() -> None:
+    """
+    Purpose: Edge case - an empty cleaned name still yields "<key>_".
+    """
+    assert data_controllers().build_file_id(random_key="abc123", cleaned_file_name="") == "abc123_"
