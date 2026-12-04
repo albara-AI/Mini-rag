@@ -203,7 +203,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الأماكن: `base_routers.py` (`FastAPI`)، و `data_routers.py` (`FastAPI`)، و `data_controllers.py` (`FastAPI`، `APIRouter`، `Depends`)، و `project_controllers.py` (`UploadFile`، `responses_signal`)، و `base_controllers.py` (`Settings`)، و `base_data_model.py` (`Settings`)، و `project_models.py` (`ObjectId`).
   - Done: `.venv/bin/ruff check app --select F401` بيطلع 0.
 
-- [ ] 1.2 Dead code بـ `data_routers.py`
+- [x] 1.2 Dead code بـ `data_routers.py`
   - الشغل: احذف سطر `project_dir_path = ...` والـ import تبعه اللي صار مش مستعمل، و `_ =`.
   - Done: `ruff --select F401,F841` بيطلع 0، والملفات بتنحفظ بنفس المكان (0.7).
 

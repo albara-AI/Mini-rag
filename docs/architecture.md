@@ -173,7 +173,6 @@ sequenceDiagram
     alt invalid
         Route-->>Client: 400 file_type_not_supported | file_size_exceeded
     end
-    Route->>PJ: get_project_path (النتيجة مش مستعملة)
     Route->>DC: generate_unique_filepath → generate_random_string, get_clean_file_name, PJ.get_project_path
     Route->>Route: aiofiles write
     alt write error
@@ -213,7 +212,7 @@ sequenceDiagram
 | `reject_oversized_upload` | `is_upload_too_large` → `get_settings` | كل HTTP request |
 | `welcome` | `get_settings` | HTTP |
 | `validate_project_id` | — | `upload_file`، `process_endpoint` (Depends) |
-| `upload_file` | `project_model.*`، `data_controllers.validate_upload_file`، `generate_unique_filepath`، `project_controllers.get_project_path`، `assets_model.create_instance`، `create_project` | HTTP |
+| `upload_file` | `project_model.*`، `data_controllers.validate_upload_file`، `generate_unique_filepath`، `assets_model.create_instance`، `create_project` | HTTP |
 | `process_endpoint` | `project_model.*`، `process_controllers.get_file_content`، `process_file_contents`، `ChunkModel.create_instance`، `delete_chunks_by_project_id`، `insert_many_chunks` | HTTP |
 | `base_controllers.__init__` | `get_settings` | كل الـ controllers |
 | `validate_upload_file` | `has_supported_extension`، `has_pdf_signature` | `upload_file` |
@@ -221,7 +220,7 @@ sequenceDiagram
 | `generate_unique_filepath` | `generate_random_string`، `get_clean_file_name`، `project_controllers.get_project_path` | `upload_file` |
 | `process_controllers.__init__` | `project_controllers.get_project_path` | `process_endpoint` |
 | `get_file_content` | `get_file_lodder` → `is_safe_file_id`، `get_file_extention` | `process_endpoint` |
-| `get_project_path` | `os.makedirs` | `upload_file`، `generate_unique_filepath`، `process_controllers.__init__` |
+| `get_project_path` | `os.makedirs` | `generate_unique_filepath`، `process_controllers.__init__` |
 | `base_data_model.__init__` | `get_settings` | كل الـ models |
 | `*.create_instance` | `init_collection` → `<Schema>.get_index` | routes |
 | `get_project_or_create_one` | `create_project` | `upload_file`، `process_endpoint` |

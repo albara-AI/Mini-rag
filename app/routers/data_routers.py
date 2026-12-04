@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status, Request
 from fastapi.responses import JSONResponse
 from app.helpers.config import get_settings, Settings
-from app.controllers import data_controllers, project_controllers
+from app.controllers import data_controllers
 import os
 import aiofiles
 from app.models import responses_signal
@@ -75,9 +75,7 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
                 "signal" : result_signal
             }
         )
-    
 
-    project_dir_path = project_controllers().get_project_path(project_id=project_id)    
     file_path, file_id = data_controllers().generate_unique_filepath(
         orig_file_name=file.filename or "unnamed",
         project_id=project_id
@@ -167,9 +165,9 @@ async def process_endpoint(request: Request, process_request: process_request, p
         )
 
     if do_reset == 1:
-        _ = await Chunk_Model.delete_chunks_by_project_id(
-        project_id=project.id  # type: ignore
-     )
+        await Chunk_Model.delete_chunks_by_project_id(
+            project_id=project.id  # type: ignore
+        )
 
     file_chunk_record = [
         DataChunk(
