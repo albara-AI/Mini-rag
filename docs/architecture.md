@@ -109,12 +109,9 @@ flowchart LR
 | `project_model.__init__` / `create_instance` / `init_collection` | `app/models/project_models.py` | collection `projects` + indexes |
 | `project_model.create_project` | `app/models/project_models.py` | insert وبيرجع الـ project مع `id` |
 | `project_model.get_project_or_create_one` | `app/models/project_models.py` | find بالـ `project_id`، أو create |
-| `project_model.get_all_projects` | `app/models/project_models.py` | قائمة projects + `total_pages` (ما حدا بيستعملها) |
 | `assets_model.__init__` / `create_instance` / `init_collection` | `app/models/assets_model.py` | collection `assets` + indexes |
 | `assets_model.create_project` | `app/models/assets_model.py` | **insert لـ asset** (الاسم غلط) |
-| `assets_model.get_all_project_assets` | `app/models/assets_model.py` | raw docs لكل assets الـ project (ما حدا بيستعملها لهلأ) |
 | `ChunkModel.__init__` / `create_instance` / `init_collection` | `app/models/chunk_model.py` | collection `chunks` + indexes |
-| `ChunkModel.create_chunk` / `get_chunk` | `app/models/chunk_model.py` | chunk واحد (ما حدا بيستعملهم) |
 | `ChunkModel.insert_many_chunks` | `app/models/chunk_model.py` | `bulk_write` على batches كل وحدة 100، وبيرجع العدد |
 | `ChunkModel.delete_chunks_by_project_id` | `app/models/chunk_model.py` | حذف chunks الـ project، وبيرجع العدد |
 
@@ -222,4 +219,3 @@ sequenceDiagram
 | `base_data_model.__init__` | — | كل الـ models |
 | `*.create_instance` | `init_collection` → `<Schema>.get_index` | routes |
 | `get_project_or_create_one` | `create_project` | `upload_file`، `process_endpoint` |
-| `get_all_projects`، `get_all_project_assets`، `create_chunk`، `get_chunk` | — | (ولا حدا) |

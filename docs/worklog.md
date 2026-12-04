@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 1.6 حذف functions ما حدا بيستدعيها
+- **Item:** 1.6 ⚠️ Functions ما حدا بيستدعيها
+- **Files:** `app/models/project_models.py`، `app/models/chunk_model.py`، `app/models/assets_model.py`، `docs/architecture.md`
+- **Functions:** انحذفت `project_model.get_all_projects`، و `ChunkModel.create_chunk`، و `ChunkModel.get_chunk`، و `assets_model.get_all_project_assets`. وكمان import الـ `ObjectId` بـ `assets_model.py` اللي صار مش مستعمل
+- **Why:** ولا مكان بالكود بيستدعيهم (`docs/rules.md` § 3)
+- **Tests:** `.venv/bin/pytest -q` → 109 passed بدون تعديل. Grep على الأسماء الأربعة بـ `app/` فاضي
+- **Security:** ok. `get_all_project_assets` كان فيه `to_list(length=None)` بدون حد، وراح معه
+- **Notes:** ⚠️ إذا احتجتهم بحلقة جاية من الكورس، رجّعهم من الـ git: `git show e2fc1f6:app/models/project_models.py`. والأحسن ترجعهم مع tests
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: كود "يمكن نحتاجه بعدين" هو حشو. الـ git بيحفظه، فبتقدر ترجعه بأي وقت.
+  - ليش هيك: كل function موجودة لازم تنصان وتنفحص. والـ function اللي ما بتنستعمل بتخرب بصمت، متل `create_chunk` اللي كان فيه bug (`chunk._id`) بالنسخة الأصلية تبع الكورس.
+  - اقرأ: `git show HEAD --stat`
+  - جرّب: `git log -p -S get_all_projects -- app/models/project_models.py`
+
+
 ### 2026-12-04 — 1.5 حذف __init__ الفاضي
 - **Item:** 1.5 `project_controllers.__init__` (wrapper فاضي)
 - **Files:** `app/controllers/project_controllers.py`، `docs/architecture.md`

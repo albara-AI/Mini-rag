@@ -3,7 +3,6 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from .base_data_model import base_data_model
 from .db_schemes.assite import Asset
 from .enums.data_base_enums import data_base_enums
-from bson.objectid import ObjectId
 
 class assets_model(base_data_model):
 
@@ -36,17 +35,3 @@ class assets_model(base_data_model):
         )
         asset.id = result.inserted_id
         return asset
-    
-    
-    async def get_all_project_assets(self, asset_project_id: str | ObjectId):
-            return await self.collection.find(
-                {
-                    "asset_project_id": (
-                        ObjectId(asset_project_id)
-                        if isinstance(asset_project_id, str)
-                        else asset_project_id
-                    )
-                }
-            ).to_list(length=None)
-        
-            
