@@ -1,0 +1,64 @@
+# Tech Debt Tracker
+
+> التنازلات المقصودة والمعروفة. مش للعوائق المفاجئة (هديك مكانها `BLOCKED.md`).
+> - ✅ قرار دائم: ما تغيّره.
+> - ⏳ مؤقت بانتظار قرار: ما تبني فوقه.
+> - 🔴 debt بدّه تنظيف: ما تصلّحه هلأ، ولازم ينضاف لـ `SPECS.md` كـ item.
+>
+> ضيف comment بالكود عند كل نقطة debt: `# TECH-DEBT: see docs/tech-debt-tracker.md#<id>`
+
+## ✅ قرارات دائمة
+
+## ⏳ مؤقت بانتظار قرار
+
+### TD-001 — Unit 2: إعادة التسمية والنقل حسب `docs/rules.md` § 5 (بعد الحلقة 17)
+- **الحالة:** ⏳ مأجّلة لبعد الحلقة 17 من الكورس، بقرار من المستخدم (2026-12-04).
+- **ليش:** الأسماء الحالية لسا ماشية مع الكورس. النقل هلأ بيصعّب المتابعة مع الحلقات الجاية.
+- **لحد ذلك الوقت:** ممنوع تعمل rename أو نقل لأي ملف أو class أو function موجود. الكود الجديد بيتبع § 5 جوا الملفات الموجودة.
+- **لما تنفتح:** كل سطر تحت item لحاله بـ `SPECS.md`، مع تحديث كل الـ imports والـ tests و `docs/architecture.md`.
+- **المرجع الكامل:** `tasks/refactor-cleanup/specs.md` § 1
+
+**ملفات وفولدرات**
+- `app/routers/` → `app/routes/`، و `base_routers.py` → `base_routes.py`، و `data_routers.py` → `data_routes.py`
+- `app/routers/schemes/data_schemes.py` → `app/schemas/data_schema.py`
+- `app/helpers/config.py` → `app/core/config.py`
+- `app/controllers/{base,data,process,project}_controllers.py` → `*_controller.py`
+- `app/models/project_models.py` → `project_model.py`
+- `app/models/assets_model.py` → `asset_model.py`
+- `app/models/db_schemes/` → `db_schemas/`، و `assite.py` → `asset.py`
+- `app/models/enums/AssetTypeEnum.py` → `asset_type_enum.py`
+- `app/models/enums/data_base_enums.py` → `database_enum.py`
+- `app/models/enums/procces_enums.py` → `processing_enum.py`
+- `app/models/enums/responses_enums.py` → `response_signal_enum.py`
+
+**Classes (→ PascalCase)**
+- `base_controllers` → `BaseController`
+- `data_controllers` → `DataController`
+- `process_controllers` → `ProcessController`
+- `project_controllers` → `ProjectController`
+- `base_data_model` → `BaseDataModel`
+- `project_model` → `ProjectModel`
+- `assets_model` → `AssetModel`
+- `process_request` → `ProcessRequest`
+- `data_base_enums` → `DatabaseEnum`
+- `procces_enums` → `ProcessingEnum`
+- `responses_signal` → `ResponseSignal`
+
+**Functions و variables**
+- `get_file_extention` → `get_file_extension`
+- `get_file_lodder` → `get_file_loader`
+- `assets_model.create_project` → `create_asset`
+- `welcome` → `get_welcome`
+- `process_endpoint` → `process_project_file`
+- `startup_db_client` / `shutdown_db_client` → `connect_db_client` / `close_db_client`
+- Instances: `ProjectModel` / `ProcessRontrollers` / `Chunk_Model` → `project_model` / `process_controller` / `chunk_model`
+- `no_records` → `inserted_chunks_count`
+- `file_chunk_record` → `file_chunk_records`
+- `file_ex` → `file_extension`
+- `text_spliter` → `text_splitter`
+- `rec` → `record`
+- ⚠️ `chunck_size` → `chunk_size`: هاد field بالـ API، فتغييره **breaking change**. بدّه قرار لحاله (version جديدة أو alias).
+
+**Tests:** الـ test files اللي بتنعمل بـ Unit 0 بتاخد أسماء الملفات الحالية، وبتنقلب معها لما ينفتح هاد الـ entry.
+
+## 🔴 بدّه تنظيف

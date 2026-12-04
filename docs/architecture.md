@@ -1,0 +1,212 @@
+# Architecture
+
+> هاد الملف بيوصف **وين** بيعيش كل اشي، مش **كيف** بيشتغل (الكود هو المرجع).
+> Claude Code بيحدّثه بعد كل item بيضيف أو بيغيّر function أو طبقة أو ربط.
+> قاعدة: كل function هون لازم تكون موجودة بالكود، وكل public function بالكود لازم تكون هون.
+>
+> **الحالة:** معبّى حسب الـ working tree تبع `main` (`4e3de5e` + شغل الـ assets اللي مش committed)، قبل الـ refactor. كل المسارات نسبةً لـ root الـ repo.
+
+---
+
+## 0. Stack
+- Language: Python 3.10 (`mini-rag-env/` 3.10.12)
+- Framework: FastAPI 0.162.5 + Uvicorn 0.54.0
+- Database: MongoDB 8 (`docker/docker-compose.yaml`، image `mongo:8`، port `27017`، والبيانات بـ `docker/mongodb/`)، عن طريق Motor 3.7.1 (async)
+- Libraries: langchain-community 0.4.2 (`TextLoader`، `PyMuPDFLoader`)، langchain-text-splitters 1.1.3، PyMuPDF 1.24.3، pydantic 2 + pydantic-settings 2.15، aiofiles
+- Config: `.env` بالـ root (بينقرا من الـ CWD) عن طريق `app/helpers/config.py::Settings`
+- Test framework: pytest. ⏳ **مش مجهّز لهلأ** (Unit 0)
+- Run command: `cd docker && docker compose up -d`، وبعدها من الـ root: `uvicorn main:app --reload`. ⚠️ **هلأ بيوقع** بـ `ModuleNotFoundError: models` (بيتصلّح بـ item 0.2)
+- Test command: `.venv/bin/pytest -q` من الـ root. ⏳ بيشتغل بعد Unit 0
+
+## 1. صورة الطبقات
+
+```mermaid
+flowchart TD
+    MAIN[main.py] --> FAC[app/app_factory.py<br/>create_app + startup/shutdown]
+    FAC --> R[app/routers/<br/>base_routers, data_routers]
+    R --> SCH[app/routers/schemes/<br/>process_request]
+    R --> C[app/controllers/<br/>data, process, project, base]
+    R -. "violation: route ↔ model مباشرة" .-> M[app/models/<br/>project_model, assets_model, ChunkModel, base_data_model]
+    R --> CFG[app/helpers/config.py]
+    C --> CFG
+    M --> CFG
+    C --> FS[(Filesystem<br/>app/assets/file/&lt;project_id&gt;/)]
+    C --> LC[LangChain loaders + splitter]
+    M --> DBS[app/models/db_schemes/<br/>Project, Asset, DataChunk]
+    M --> ENUM[app/models/enums/]
+    C --> ENUM
+    M --> DB[(MongoDB<br/>projects, assets, chunks)]
+```
+
+> الخط المنقّط غلط حسب `docs/rules.md` § 2. تصليحه بـ Unit 4.
+
+---
+
+## 2. الطبقات وشو جوا كل وحدة
+
+### 2.0 App entry
+| Function | File | الوظيفة |
+|---|---|---|
+| `create_app` | `app/app_factory.py` | بيبني الـ `FastAPI` app، وبيسجّل الـ events، وبيضيف الـ routers |
+| `startup_db_client` (nested) | `app/app_factory.py` | بيفتح `AsyncIOMotorClient`، وبيحط `app.mongo_conn` و `app.db_client` |
+| `shutdown_db_client` (nested) | `app/app_factory.py` | بيسكّر الـ Mongo connection |
+| `app` | `main.py` | `create_app()`. هاد الـ target تبع uvicorn |
+
+### 2.1 Routes / API layer
+**المسؤولية:** يستقبل الـ request، ويعمل validate، ويستدعي الـ controller، ويرجع response.
+⚠️ هلأ `data_routers.py` فيه business logic ووصول مباشر للـ models.
+
+```mermaid
+flowchart LR
+    REQ([HTTP Request]) --> ROUTE[route function] --> CTRL[controller] --> RES([JSONResponse signal])
+    ROUTE -.-> MODEL[model مباشرة]
+```
+
+| Function | File | الوظيفة |
+|---|---|---|
+| `welcome` | `app/routers/base_routers.py` | `GET /api/v1/`: بيرجع `app_name` و `app_version` |
+| `upload_file` | `app/routers/data_routers.py` | `POST /api/v1/data/upload/{project_id}`: بيعمل validate وبيحفظ الملف وبيسجّل asset. بيرجع `file_id` و `asset_id` و `project_id` |
+| `process_endpoint` | `app/routers/data_routers.py` | `POST /api/v1/data/process/{project_id}`: ملف واحد (`file_id`) بيتقسّم chunks، وبيتخزن، مع `do_reset` اختياري |
+| `process_request` (schema) | `app/routers/schemes/data_schemes.py` | `file_id` (إلزامي)، `chunck_size=100`، `overlap_size=20`، `do_reset=0` |
+
+### 2.2 Controllers
+**المسؤولية:** الـ business logic (الملفات والـ chunking).
+
+```mermaid
+flowchart LR
+    BC[base_controllers<br/>settings + file_dir] --> DC[data_controllers]
+    BC --> PC[process_controllers]
+    BC --> PJ[project_controllers]
+    DC --> PJ
+    PC --> PJ
+```
+
+| Function | File | الوظيفة |
+|---|---|---|
+| `base_controllers.__init__` | `app/controllers/base_controllers.py` | بيحمّل الـ settings وبيحدد `file_dir` = `app/assets/file` |
+| `base_controllers.generate_random_string` | `app/controllers/base_controllers.py` | string عشوائي `[a-z0-9]` بطول 12 |
+| `data_controllers.__init__` | `app/controllers/data_controllers.py` | `size_scale` (MB → bytes) |
+| `data_controllers.validate_upload_file` | `app/controllers/data_controllers.py` | فحص النوع والحجم، وبيرجع `(is_valid, signal)`. ⚠️ الـ `is_valid` الفاشل string truthy (S1) |
+| `data_controllers.generate_unique_filepath` | `app/controllers/data_controllers.py` | `<random>_<clean_name>` ما إله تكرار، وبيرجع `(path, file_id)` |
+| `data_controllers.get_clean_file_name` | `app/controllers/data_controllers.py` | بيشيل أي حرف مش `\w` أو `.` |
+| `process_controllers.__init__` | `app/controllers/process_controllers.py` | بيحفظ `project_id` و `project_path` |
+| `process_controllers.get_file_extention` | `app/controllers/process_controllers.py` | امتداد الـ `file_id` |
+| `process_controllers.get_file_lodder` | `app/controllers/process_controllers.py` | `TextLoader` لـ `.txt` و `PyMuPDFLoader` لـ `.pdf`، و `None` للنوع غير المدعوم |
+| `process_controllers.get_file_content` | `app/controllers/process_controllers.py` | `loader.load()` أو `None` |
+| `process_controllers.process_file_contents` | `app/controllers/process_controllers.py` | تقسيم لـ chunks بـ `RecursiveCharacterTextSplitter` |
+| `project_controllers.__init__` | `app/controllers/project_controllers.py` | `super()` بس |
+| `project_controllers.get_project_path` | `app/controllers/project_controllers.py` | `file_dir/<project_id>`، وبيعمل الفولدر |
+
+### 2.3 Models / Repositories
+| Function | File | الوظيفة |
+|---|---|---|
+| `base_data_model.__init__` | `app/models/base_data_model.py` | `db_client` + settings |
+| `project_model.__init__` / `create_instance` / `init_collection` | `app/models/project_models.py` | collection `projects` + indexes |
+| `project_model.create_project` | `app/models/project_models.py` | insert وبيرجع الـ project مع `id` |
+| `project_model.get_project_or_create_one` | `app/models/project_models.py` | find بالـ `project_id`، أو create |
+| `project_model.get_all_projects` | `app/models/project_models.py` | قائمة projects + `total_pages` (ما حدا بيستعملها) |
+| `assets_model.__init__` / `create_instance` / `init_collection` | `app/models/assets_model.py` | collection `assets` + indexes |
+| `assets_model.create_project` | `app/models/assets_model.py` | **insert لـ asset** (الاسم غلط) |
+| `assets_model.get_all_project_assets` | `app/models/assets_model.py` | raw docs لكل assets الـ project (ما حدا بيستعملها لهلأ) |
+| `ChunkModel.__init__` / `create_instance` / `init_collection` | `app/models/chunk_model.py` | collection `chunks` + indexes |
+| `ChunkModel.create_chunk` / `get_chunk` | `app/models/chunk_model.py` | chunk واحد (ما حدا بيستعملهم) |
+| `ChunkModel.insert_many_chunks` | `app/models/chunk_model.py` | `bulk_write` على batches كل وحدة 100، وبيرجع العدد |
+| `ChunkModel.delete_chunks_by_project_id` | `app/models/chunk_model.py` | حذف chunks الـ project، وبيرجع العدد |
+
+**DB schemas و enums:**
+
+| Class | File | الوظيفة |
+|---|---|---|
+| `Project` + `validate_project_id` + `get_index` | `app/models/db_schemes/project.py` | `project_id` لازم يكون alphanumeric، و unique index. ⚠️ الفولدر ignored بالـ git |
+| `Asset` + `get_index` | `app/models/db_schemes/assite.py` | asset + unique على (project, name)، و `asset_pushed_at` = now UTC |
+| `DataChunk` + `get_index` | `app/models/db_schemes/data_chunk.py` | chunk (`text`، `metadata`، `order`، `project_id`) |
+| `data_base_enums` | `app/models/enums/data_base_enums.py` | `projects`، `chunks`، `assets` |
+| `AssetTypeEnum` | `app/models/enums/AssetTypeEnum.py` | `FILE = "file"` |
+| `procces_enums` | `app/models/enums/procces_enums.py` | `.txt`، `.pdf` |
+| `responses_signal` | `app/models/enums/responses_enums.py` | قيم الـ `signal` |
+
+### 2.4 External Stores / Clients
+ما في stores. الـ Mongo client بـ `app_factory.py`، والـ LangChain loaders بتنستعمل مباشرة من `process_controllers`.
+
+### 2.5 Helpers / Config
+| Function | File | الوظيفة |
+|---|---|---|
+| `Settings` | `app/helpers/config.py` | `APP_*`، `FILE_*`، `MONGODB_*` من `.env` |
+| `get_settings` | `app/helpers/config.py` | `Settings()` جديد بكل استدعاء |
+
+---
+
+## 3. الربط بين الـ functions (Call Graph)
+
+### Flow: `GET /api/v1/`
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Route as base_routers.py::welcome
+    participant Cfg as config.py::get_settings
+    Client->>Route: GET /api/v1/
+    Route->>Cfg: Depends(get_settings)
+    Route-->>Client: 200 {app_name, app_version}
+```
+
+### Flow: `POST /api/v1/data/upload/{project_id}`
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Route as data_routers.py::upload_file
+    participant PM as project_model
+    participant DC as data_controllers
+    participant PJ as project_controllers
+    participant AM as assets_model
+    Client->>Route: multipart file
+    Route->>PM: create_instance → get_project_or_create_one
+    Route->>DC: validate_upload_file (⚠️ دايماً truthy)
+    Route->>PJ: get_project_path (النتيجة مش مستعملة)
+    Route->>DC: generate_unique_filepath → generate_random_string, get_clean_file_name, PJ.get_project_path
+    Route->>Route: aiofiles write
+    alt write error
+        Route-->>Client: 400 file_upload_failed
+    end
+    Route->>AM: create_instance → create_project(Asset)
+    Route-->>Client: 200 {signal, file_id, asset_id, project_id}
+```
+
+### Flow: `POST /api/v1/data/process/{project_id}`
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Route as data_routers.py::process_endpoint
+    participant PM as project_model
+    participant PC as process_controllers
+    participant CM as ChunkModel
+    Client->>Route: process_request {file_id, chunck_size, overlap_size, do_reset}
+    Route->>PM: get_project_or_create_one
+    Route->>PC: get_file_content(file_id) → get_file_lodder → get_file_extention
+    Note over Route: None (نوع مش مدعوم) → 400 processing failed
+    Route->>PC: process_file_contents
+    Route->>CM: create_instance
+    opt do_reset == 1
+        Route->>CM: delete_chunks_by_project_id (قبل فحص النتيجة، B4)
+    end
+    Note over Route: chunks فاضية → 400 processing failed
+    Route->>CM: insert_many_chunks(DataChunk[])
+    Route-->>Client: 200 {signal, inserted_chunks}
+```
+
+### جدول الاعتماديات
+| Function | بتستدعي | بتنستدعى من |
+|---|---|---|
+| `create_app` | `get_settings` (بالـ startup)، الـ routers | `main.py` |
+| `welcome` | `get_settings` | HTTP |
+| `upload_file` | `project_model.*`، `data_controllers.validate_upload_file`، `generate_unique_filepath`، `project_controllers.get_project_path`، `assets_model.create_instance`، `create_project` | HTTP |
+| `process_endpoint` | `project_model.*`، `process_controllers.get_file_content`، `process_file_contents`، `ChunkModel.create_instance`، `delete_chunks_by_project_id`، `insert_many_chunks` | HTTP |
+| `base_controllers.__init__` | `get_settings` | كل الـ controllers |
+| `generate_random_string` | — | `generate_unique_filepath` |
+| `generate_unique_filepath` | `generate_random_string`، `get_clean_file_name`، `project_controllers.get_project_path` | `upload_file` |
+| `process_controllers.__init__` | `project_controllers.get_project_path` | `process_endpoint` |
+| `get_file_content` | `get_file_lodder` → `get_file_extention` | `process_endpoint` |
+| `get_project_path` | `os.makedirs` | `upload_file`، `generate_unique_filepath`، `process_controllers.__init__` |
+| `base_data_model.__init__` | `get_settings` | كل الـ models |
+| `*.create_instance` | `init_collection` → `<Schema>.get_index` | routes |
+| `get_project_or_create_one` | `create_project` | `upload_file`، `process_endpoint` |
+| `get_all_projects`، `get_all_project_assets`، `create_chunk`، `get_chunk` | — | (ولا حدا) |
