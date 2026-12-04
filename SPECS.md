@@ -271,7 +271,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
     - `encoding="utf-8"` تبع الـ `TextLoader`
     - ليش `do_reset == 1`
   - Done: كل مكان فوقه comment بسطر.
-- [ ] 3.7 `.env.example` فيه كل مفاتيح `Settings` بدون قيم
+- [x] 3.7 `.env.example` فيه كل مفاتيح `Settings` بدون قيم
   - Done: كل field بـ `Settings` موجود بـ `.env.example`، وما في قيم حقيقية.
 
 ---

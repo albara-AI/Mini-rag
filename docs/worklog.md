@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 3.7 .env.example كامل
+- **Item:** 3.7 `.env.example` فيه كل مفاتيح `Settings` بدون قيم
+- **Files:** `.env.example`
+- **Functions:** ما في
+- **Why:** كان فيه `APP_NAME` و `APP_VERSION` بس، فأي حدا بيعمل clone ما بيعرف شو لازم يعبّي، والـ app بيوقع بـ `ValidationError`
+- **Tests:** `.venv/bin/pytest -q` → 109 passed. script قارن مفاتيح الملف مع `Settings.model_fields`: ما في ناقص ولا زيادة، وولا سطر فيه قيمة
+- **Security:** ok. ما في قيم حقيقية، و `.env` ما انلمس
+- **Notes:** ضفت comments بتشرح الصيغة. مثلاً `FILE_ALLOWED_TYPES` لازم يكون JSON list، وهاد مش واضح أبداً من اسمه
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `.env.example` هو "دليل الإعداد". بيحكي شو المفاتيح المطلوبة وشو صيغتها، بدون أسرار.
+  - ليش هيك: pydantic-settings بيقرأ `list[str]` من الـ env كـ JSON. فلو كتبت `text/plain,application/pdf` بدون أقواس، رح يوقع، ورسالة الـ error مش واضحة.
+  - اقرأ: `.env.example`، بعدين `app/helpers/config.py::Settings`
+  - جرّب: `cp .env.example /tmp/e && grep -c "=" /tmp/e`
+
+
 ### 2026-12-04 — 3.6 comments بتشرح "ليش"
 - **Item:** 3.6 Inline comments بتشرح **ليش**
 - **Files:** `app/controllers/data_controllers.py`، `app/models/{project_models,assets_model,chunk_model}.py`، `app/routers/data_routers.py`
