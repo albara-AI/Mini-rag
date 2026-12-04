@@ -182,7 +182,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: `.venv/bin/pip-audit -r requirements.txt`، والنتيجة بتتسجّل بـ tech-debt (package، CVE، الإصدار اللي فيه الحل)، ومعها ملاحظة إنه `langchain-community` sunset. **بدون ترقية.**
   - Done: الـ entry موجودة.
 
-- [ ] S10 (Low) `secrets.choice` بدل `random.choices`
+- [x] S10 (Low) `secrets.choice` بدل `random.choices`
   - Done: ما في `import random` بـ `app/`، و test الطول والحروف (0.5) passing بدون تعديل.
 
 - [ ] S11 (Low) حدود على `process_request`

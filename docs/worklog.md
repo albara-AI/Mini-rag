@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S10 file IDs بـ secrets
+- **Item:** S10 (Low) `secrets.choice` بدل `random.choices`
+- **Files:** `app/controllers/base_controllers.py`، `docs/architecture.md`
+- **Functions:** تعدّلت `base_controllers.generate_random_string`
+- **Why:** `random` بيعتمد على Mersenne Twister، وهاد بينتوقع إذا حدا شاف outputs كفاية، فالـ file IDs بتصير قابلة للتخمين
+- **Tests:** `.venv/bin/pytest -q` → 96 passed. tests الطول والحروف بـ 0.5 مرقت بدون تعديل
+- **Security:** ok
+- **Notes:** نفس الشكل والطول (12 حرف `[a-z0-9]`)
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `secrets` هو الـ module الصح لأي اشي "سري" أو لازم ما ينتوقع (tokens، و ids، و passwords). و `random` للمحاكاة والألعاب بس.
+  - ليش هيك: الـ file id هون نص اسم الملف على الـ disk. إذا قدر حدا يتوقعه، بيسهّل عليه يوصل لملفات غيره (خصوصاً مع TD-002).
+  - اقرأ: `app/controllers/base_controllers.py::generate_random_string`
+  - جرّب: `.venv/bin/python -c "from app.controllers.base_controllers import base_controllers"` (بدّه env)، أو `pytest -k random_string -v`
+
+
 ### 2026-12-04 — S9 فحص الـ dependencies
 - **Item:** S9 (Medium) فحص الـ dependencies
 - **Files:** `docs/tech-debt-tracker.md` (TD-004)

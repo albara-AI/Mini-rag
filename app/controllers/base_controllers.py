@@ -1,6 +1,6 @@
 from app.helpers.config import get_settings, Settings
 import os
-import random
+import secrets
 import string
 class base_controllers():
     
@@ -13,4 +13,5 @@ class base_controllers():
             "assets/file"
         )
     def generate_random_string(self, length: int=12):
-        return ''.join(random.choices(string.ascii_lowercase + string.digits, k=length))
+        alphabet = string.ascii_lowercase + string.digits
+        return ''.join(secrets.choice(alphabet) for _ in range(length))
