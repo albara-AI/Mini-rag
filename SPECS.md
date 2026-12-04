@@ -161,7 +161,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - **السلوك اللي بيتغيّر:** `test_upload_invalid_project_id_returns_500` بيتسمّى `..._returns_422` وبيتوقع 422.
   - Done: tests جديدة (`"مشروع1"` بيرجع 200، و `get_project_path("..")` بيرمي error)، وكل الباقي passing.
 
-- [ ] S5 (Medium) فحص الامتداد + magic bytes للـ PDF
+- [x] S5 (Medium) فحص الامتداد + magic bytes للـ PDF
   - الشغل: الامتداد لازم يكون من `procces_enums`، و `application/pdf` لازم يبلش بـ `%PDF-`.
   - **السلوك اللي بيتغيّر:** `x.exe` بـ `text/plain` بيرجع 400 `file_type_not_supported`.
   - Done: tests جديدة، و tests الـ upload الباقية passing.

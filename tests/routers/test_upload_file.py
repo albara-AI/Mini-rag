@@ -127,3 +127,29 @@ def test_upload_without_file_returns_422(client) -> None:
     response = client.post("/api/v1/data/upload/abc1")
 
     assert response.status_code == 422
+
+
+def test_upload_exe_disguised_as_text_returns_400(upload_file, files_dir: Path) -> None:
+    """
+    Purpose: An .exe sent with content-type text/plain is rejected (S5).
+    Args:
+        upload_file: upload helper.
+        files_dir: temp files dir.
+    """
+    response = upload_file("abc1", "a.exe", b"MZ", content_type="text/plain")
+
+    assert response.status_code == 400
+    assert response.json() == {"signal": "file_type_not_supported"}
+    assert not any((files_dir / "abc1").glob("*"))
+
+
+def test_upload_fake_pdf_returns_400(upload_file) -> None:
+    """
+    Purpose: A file claiming application/pdf without a PDF header is rejected (S5).
+    Args:
+        upload_file: upload helper.
+    """
+    response = upload_file("abc1", "a.pdf", b"not a pdf", content_type="application/pdf")
+
+    assert response.status_code == 400
+    assert response.json() == {"signal": "file_type_not_supported"}

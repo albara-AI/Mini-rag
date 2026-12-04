@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S5 فحص الامتداد وتوقيع الـ PDF
+- **Item:** S5 (Medium) فحص الامتداد + magic bytes للـ PDF
+- **Files:** `app/controllers/data_controllers.py`، `tests/controllers/test_data_controllers.py`، `tests/routers/test_upload_file.py`، `docs/architecture.md`
+- **Functions:** أُضيفت `data_controllers.has_supported_extension` و `data_controllers.has_pdf_signature`. وتعدّلت `validate_upload_file`. وفي constants جديدة على مستوى الملف: `PDF_CONTENT_TYPE` و `PDF_SIGNATURE` و `SUPPORTED_EXTENSIONS`
+- **Why:** النوع كان يتفحص من الـ content-type اللي بيبعته الـ client بس، وهاد بيتزوّر بسهولة
+- **Tests:** `.venv/bin/pytest -q` → 91 passed. الـ 7 tests الجداد: `.exe` بـ `text/plain`، وامتداد كبير (`.TXT`)، و PDF مزوّر، و PDF حقيقي مع فحص إنه مكان القراءة رجع للبداية، وملف بدون امتداد، و 2 API tests
+- **Security:** ok. ملاحظة: `text/plain` ما إله توقيع ثابت، فبنعتمد على الامتداد بس
+- **Notes:** الامتداد بينفحص case-insensitive، فـ `NOTES.TXT` لسا بينقبل بالـ upload متل قبل
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: "magic bytes" هي أول كم byte بالملف، وبتحدد نوعه الحقيقي. كل PDF بيبلش بـ `%PDF-` مهما كان اسمه.
+  - ليش هيك: الـ content-type والاسم الاتنين جايين من الـ client، فممكن يكذب فيهم. الـ bytes هي الشي الوحيد اللي ما بيقدر يزوّره بدون ما يكون فعلاً PDF. ولازم نرجّع مكان القراءة (`seek(0)`)، وإلا الحفظ بيبلش من الـ byte السادس والملف بينخرب.
+  - اقرأ: `app/controllers/data_controllers.py::validate_upload_file`، بعدين `has_pdf_signature`
+  - جرّب: غيّر امتداد ملف `.exe` لـ `.pdf` وارفعه، ورح يرجع 400 `file_type_not_supported`
+
+
 ### 2026-12-04 — S4 فحص project_id بالـ route وحماية فولدر الـ project
 - **Item:** S4 (Medium) validation لـ `project_id` بالـ route + containment بـ `get_project_path`
 - **Files:** `app/routers/data_routers.py`، `app/controllers/project_controllers.py`، `tests/routers/test_upload_file.py`، `tests/routers/test_process_endpoint.py`، `tests/controllers/test_project_controllers.py`، `docs/architecture.md`

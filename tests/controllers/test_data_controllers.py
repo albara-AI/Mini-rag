@@ -116,3 +116,65 @@ def test_generate_unique_filepath_retries_on_collision(files_dir) -> None:
 
     assert file_id == "bbbbbbbbbbbb_a.txt"
     assert file_path == str(project_dir / "bbbbbbbbbbbb_a.txt")
+
+
+def build_upload_with_content(filename: str, content_type: str, content: bytes) -> UploadFile:
+    """
+    Purpose: Build an UploadFile whose declared size matches real content.
+    Args:
+        filename: client file name.
+        content_type: client content-type header.
+        content: file bytes.
+    Returns:
+        UploadFile instance.
+    """
+    return UploadFile(
+        file=io.BytesIO(content),
+        filename=filename,
+        size=len(content),
+        headers=Headers({"content-type": content_type}),
+    )
+
+
+def test_validate_upload_file_rejects_unsupported_extension_with_allowed_type() -> None:
+    """
+    Purpose: Error case - an allowed content type cannot hide an unsupported extension (S5).
+    """
+    result = data_controllers().validate_upload_file(build_upload("a.exe", "text/plain", 10))
+
+    assert result == (False, "file_type_not_supported")
+
+
+def test_validate_upload_file_accepts_uppercase_extension() -> None:
+    """
+    Purpose: Edge case - extensions are compared case-insensitively.
+    """
+    result = data_controllers().validate_upload_file(build_upload("NOTES.TXT", "text/plain", 10))
+
+    assert result[0] is True
+
+
+def test_validate_upload_file_rejects_fake_pdf() -> None:
+    """
+    Purpose: Error case - application/pdf without the %PDF- header is rejected (S5).
+    """
+    upload = build_upload_with_content("a.pdf", "application/pdf", b"MZ not a pdf")
+
+    assert data_controllers().validate_upload_file(upload) == (False, "file_type_not_supported")
+
+
+def test_validate_upload_file_accepts_real_pdf_and_rewinds() -> None:
+    """
+    Purpose: A real PDF header passes and the read position is restored for saving.
+    """
+    upload = build_upload_with_content("a.pdf", "application/pdf", b"%PDF-1.7 rest")
+
+    assert data_controllers().validate_upload_file(upload)[0] is True
+    assert upload.file.read() == b"%PDF-1.7 rest"
+
+
+def test_has_supported_extension_without_extension_is_false() -> None:
+    """
+    Purpose: Edge case - a name without extension is not supported.
+    """
+    assert data_controllers().has_supported_extension(file_name="README") is False

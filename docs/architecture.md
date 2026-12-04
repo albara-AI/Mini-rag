@@ -87,7 +87,9 @@ flowchart LR
 | `base_controllers.__init__` | `app/controllers/base_controllers.py` | بيحمّل الـ settings وبيحدد `file_dir` = `app/assets/file` |
 | `base_controllers.generate_random_string` | `app/controllers/base_controllers.py` | string عشوائي `[a-z0-9]` بطول 12 |
 | `data_controllers.__init__` | `app/controllers/data_controllers.py` | `size_scale` (MB → bytes) |
-| `data_controllers.validate_upload_file` | `app/controllers/data_controllers.py` | فحص النوع والحجم، وبيرجع `(is_valid: bool, signal)` |
+| `data_controllers.validate_upload_file` | `app/controllers/data_controllers.py` | فحص الـ content type، والامتداد، والحجم، وتوقيع الـ PDF. بيرجع `(is_valid: bool, signal)` |
+| `data_controllers.has_supported_extension` | `app/controllers/data_controllers.py` | الامتداد (case-insensitive) لازم يكون من `procces_enums` |
+| `data_controllers.has_pdf_signature` | `app/controllers/data_controllers.py` | أول 5 bytes لازم يكونوا `%PDF-`، وبيرجّع مكان القراءة للبداية |
 | `data_controllers.generate_unique_filepath` | `app/controllers/data_controllers.py` | `<random>_<clean_name>` ما إله تكرار، وبيرجع `(path, file_id)` |
 | `data_controllers.get_clean_file_name` | `app/controllers/data_controllers.py` | بيشيل أي حرف مش `\w` أو `.` |
 | `process_controllers.__init__` | `app/controllers/process_controllers.py` | بيحفظ `project_id` و `project_path` |
@@ -209,6 +211,7 @@ sequenceDiagram
 | `upload_file` | `project_model.*`، `data_controllers.validate_upload_file`، `generate_unique_filepath`، `project_controllers.get_project_path`، `assets_model.create_instance`، `create_project` | HTTP |
 | `process_endpoint` | `project_model.*`، `process_controllers.get_file_content`، `process_file_contents`، `ChunkModel.create_instance`، `delete_chunks_by_project_id`، `insert_many_chunks` | HTTP |
 | `base_controllers.__init__` | `get_settings` | كل الـ controllers |
+| `validate_upload_file` | `has_supported_extension`، `has_pdf_signature` | `upload_file` |
 | `generate_random_string` | — | `generate_unique_filepath` |
 | `generate_unique_filepath` | `generate_random_string`، `get_clean_file_name`، `project_controllers.get_project_path` | `upload_file` |
 | `process_controllers.__init__` | `project_controllers.get_project_path` | `process_endpoint` |

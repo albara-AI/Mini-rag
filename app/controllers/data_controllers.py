@@ -4,7 +4,14 @@ from fastapi import FastAPI, APIRouter, Depends, UploadFile
 from app.models import responses_signal
 import os
 from .project_controllers import project_controllers
+from app.models import procces_enums
 import re
+
+PDF_CONTENT_TYPE = "application/pdf"
+PDF_SIGNATURE = b"%PDF-"
+SUPPORTED_EXTENSIONS = {extension.value for extension in procces_enums}
+
+
 class data_controllers(base_controllers):
     
     def __init__(self):
@@ -14,11 +21,39 @@ class data_controllers(base_controllers):
     def validate_upload_file(self, file : UploadFile):
         if file.content_type not in self.app_settings.FILE_ALLOWED_TYPES:
             return False, responses_signal.FILE_TYPE_NOT_SUPPORTED.value
-        
+
+        if not self.has_supported_extension(file_name=file.filename or ""):
+            return False, responses_signal.FILE_TYPE_NOT_SUPPORTED.value
+
         if file.size > self.app_settings.FILE_MAX_SIZE * self.size_scale: # type: ignore
             return False, responses_signal.FILE_SIZE_EXCEEDED.value
-        
+
+        if file.content_type == PDF_CONTENT_TYPE and not self.has_pdf_signature(file=file):
+            return False, responses_signal.FILE_TYPE_NOT_SUPPORTED.value
+
         return True, responses_signal.FILE_UPLOAD_SUCCESS.value
+
+    def has_supported_extension(self, file_name: str) -> bool:
+        """
+        Purpose: Check the file name ends with an extension the processing step can load.
+        Args:
+            file_name: original client file name.
+        Returns:
+            True for extensions listed in procces_enums (case-insensitive), otherwise False.
+        """
+        return os.path.splitext(file_name)[-1].lower() in SUPPORTED_EXTENSIONS
+
+    def has_pdf_signature(self, file: UploadFile) -> bool:
+        """
+        Purpose: Check the uploaded bytes really start with the PDF header, not just the client's content type.
+        Args:
+            file: uploaded file; its read position is restored to the start.
+        Returns:
+            True if the first bytes are "%PDF-", otherwise False.
+        """
+        header = file.file.read(len(PDF_SIGNATURE))
+        file.file.seek(0)
+        return header == PDF_SIGNATURE
     
     def generate_unique_filepath(self, orig_file_name: str, project_id: str):
 
