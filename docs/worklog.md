@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S9 فحص الـ dependencies
+- **Item:** S9 (Medium) فحص الـ dependencies
+- **Files:** `docs/tech-debt-tracker.md` (TD-004)
+- **Functions:** ما في
+- **Why:** ما حدا كان فاحص الـ packages
+- **Tests:** `.venv/bin/pytest -q` → 96 passed. `pip-audit` لقى 44 ثغرة بـ 2 packages
+- **Security:** `pillow` 12.3.0 فيه 42 ثغرة (الحل بـ 13.0.0)، بس مش مستعمل بالكود وبيروح مع 1.9. و `dnspython` 2.8.0 فيه 2 (الحل بـ 2.9.2)، وهاد مستعمل فعلاً عن طريق pymongo. و `langchain-community` sunset
+- **Notes:** ما في ترقية بهاد الـ item حسب الـ SPECS. أنصح بـ item جديد يعمل pin لـ `dnspython>=2.9.2`
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `pip-audit` بيقارن إصدارات الـ packages المنصّبة مع قواعد بيانات الثغرات (PyPI advisory و GitHub).
+  - ليش هيك: أغلب الثغرات بتيجي من packages ما بتعرف إنها عندك أصلاً (transitive). `pillow` هون إجا مع `matplotlib` اللي إجا مع `pip freeze`. وكل package زيادة هو attack surface زيادة، وهاد ليش 1.9 مهم.
+  - اقرأ: `docs/tech-debt-tracker.md#td-004`
+  - جرّب: `.venv/bin/pip-audit -r requirements.txt`
+
+
 ### 2026-12-04 — S8 تسجيل غياب الـ rate limiting
 - **Item:** S8 (Medium) Rate limiting
 - **Files:** `docs/tech-debt-tracker.md` (TD-003)

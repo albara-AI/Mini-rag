@@ -178,7 +178,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: entry 🔴 بـ tech-debt مع اقتراح. **بدون كود.**
   - Done: الـ entry موجودة.
 
-- [ ] S9 (Medium) فحص الـ dependencies
+- [x] S9 (Medium) فحص الـ dependencies
   - الشغل: `.venv/bin/pip-audit -r requirements.txt`، والنتيجة بتتسجّل بـ tech-debt (package، CVE، الإصدار اللي فيه الحل)، ومعها ملاحظة إنه `langchain-community` sunset. **بدون ترقية.**
   - Done: الـ entry موجودة.
 
