@@ -2,6 +2,7 @@
 from typing import Optional
 
 from bson.objectid import ObjectId
+from pymongo import ASCENDING
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -29,7 +30,7 @@ class DataChunk(BaseModel):
         return[
             {
                 "key" : [
-                    ("chunk_project_id", 1)
+                    ("chunk_project_id", ASCENDING)
                 ],
                 "name" : "chunk_project_id_index_1",
                 "unique" : False  

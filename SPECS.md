@@ -284,7 +284,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 > - `docs/architecture.md` محدّث.
 > - **بدون renames** للأشياء الموجودة.
 
-- [ ] 4.1 Magic values → `app/helpers/constants.py`
+- [x] 4.1 Magic values → `app/helpers/constants.py`
   - القيم:
     - `BYTES_PER_MB`
     - `FILE_ID_RANDOM_LENGTH=12`

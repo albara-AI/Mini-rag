@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from typing import Optional, Any
 from bson.objectid import ObjectId
+from pymongo import ASCENDING
 from pydantic import BaseModel, Field , ConfigDict
 
 
@@ -31,7 +32,7 @@ class Asset(BaseModel):
         return[
             {
                 "key" : [
-                    ("asset_project_id", 1)
+                    ("asset_project_id", ASCENDING)
                 ],
                 "name" : "asset_project_id_index_1",
                 "unique" : False
@@ -39,8 +40,8 @@ class Asset(BaseModel):
             },
             {
                 "key" : [
-                    ("asset_project_id", 1),
-                    ("asset_name", 1)
+                    ("asset_project_id", ASCENDING),
+                    ("asset_name", ASCENDING)
                 ],
                 "name" : "asset_project_id_name_index_1",
                 "unique" : True

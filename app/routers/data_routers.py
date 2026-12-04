@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status, Request
 from fastapi.responses import JSONResponse
 from app.helpers.config import get_settings, Settings
+from app.helpers.constants import DATA_ROUTE_PREFIX, DEFAULT_UPLOAD_FILE_NAME, LOGGER_NAME, RESET_CHUNKS_FLAG
 from app.controllers import data_controllers
 import os
 import aiofiles
@@ -19,12 +20,12 @@ from app.models.assets_model import assets_model , Asset
 
 # TECH-DEBT: see docs/tech-debt-tracker.md#td-002 (no authentication or project ownership checks)
 data_router = APIRouter(
-    prefix="/api/v1/data",
+    prefix=DATA_ROUTE_PREFIX,
     tags=["api_v1", "data"],
 )
 
 
-logger = logging.getLogger("uvicorn.error")
+logger = logging.getLogger(LOGGER_NAME)
 
 
 def validate_project_id(project_id: str) -> str:
@@ -82,7 +83,7 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
         )
 
     file_path, file_id = data_controllers().generate_unique_filepath(
-        orig_file_name=file.filename or "unnamed",
+        orig_file_name=file.filename or DEFAULT_UPLOAD_FILE_NAME,
         project_id=project_id
     )
 
@@ -179,7 +180,7 @@ async def process_endpoint(request: Request, process_request: process_request, p
         )
 
     # do_reset is an int flag in the API (0/1), so only the exact value 1 clears old chunks.
-    if do_reset == 1:
+    if do_reset == RESET_CHUNKS_FLAG:
         await Chunk_Model.delete_chunks_by_project_id(
             project_id=project.id  # type: ignore
         )

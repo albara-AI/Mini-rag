@@ -5,10 +5,9 @@ from app.models import responses_signal
 import os
 from .project_controllers import project_controllers
 from app.models import procces_enums
+from app.helpers.constants import BYTES_PER_MB, PDF_CONTENT_TYPE, PDF_SIGNATURE
 import re
 
-PDF_CONTENT_TYPE = "application/pdf"
-PDF_SIGNATURE = b"%PDF-"
 SUPPORTED_EXTENSIONS = {extension.value for extension in procces_enums}
 
 
@@ -21,7 +20,7 @@ class data_controllers(base_controllers):
         Purpose: Load base settings and the MB-to-bytes factor used for size checks.
         """
         super().__init__()
-        self.size_scale = (1024 * 1024)
+        self.size_scale = BYTES_PER_MB
         
     def validate_upload_file(self, file : UploadFile):
         """

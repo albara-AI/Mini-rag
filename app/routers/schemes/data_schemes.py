@@ -1,7 +1,7 @@
 """Request body schemas for the data router."""
 from pydantic import BaseModel, Field, model_validator
 
-MAX_FILE_ID_LENGTH = 255
+from app.helpers.constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, MAX_FILE_ID_LENGTH
 
 
 class process_request(BaseModel):
@@ -10,8 +10,8 @@ class process_request(BaseModel):
     """
 
     file_id : str = Field(..., max_length=MAX_FILE_ID_LENGTH)
-    chunck_size : int = Field(default=100, gt=0)
-    overlap_size : int = Field(default=20, ge=0)
+    chunck_size : int = Field(default=DEFAULT_CHUNK_SIZE, gt=0)
+    overlap_size : int = Field(default=DEFAULT_OVERLAP_SIZE, ge=0)
     do_reset : int = 0
 
     @model_validator(mode="after")

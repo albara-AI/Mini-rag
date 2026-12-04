@@ -135,6 +135,7 @@ flowchart LR
 |---|---|---|
 | `Settings` | `app/helpers/config.py` | `APP_*`، `FILE_*`، `MONGODB_*` من `.env` (`MONGODB_TIMEOUT_MS` اختياري، default 30000) |
 | `get_settings` | `app/helpers/config.py` | `Settings()` جديد بكل استدعاء |
+| _(constants)_ | `app/helpers/constants.py` | القيم الثابتة المشتركة: الـ API prefixes، وحدود الـ upload، وتوقيع الـ PDF، و defaults الـ chunking، والـ batch size |
 
 ---
 
