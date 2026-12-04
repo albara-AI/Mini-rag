@@ -60,6 +60,7 @@ class assets_model(base_data_model):
             pymongo.errors.DuplicateKeyError: if the project already has an asset with this name.
         """
         result = await self.collection.insert_one(
+            # exclude_none drops the empty _id and optional fields so Mongo generates the id.
             asset.model_dump(by_alias=True, exclude_none=True)
         )
         asset.id = result.inserted_id

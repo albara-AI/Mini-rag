@@ -89,6 +89,7 @@ class data_controllers(base_controllers):
             random_key + "_" + cleaned_file_name
         )
 
+        # Random keys can collide; retry so an existing upload is never overwritten.
         while os.path.exists(new_file_path):
             random_key = self.generate_random_string()
             new_file_path = os.path.join(

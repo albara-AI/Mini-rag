@@ -25,6 +25,26 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 3.6 comments بتشرح "ليش"
+- **Item:** 3.6 Inline comments بتشرح **ليش**
+- **Files:** `app/controllers/data_controllers.py`، `app/models/{project_models,assets_model,chunk_model}.py`، `app/routers/data_routers.py`
+- **Functions:** ما في تعديل على الـ logic
+- **Why:** الأماكن الخمسة كانت بتعمل اشي مش واضح السبب من الكود لحاله
+- **Tests:** `.venv/bin/pytest -q` → 109 passed بدون تعديل
+- **Security:** ok
+- **Notes:** comment الـ `utf-8` انعمل بـ 1.7. الأماكن هي:
+  - الـ `while os.path.exists`
+  - `exclude_none` (project و asset)
+  - `exclude_unset` (chunk)
+  - الـ batching
+  - `do_reset == 1`
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `exclude_none` و `exclude_unset` الاتنين بيشيلوا `_id` الفاضي، بس بطريقة مختلفة. الأول بيشيل أي field قيمته `None`، والتاني بيشيل أي field ما انحطله قيمة.
+  - ليش هيك: لو بعتنا `_id: None` لـ Mongo، رح يخزّن `null` كـ id بدل ما يولّد واحد، وتاني insert بيوقع بـ duplicate key.
+  - اقرأ: `app/models/chunk_model.py::insert_many_chunks`
+  - جرّب: `grep -rn "# " app --include=*.py`
+
+
 ### 2026-12-04 — 3.5 docstrings للـ schemas والـ enums
 - **Item:** 3.5 `app/models/db_schemes/` و `app/models/enums/`
 - **Files:** `app/models/db_schemes/{project,assite,data_chunk}.py`، `app/models/enums/{AssetTypeEnum,data_base_enums,procces_enums,responses_enums}.py`
