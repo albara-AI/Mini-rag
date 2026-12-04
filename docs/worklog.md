@@ -25,6 +25,23 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 4.8 منطق الـ upload انتقل للـ controller
+- **Item:** 4.8 نقل منطق الـ upload (project و asset) من الـ route للـ controller
+- **Files:** `app/controllers/data_controllers.py`، `app/routers/data_routers.py`، `tests/controllers/test_data_controllers_upload.py` (جديد)، `docs/architecture.md` (الـ flow انرسم من جديد)
+- **Functions:** أُضيفت `UploadResult` (dataclass)، و `data_controllers.upload_project_file`، و `data_controllers.create_file_asset`. و `upload_file` صار 19 سطر: بيستدعي الـ controller وبيحوّل النتيجة لـ `JSONResponse`
+- **Why:** الـ route كان بيحكي مع `project_model` و `assets_model` مباشرة، وهاد ضد route ← controller ← model (`docs/rules.md` § 2)
+- **Tests:** `.venv/bin/pytest -q` → 129 passed. كل tests الـ 0.7 للـ upload مرقت بدون تعديل. والـ 5 الجداد: success، و validation فاشل، و save فاشل، و حجم الـ asset، و duplicate
+- **Security:** ok
+- **Notes:**
+  - الترتيب ما تغيّر: الـ project لسا بينعمل **قبل** الـ validation، متل قبل (شوف ملاحظة S1).
+  - imports الـ models اللي ضلت بـ `data_routers.py` تبع `process_endpoint`، وبتروح بـ 4.9.
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ route صار "مترجم" بس: بياخد HTTP، وبيعطي الـ controller بيانات عادية، وبيرجّع النتيجة كـ HTTP. و `UploadResult` هو الجسر بينهم.
+  - ليش هيك: الـ controller ما بيعرف شي عن `JSONResponse` أو status codes، فبتقدر تعيد استعماله (مثلاً upload من script)، وبتختبره بدون `TestClient`.
+  - اقرأ: `app/routers/data_routers.py::upload_file`، بعدين `app/controllers/data_controllers.py::upload_project_file`
+  - جرّب: `.venv/bin/pytest -q tests/controllers/test_data_controllers_upload.py -v`
+
+
 ### 2026-12-04 — 4.7 كتابة الملف صارت بالـ controller
 - **Item:** 4.7 نقل كتابة الملف لـ `data_controllers.save_uploaded_file(file, file_path) -> bool` (async)
 - **Files:** `app/controllers/data_controllers.py`، `app/routers/data_routers.py`، `tests/controllers/test_data_controllers.py`، `docs/architecture.md`

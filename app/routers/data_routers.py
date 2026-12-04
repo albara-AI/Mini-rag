@@ -2,9 +2,8 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status, Request
 from fastapi.responses import JSONResponse
 from app.helpers.config import get_settings, Settings
-from app.helpers.constants import DATA_ROUTE_PREFIX, DEFAULT_UPLOAD_FILE_NAME, RESET_CHUNKS_FLAG
+from app.helpers.constants import DATA_ROUTE_PREFIX, RESET_CHUNKS_FLAG
 from app.controllers import data_controllers
-import os
 from app.models import responses_signal
 from typing import cast
 
@@ -13,9 +12,7 @@ from .schemes.data_schemes import process_request
 from app.controllers import process_controllers
 from app.models.project_models import project_model
 from app.models.db_schemes.data_chunk import DataChunk
-from app.models.enums.AssetTypeEnum import AssetTypeEnum
 from app.models.chunk_model import ChunkModel
-from app.models.assets_model import assets_model , Asset
 
 
 
@@ -55,68 +52,27 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
         request: current request (gives access to app.db_client).
         file: multipart file sent by the client.
         project_id: alphanumeric project id from the URL (validated by validate_project_id).
-        app_settings: injected settings (read chunk size for streaming to disk).
+        app_settings: injected settings passed to the controller.
     Returns:
         200 {"signal", "file_id", "asset_id", "project_id"} on success;
         400 {"signal"} when validation or the disk write fails.
     """
-
-    ProjectModel = await project_model.create_instance(
-        db_client=request.app.db_client
-    )   
-    project = await ProjectModel.get_project_or_create_one(
-        project_id=project_id
+    result = await data_controllers(settings=app_settings).upload_project_file(
+        db_client=request.app.db_client, project_id=project_id, file=file
     )
-    
-    
-    
-    
-    data_controller = data_controllers(settings=app_settings)
-    is_valid, result_signal = data_controller.validate_upload_file(file = file)
-    
-    if not is_valid:
-        return JSONResponse(
-            status_code = status.HTTP_400_BAD_REQUEST,
-            content={
-                "signal" : result_signal
-            }
-        )
-
-    file_path, file_id = data_controller.generate_unique_filepath(
-        orig_file_name=file.filename or DEFAULT_UPLOAD_FILE_NAME,
-        project_id=project_id
-    )
-
-    if not await data_controller.save_uploaded_file(file=file, file_path=file_path):
-        return JSONResponse(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            content={
-                "signal": responses_signal.FILE_UPLOAD_FAILED.value
-            }
-        )
-
-    asset_model = await assets_model.create_instance(
-        db_client=request.app.db_client
-    )
-
-    asset_resource = Asset(
-        asset_project_id=cast(ObjectId, project.id),
-        asset_type=AssetTypeEnum.FILE.value,
-        asset_name=file_id,
-        asset_size=os.path.getsize(file_path),
-    )
-
-    asset_record = await asset_model.create_project(asset=asset_resource)
+    if not result.is_success:
+        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"signal": result.signal})
 
     return JSONResponse(
         content={
-            "signal": responses_signal.FILE_UPLOAD_SUCCESS.value,
-            "file_id": file_id,
-            "asset_id": str(asset_record.id),
-            "project_id": str(project.id),
+            "signal": result.signal,
+            "file_id": result.file_id,
+            "asset_id": result.asset_id,
+            "project_id": result.project_id,
         }
     )
-    
+
+
 @data_router.post("/process/{project_id}")
 async def process_endpoint(request: Request, process_request: process_request, project_id: str = Depends(validate_project_id)) -> JSONResponse:
     """

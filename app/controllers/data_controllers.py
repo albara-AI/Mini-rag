@@ -1,4 +1,6 @@
-"""Data controller: validation and naming of uploaded files."""
+"""Data controller: validation, naming, storage and asset records for uploaded files."""
+from dataclasses import dataclass
+
 from .base_controllers import base_controllers
 from fastapi import UploadFile 
 from app.models import responses_signal
@@ -6,7 +8,13 @@ import os
 from .project_controllers import project_controllers
 from app.helpers.config import Settings
 from app.models import procces_enums
-from app.helpers.constants import BYTES_PER_MB, LOGGER_NAME, PDF_CONTENT_TYPE, PDF_SIGNATURE
+from app.helpers.constants import BYTES_PER_MB, DEFAULT_UPLOAD_FILE_NAME, LOGGER_NAME, PDF_CONTENT_TYPE, PDF_SIGNATURE
+from app.models.assets_model import assets_model
+from app.models.db_schemes.assite import Asset
+from app.models.enums.AssetTypeEnum import AssetTypeEnum
+from app.models.project_models import project_model
+from bson.objectid import ObjectId
+from motor.motor_asyncio import AsyncIOMotorDatabase
 import logging
 import re
 
@@ -15,6 +23,19 @@ from typing import cast
 
 SUPPORTED_EXTENSIONS = {extension.value for extension in procces_enums}
 logger = logging.getLogger(LOGGER_NAME)
+
+
+@dataclass
+class UploadResult:
+    """
+    Purpose: Outcome of an upload, independent of HTTP (the router maps it to a response).
+    """
+
+    is_success: bool
+    signal: str
+    file_id: str | None = None
+    asset_id: str | None = None
+    project_id: str | None = None
 
 
 class data_controllers(base_controllers):
@@ -114,6 +135,64 @@ class data_controllers(base_controllers):
             logger.error(f"Error while uploading file: {error}")
             return False
         return True
+
+    async def upload_project_file(self, db_client: AsyncIOMotorDatabase, project_id: str, file: UploadFile) -> UploadResult:
+        """
+        Purpose: Full upload use case - ensure the project, validate, save to disk and record the asset.
+        Args:
+            db_client: Mongo database handle.
+            project_id: validated public project id.
+            file: uploaded file.
+        Returns:
+            UploadResult with is_success False and the failure signal, or the stored ids on success.
+        """
+        project_repository = await project_model.create_instance(db_client=db_client)
+        project = await project_repository.get_project_or_create_one(project_id=project_id)
+
+        is_valid, signal = self.validate_upload_file(file=file)
+        if not is_valid:
+            return UploadResult(is_success=False, signal=signal)
+
+        file_path, file_id = self.generate_unique_filepath(
+            orig_file_name=file.filename or DEFAULT_UPLOAD_FILE_NAME, project_id=project_id
+        )
+        if not await self.save_uploaded_file(file=file, file_path=file_path):
+            return UploadResult(is_success=False, signal=responses_signal.FILE_UPLOAD_FAILED.value)
+
+        asset = await self.create_file_asset(
+            db_client=db_client, project_object_id=cast(ObjectId, project.id), file_id=file_id, file_path=file_path
+        )
+        return UploadResult(
+            is_success=True,
+            signal=responses_signal.FILE_UPLOAD_SUCCESS.value,
+            file_id=file_id,
+            asset_id=str(asset.id),
+            project_id=str(project.id),
+        )
+
+    async def create_file_asset(
+        self, db_client: AsyncIOMotorDatabase, project_object_id: ObjectId, file_id: str, file_path: str
+    ) -> Asset:
+        """
+        Purpose: Record a saved file as a "file" asset of its project.
+        Args:
+            db_client: Mongo database handle.
+            project_object_id: Mongo id of the owning project.
+            file_id: stored file name.
+            file_path: path on disk (used for the size).
+        Returns:
+            The stored Asset with its id.
+        Raises:
+            pymongo.errors.DuplicateKeyError: if the project already has an asset with this name.
+        """
+        asset_repository = await assets_model.create_instance(db_client=db_client)
+        asset = Asset(
+            asset_project_id=project_object_id,
+            asset_type=AssetTypeEnum.FILE.value,
+            asset_name=file_id,
+            asset_size=os.path.getsize(file_path),
+        )
+        return await asset_repository.create_project(asset=asset)
 
     def build_file_id(self, random_key: str, cleaned_file_name: str) -> str:
         """

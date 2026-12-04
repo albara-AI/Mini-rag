@@ -94,6 +94,9 @@ flowchart LR
 | `data_controllers.has_supported_extension` | `app/controllers/data_controllers.py` | الامتداد (case-insensitive) لازم يكون من `procces_enums` |
 | `data_controllers.has_pdf_signature` | `app/controllers/data_controllers.py` | أول 5 bytes لازم يكونوا `%PDF-`، وبيرجّع مكان القراءة للبداية |
 | `data_controllers.generate_unique_filepath` | `app/controllers/data_controllers.py` | `<random>_<clean_name>` ما إله تكرار، وبيرجع `(path, file_id)` |
+| `UploadResult` (dataclass) | `app/controllers/data_controllers.py` | نتيجة الـ upload بدون HTTP: `is_success`، `signal`، والـ ids |
+| `data_controllers.upload_project_file` (async) | `app/controllers/data_controllers.py` | الـ use case كامل: project، و validate، و path، و save، و asset |
+| `data_controllers.create_file_asset` (async) | `app/controllers/data_controllers.py` | بيسجّل الملف كـ asset نوعه `file` مع الحجم |
 | `data_controllers.save_uploaded_file` (async) | `app/controllers/data_controllers.py` | بيكتب الملف على الـ disk قطعة قطعة (`FILE_DEFAULT_CHUNK_SIZE`)، وبيرجع `False` وبيعمل log إذا فشل |
 | `data_controllers.build_file_id` | `app/controllers/data_controllers.py` | `"<random_key>_<clean_name>"` (الصيغة الوحيدة لاسم الملف المخزّن) |
 | `data_controllers.get_clean_file_name` | `app/controllers/data_controllers.py` | بيشيل أي حرف مش `\w` أو `.` |
@@ -163,24 +166,29 @@ sequenceDiagram
 sequenceDiagram
     participant Client
     participant Route as data_routers.py::upload_file
-    participant PM as project_model
     participant DC as data_controllers
+    participant PM as project_model
     participant PJ as project_controllers
     participant AM as assets_model
     Note over Client,Route: middleware reject_oversized_upload → 400 file_size_exceeded إذا Content-Length كبير
     Client->>Route: multipart file
     Note over Route: Depends(validate_project_id) → 422 إذا مش alphanumeric
-    Route->>PM: create_instance → get_project_or_create_one
-    Route->>DC: validate_upload_file
+    Route->>DC: upload_project_file(db_client, project_id, file)
+    DC->>PM: create_instance → get_project_or_create_one
+    DC->>DC: validate_upload_file → has_supported_extension, has_pdf_signature
     alt invalid
-        Route-->>Client: 400 file_type_not_supported | file_size_exceeded
+        DC-->>Route: UploadResult(False, file_type_not_supported | file_size_exceeded)
+        Route-->>Client: 400 {signal}
     end
-    Route->>DC: generate_unique_filepath → generate_random_string, get_clean_file_name, PJ.get_project_path
-    Route->>DC: save_uploaded_file(file, file_path) (aiofiles)
+    DC->>DC: generate_unique_filepath → generate_random_string, get_clean_file_name, build_file_id
+    DC->>PJ: get_project_path (makedirs)
+    DC->>DC: save_uploaded_file (aiofiles)
     alt write error
-        Route-->>Client: 400 file_upload_failed
+        DC-->>Route: UploadResult(False, file_upload_failed)
+        Route-->>Client: 400 {signal}
     end
-    Route->>AM: create_instance → create_project(Asset)
+    DC->>AM: create_file_asset → create_instance → create_project(Asset)
+    DC-->>Route: UploadResult(True, ids)
     Route-->>Client: 200 {signal, file_id, asset_id, project_id}
 ```
 
@@ -214,12 +222,14 @@ sequenceDiagram
 | `reject_oversized_upload` | `is_upload_too_large` → `get_settings` | كل HTTP request |
 | `welcome` | `get_settings` | HTTP |
 | `validate_project_id` | — | `upload_file`، `process_endpoint` (Depends) |
-| `upload_file` | `project_model.*`، `data_controllers.validate_upload_file`، `generate_unique_filepath`، `save_uploaded_file`، `assets_model.create_instance`، `create_project` | HTTP |
+| `upload_file` | `data_controllers.upload_project_file` | HTTP |
 | `process_endpoint` | `project_model.*`، `process_controllers.get_file_content`، `process_file_contents`، `ChunkModel.create_instance`، `delete_chunks_by_project_id`، `insert_many_chunks` | HTTP |
 | `base_controllers.__init__` | `get_settings` | كل الـ controllers |
-| `validate_upload_file` | `has_supported_extension`، `has_pdf_signature` | `upload_file` |
+| `upload_project_file` | `project_model.*`، `validate_upload_file`، `generate_unique_filepath`، `save_uploaded_file`، `create_file_asset` | `upload_file` |
+| `create_file_asset` | `assets_model.create_instance`، `create_project` | `upload_project_file` |
+| `validate_upload_file` | `has_supported_extension`، `has_pdf_signature` | `upload_project_file` |
 | `generate_random_string` | — | `generate_unique_filepath` |
-| `generate_unique_filepath` | `generate_random_string`، `get_clean_file_name`، `build_file_id`، `project_controllers.get_project_path` | `upload_file` |
+| `generate_unique_filepath` | `generate_random_string`، `get_clean_file_name`، `build_file_id`، `project_controllers.get_project_path` | `upload_project_file` |
 | `process_controllers.__init__` | `project_controllers.get_project_path` | `process_endpoint` |
 | `get_file_content` | `get_file_lodder` → `is_safe_file_id`، `get_file_extention` | `process_endpoint` |
 | `get_project_path` | `os.makedirs` | `generate_unique_filepath`، `process_controllers.__init__` |

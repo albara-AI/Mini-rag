@@ -326,7 +326,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 - [x] 4.7 نقل كتابة الملف لـ `data_controllers.save_uploaded_file(file, file_path) -> bool` (async)
   - Done: `data_routers.py` ما فيه `aiofiles`، و test الـ write error لسا 400 `file_upload_failed`.
 
-- [ ] 4.8 نقل منطق الـ upload (project و asset) من الـ route للـ controller
+- [x] 4.8 نقل منطق الـ upload (project و asset) من الـ route للـ controller
   - Done:
     - الـ route ما بيعمل import لأي model (بس enums و signals).
     - `upload_file` أقل من 30 سطر.
