@@ -100,7 +100,6 @@ flowchart LR
 | `process_controllers.get_file_lodder` | `app/controllers/process_controllers.py` | `None` إذا الـ `file_id` مش آمن أو النوع مش مدعوم، وإلا `TextLoader` لـ `.txt` و `PyMuPDFLoader` لـ `.pdf` |
 | `process_controllers.get_file_content` | `app/controllers/process_controllers.py` | `loader.load()` أو `None` |
 | `process_controllers.process_file_contents` | `app/controllers/process_controllers.py` | تقسيم لـ chunks بـ `RecursiveCharacterTextSplitter` |
-| `project_controllers.__init__` | `app/controllers/project_controllers.py` | `super()` بس |
 | `project_controllers.get_project_path` | `app/controllers/project_controllers.py` | `file_dir/<project_id>`، وبيعمل الفولدر. `ValueError` إذا الـ path مش child مباشر لـ `file_dir` |
 
 ### 2.3 Models / Repositories

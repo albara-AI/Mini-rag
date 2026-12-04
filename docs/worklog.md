@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 1.5 حذف __init__ الفاضي
+- **Item:** 1.5 `project_controllers.__init__` (wrapper فاضي)
+- **Files:** `app/controllers/project_controllers.py`، `docs/architecture.md`
+- **Functions:** انحذفت `project_controllers.__init__`
+- **Why:** كانت بتستدعي `super().__init__()` بس، وبايثون بيعمل هاد لحاله إذا ما في `__init__`
+- **Tests:** `.venv/bin/pytest -q` → 109 passed بدون تعديل
+- **Security:** ok
+- **Notes:** —
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: إذا الـ subclass ما عرّف `__init__`، بايثون بيستعمل تبع الـ parent تلقائياً.
+  - ليش هيك: `__init__` اللي بيستدعي `super()` بس هو wrapper ما بيضيف ولا اشي (`docs/rules.md` § 3).
+  - اقرأ: `app/controllers/project_controllers.py`
+  - جرّب: `.venv/bin/python -c "from app.controllers.project_controllers import project_controllers; print(project_controllers.__init__)"`، ورح يطلع `base_controllers.__init__`
+
+
 ### 2026-12-04 — 1.4 attributes ما حدا بيقرأها
 - **Item:** 1.4 Attributes ما حدا بيقرأها
 - **Files:** `app/controllers/process_controllers.py`، `app/models/base_data_model.py`، `docs/architecture.md`
