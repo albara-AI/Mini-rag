@@ -2,9 +2,6 @@ from .base_controllers import base_controllers
 import os 
 
 class project_controllers(base_controllers):
-    def __init__(self):
-        super().__init__()
-        
     def get_project_path(self, project_id : str):
         project_dir = os.path.join(
             self.file_dir, 

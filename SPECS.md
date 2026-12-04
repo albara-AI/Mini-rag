@@ -214,7 +214,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الأماكن: `process_controllers.project_id`، و `base_data_model.app_settings` (مع import الـ `get_settings`).
   - Done: Grep على `self.project_id` و `app_settings` بـ `app/models` و `process_controllers.py` بيطلع فاضي.
 
-- [ ] 1.5 `project_controllers.__init__` (wrapper فاضي)
+- [x] 1.5 `project_controllers.__init__` (wrapper فاضي)
   - Done: الـ class ما فيه `__init__`.
 
 - [ ] 1.6 ⚠️ Functions ما حدا بيستدعيها
