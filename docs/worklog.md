@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S7 MongoDB على localhost بس
+- **Item:** S7 (Medium) MongoDB على localhost بس
+- **Files:** `docker/docker-compose.yaml`، `docs/architecture.md` (§ Stack)
+- **Functions:** ما في
+- **Why:** `"27017:27017"` بيفتح Mongo على كل الـ interfaces (`0.0.0.0`)، يعني أي جهاز على نفس الشبكة بيقدر يوصله
+- **Tests:** `.venv/bin/pytest -q` → 96 passed (ما في كود تغيّر)
+- **Security:** ok
+- **Notes:** لازم تعمل `docker compose up -d` من جديد عشان يتطبّق التغيير. الـ app لسا بيوصل عن طريق `localhost:27017` متل قبل
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `"HOST_IP:HOST_PORT:CONTAINER_PORT"`. لما ما تحط IP، Docker بيعمل bind على كل الـ interfaces.
+  - ليش هيك: Docker بيعدّي على الـ firewall (ufw) بقواعده الخاصة، فـ Mongo بيكون مكشوف للشبكة حتى لو مفكّر إنه الـ firewall مسكّر. و `127.0.0.1` بيخليه لجهازك بس.
+  - اقرأ: `docker/docker-compose.yaml` (قسم `ports`)
+  - جرّب: `cd docker && docker compose up -d && ss -ltnp | grep 27017` ورح يطلع `127.0.0.1:27017`
+
+
 ### 2026-12-04 — S6 رفض الـ upload الكبير قبل ما يوصل
 - **Item:** S6 (Medium) رفض الـ upload الكبير قبل قراءة الـ body
 - **Files:** `app/app_factory.py`، `tests/test_app_factory.py` (جديد)، `tests/routers/test_upload_file.py`، `docs/architecture.md`
