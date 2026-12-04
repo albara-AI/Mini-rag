@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S2 سكّرنا الـ path traversal بـ /process
+- **Item:** S2 (High) Path traversal بـ `file_id` تبع `/process`
+- **Files:** `app/controllers/process_controllers.py`، `tests/controllers/test_process_controllers.py`، `tests/routers/test_process_endpoint.py`، `docs/architecture.md`
+- **Functions:** أُضيفت `process_controllers.is_safe_file_id`، وتعدّلت `get_file_lodder` (بترجع `None` إذا الـ id مش آمن)
+- **Why:** `os.path.join(project_path, file_id)` كان بيقبل `"../other/x.txt"` و `"/etc/x.txt"`، فأي حدا كان يقدر يقرأ أي `.txt` أو `.pdf` على السيرفر ويخزنه chunks
+- **Tests:** `.venv/bin/pytest -q` → 78 passed. الـ test المعدّل (مسموح بالـ SPECS): `test_process_path_traversal_returns_400` (كان `..._currently_reads_outside_project`). وفي 13 test جديد: happy، و edge (`""`، `.`، `..`)، و error (absolute، `../`، `\`، `a/../../`، symlink لبرا)
+- **Security:** الثغرة انسكّرت. الفحص بيستعمل `realpath` فبيمسك الـ symlinks كمان
+- **Notes:** `file_id` بـ `/` جوّاته (متل `sub/x.txt`) صار مرفوض. هاد ما بيكسر اشي، لأنه الـ upload دايماً بيولّد اسم بدون فولدرات
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: أي input من المستخدم بيصير جزء من path لازم يتفحص إنه ما بيطلع برا الفولدر المسموح.
+  - ليش هيك: `os.path.join("/app/files/1", "/etc/passwd")` بيرجع `/etc/passwd`، لأنه الـ join بيرمي كل اشي قبل الـ absolute path. وكمان `../` بيطلع لفوق. فعملنا فحصين: الاسم لازم يكون اسم ملف بس (بدون أي separator)، والـ path الحقيقي بعد `realpath` لازم يكون جوا فولدر الـ project.
+  - اقرأ: `app/controllers/process_controllers.py::is_safe_file_id`، بعدين `get_file_lodder`
+  - جرّب: `POST /api/v1/data/process/1` مع `{"file_id": "../2/x.pdf"}`، ورح يرجع 400
+
+
 ### 2026-12-04 — S1 تفعيل فحص النوع والحجم بالـ upload
 - **Item:** S1 (High) فحص النوع والحجم معطّل
 - **Files:** `app/controllers/data_controllers.py`، `tests/controllers/test_data_controllers.py`، `tests/routers/test_upload_file.py`، `docs/architecture.md`

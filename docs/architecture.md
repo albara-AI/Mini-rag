@@ -91,7 +91,8 @@ flowchart LR
 | `data_controllers.get_clean_file_name` | `app/controllers/data_controllers.py` | بيشيل أي حرف مش `\w` أو `.` |
 | `process_controllers.__init__` | `app/controllers/process_controllers.py` | بيحفظ `project_id` و `project_path` |
 | `process_controllers.get_file_extention` | `app/controllers/process_controllers.py` | امتداد الـ `file_id` |
-| `process_controllers.get_file_lodder` | `app/controllers/process_controllers.py` | `TextLoader` لـ `.txt` و `PyMuPDFLoader` لـ `.pdf`، و `None` للنوع غير المدعوم |
+| `process_controllers.is_safe_file_id` | `app/controllers/process_controllers.py` | بيتأكد إنه `file_id` اسم ملف عادي جوا فولدر الـ project (بدون `/` أو `\` أو `..` أو symlink طالع لبرا) |
+| `process_controllers.get_file_lodder` | `app/controllers/process_controllers.py` | `None` إذا الـ `file_id` مش آمن أو النوع مش مدعوم، وإلا `TextLoader` لـ `.txt` و `PyMuPDFLoader` لـ `.pdf` |
 | `process_controllers.get_file_content` | `app/controllers/process_controllers.py` | `loader.load()` أو `None` |
 | `process_controllers.process_file_contents` | `app/controllers/process_controllers.py` | تقسيم لـ chunks بـ `RecursiveCharacterTextSplitter` |
 | `project_controllers.__init__` | `app/controllers/project_controllers.py` | `super()` بس |
@@ -184,8 +185,8 @@ sequenceDiagram
     participant CM as ChunkModel
     Client->>Route: process_request {file_id, chunck_size, overlap_size, do_reset}
     Route->>PM: get_project_or_create_one
-    Route->>PC: get_file_content(file_id) → get_file_lodder → get_file_extention
-    Note over Route: None (نوع مش مدعوم) → 400 processing failed
+    Route->>PC: get_file_content(file_id) → get_file_lodder → is_safe_file_id, get_file_extention
+    Note over Route: None (file_id مش آمن أو نوع مش مدعوم) → 400 processing failed
     Route->>PC: process_file_contents
     Route->>CM: create_instance
     Note over Route: chunks فاضية → 400 processing failed (قبل أي حذف)
@@ -207,7 +208,7 @@ sequenceDiagram
 | `generate_random_string` | — | `generate_unique_filepath` |
 | `generate_unique_filepath` | `generate_random_string`، `get_clean_file_name`، `project_controllers.get_project_path` | `upload_file` |
 | `process_controllers.__init__` | `project_controllers.get_project_path` | `process_endpoint` |
-| `get_file_content` | `get_file_lodder` → `get_file_extention` | `process_endpoint` |
+| `get_file_content` | `get_file_lodder` → `is_safe_file_id`، `get_file_extention` | `process_endpoint` |
 | `get_project_path` | `os.makedirs` | `upload_file`، `generate_unique_filepath`، `process_controllers.__init__` |
 | `base_data_model.__init__` | `get_settings` | كل الـ models |
 | `*.create_instance` | `init_collection` → `<Schema>.get_index` | routes |

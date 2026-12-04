@@ -1,6 +1,8 @@
 """API characterization tests for POST /api/v1/data/process/{project_id}."""
 from pathlib import Path
 
+import pytest
+
 from tests.routers.conftest import build_pdf_bytes, run_async
 
 SAMPLE_TEXT = ("RAG splits documents into chunks. " * 12).encode()
@@ -85,9 +87,9 @@ def test_process_missing_file_returns_500(process_file) -> None:
     assert process_file("abc1", "missing.txt").status_code == 500
 
 
-def test_process_path_traversal_currently_reads_outside_project(process_file, mongo_db, files_dir: Path) -> None:
+def test_process_path_traversal_returns_400(process_file, mongo_db, files_dir: Path) -> None:
     """
-    Purpose: Current vulnerability (S2) - a "../" file id reads a file from another folder.
+    Purpose: A "../" file id can no longer read files outside the project (fixed in S2).
     Args:
         process_file: process helper.
         mongo_db: in-memory database.
@@ -99,9 +101,23 @@ def test_process_path_traversal_currently_reads_outside_project(process_file, mo
 
     response = process_file("abc1", "../other/secret.txt")
 
-    assert response.status_code == 200
-    assert response.json()["inserted_chunks"] == 1
-    assert count_chunks(mongo_db) == 1
+    assert response.status_code == 400
+    assert response.json() == {"signal": "processing failed"}
+    assert count_chunks(mongo_db) == 0
+
+
+@pytest.mark.parametrize("file_id", ["/etc/hostname.txt", "../other/x.txt", "..\\x.txt", "sub/x.txt"])
+def test_process_unsafe_file_ids_return_400(process_file, file_id: str) -> None:
+    """
+    Purpose: Absolute paths, parent references and separators are all rejected with 400.
+    Args:
+        process_file: process helper.
+        file_id: unsafe file id.
+    """
+    response = process_file("abc1", file_id)
+
+    assert response.status_code == 400
+    assert response.json() == {"signal": "processing failed"}
 
 
 def test_process_empty_file_with_reset_keeps_chunks(upload_file, process_file, mongo_db) -> None:

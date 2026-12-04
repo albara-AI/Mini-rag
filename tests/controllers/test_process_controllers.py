@@ -168,3 +168,47 @@ def test_process_file_contents_overlap_bigger_than_chunk_raises() -> None:
         process_controllers(project_id="1").process_file_contents(
             file_content=documents, file_id="x.txt", chunk_size=5, overlap_size=10
         )
+
+
+def test_is_safe_file_id_accepts_plain_name(project_dir: Path) -> None:
+    """
+    Purpose: A plain file name inside the project folder is safe.
+    Args:
+        project_dir: project folder.
+    """
+    assert process_controllers(project_id="1").is_safe_file_id(file_id="abc_a.txt") is True
+
+
+@pytest.mark.parametrize("file_id", ["", ".", ".."])
+def test_is_safe_file_id_rejects_empty_and_dot_names(file_id: str) -> None:
+    """
+    Purpose: Edge case - empty, "." and ".." do not name a file inside the folder.
+    Args:
+        file_id: edge-case name.
+    """
+    assert process_controllers(project_id="1").is_safe_file_id(file_id=file_id) is False
+
+
+@pytest.mark.parametrize("file_id", ["/etc/passwd", "../2/x.pdf", "..\\x.txt", "a/../../x.txt"])
+def test_is_safe_file_id_rejects_paths(file_id: str) -> None:
+    """
+    Purpose: Error case - absolute paths and any separator are rejected.
+    Args:
+        file_id: unsafe value.
+    """
+    assert process_controllers(project_id="1").is_safe_file_id(file_id=file_id) is False
+
+
+def test_is_safe_file_id_rejects_symlink_leaving_project(project_dir: Path, tmp_path: Path) -> None:
+    """
+    Purpose: Error case - a symlink inside the folder that points outside is rejected.
+    Args:
+        project_dir: project folder.
+        tmp_path: per-test temp dir.
+    """
+    controller = process_controllers(project_id="1")
+    outside = tmp_path / "outside.txt"
+    outside.write_text("x")
+    (project_dir / "link.txt").symlink_to(outside)
+
+    assert controller.is_safe_file_id(file_id="link.txt") is False
