@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 0.6 tests للـ models
+- **Item:** 0.6 Tests للـ models مع `mongomock-motor`
+- **Files:** `tests/models/test_{project_models,assets_model,chunk_model,db_schemes}.py` (جداد)
+- **Functions:** ما في تعديل على الكود
+- **Why:** نثبّت شغل الـ DB (indexes، create/get، batching، delete) قبل الـ refactor
+- **Tests:** `.venv/bin/pytest -q` → 47 passed, 0 failed
+- **Security:** ok
+- **Notes:** ما في tests لـ `get_all_projects` و `create_chunk` و `get_chunk` و `get_all_project_assets`، لأنهم رح ينحذفوا بـ 1.6
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `mongomock-motor` هو Mongo مزيّف بالذاكرة، بيحكي نفس الـ async API تبع Motor. فالـ model بيشتغل عليه بدون ما يعرف.
+  - ليش هيك: الـ test اللي بيفحص أسماء الـ indexes مهم. إذا غيّرنا اسم index بالـ refactor، Mongo بيعمل index جديد جنب القديم بدل ما يستبدله.
+  - اقرأ: `tests/models/test_chunk_model.py::test_insert_many_chunks_batches_by_100`
+  - جرّب: `.venv/bin/pytest -q -v tests/models`
+
+
 ### 2026-12-04 — 0.5 tests للـ controllers
 - **Item:** 0.5 Unit tests للـ controllers (السلوك الحالي مع الـ bugs)
 - **Files:** `tests/controllers/test_{base,data,process,project}_controllers.py` (جداد)

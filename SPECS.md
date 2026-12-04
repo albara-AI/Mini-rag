@@ -76,7 +76,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
     - `get_project_path`: بيعمل الفولدر.
   - Done: كلهم passing.
 
-- [ ] 0.6 Tests للـ models مع `mongomock-motor`
+- [x] 0.6 Tests للـ models مع `mongomock-motor`
   - الملفات: `tests/models/test_project_models.py`، `test_assets_model.py`، `test_chunk_model.py`، `test_db_schemes.py`
   - لازم تغطي:
     - `init_collection`: أسماء الـ indexes والـ `unique`.
