@@ -28,17 +28,6 @@ class ChunkModel(base_data_model):
                     name = index["name"],
                     unique = index["unique"]
                 )
-        
-    async def create_chunk(self, chunk : DataChunk):
-        result = await self.collection.insert_one(chunk.model_dump(by_alias=True, exclude_unset=True))
-        chunk.id = result.inserted_id
-        return chunk
-    
-    async def get_chunk(self, chunk_id: str):
-        result = await self.collection.find_one({"_id": ObjectId(chunk_id)})
-        if result is None:
-            return None
-        return DataChunk(**result)
 
     async def insert_many_chunks(self, chunks: list, batch_size: int = 100):
         for i in range(0, len(chunks), batch_size):

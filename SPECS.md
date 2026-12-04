@@ -217,7 +217,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 - [x] 1.5 `project_controllers.__init__` (wrapper فاضي)
   - Done: الـ class ما فيه `__init__`.
 
-- [ ] 1.6 ⚠️ Functions ما حدا بيستدعيها
+- [x] 1.6 ⚠️ Functions ما حدا بيستدعيها
   - الأماكن: `project_model.get_all_projects`، و `ChunkModel.create_chunk`، و `ChunkModel.get_chunk`، و `assets_model.get_all_project_assets`.
   - Done: Grep على الأسماء الأربعة بـ `app/` فاضي.
   - **ملاحظة:** إذا رح تحتاجهم بالحلقات الجاية، احذف هاد الـ item قبل الـ loop.
