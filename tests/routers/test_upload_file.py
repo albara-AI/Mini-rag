@@ -153,3 +153,31 @@ def test_upload_fake_pdf_returns_400(upload_file) -> None:
 
     assert response.status_code == 400
     assert response.json() == {"signal": "file_type_not_supported"}
+
+
+def test_upload_declared_too_large_is_rejected_before_route(upload_file, mongo_db, files_dir: Path) -> None:
+    """
+    Purpose: A body over the limit plus multipart overhead is rejected by the middleware,
+             so the route never runs (no project document is created) (S6).
+    Args:
+        upload_file: upload helper.
+        mongo_db: in-memory database.
+        files_dir: temp files dir.
+    """
+    response = upload_file("abc1", "big.txt", b"x" * (ONE_MB + 100 * 1024))
+
+    assert response.status_code == 400
+    assert response.json() == {"signal": "file_size_exceeded"}
+    assert run_async(mongo_db["projects"].count_documents({})) == 0
+    assert not (files_dir / "abc1").exists()
+
+
+def test_upload_just_under_limit_passes_middleware(upload_file) -> None:
+    """
+    Purpose: Edge case - a file just under FILE_MAX_SIZE still uploads.
+    Args:
+        upload_file: upload helper.
+    """
+    response = upload_file("abc1", "ok.txt", b"x" * (ONE_MB - 1024))
+
+    assert response.status_code == 200

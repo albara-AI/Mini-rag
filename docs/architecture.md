@@ -47,7 +47,9 @@ flowchart TD
 ### 2.0 App entry
 | Function | File | الوظيفة |
 |---|---|---|
-| `create_app` | `app/app_factory.py` | بيبني الـ `FastAPI` app، وبيسجّل الـ events، وبيضيف الـ routers |
+| `create_app` | `app/app_factory.py` | بيبني الـ `FastAPI` app، وبيسجّل الـ middleware والـ events، وبيضيف الـ routers |
+| `reject_oversized_upload` | `app/app_factory.py` | HTTP middleware: بيرجع 400 `file_size_exceeded` قبل ما يوصل الـ body إذا الـ upload كبير |
+| `is_upload_too_large` | `app/app_factory.py` | `POST /api/v1/data/upload/*` مع `Content-Length` أكبر من `FILE_MAX_SIZE` MB + 64KB |
 | `startup_db_client` (nested) | `app/app_factory.py` | بيفتح `AsyncIOMotorClient`، وبيحط `app.mongo_conn` و `app.db_client` |
 | `shutdown_db_client` (nested) | `app/app_factory.py` | بيسكّر الـ Mongo connection |
 | `app` | `main.py` | `create_app()`. هاد الـ target تبع uvicorn |
@@ -162,6 +164,7 @@ sequenceDiagram
     participant DC as data_controllers
     participant PJ as project_controllers
     participant AM as assets_model
+    Note over Client,Route: middleware reject_oversized_upload → 400 file_size_exceeded إذا Content-Length كبير
     Client->>Route: multipart file
     Note over Route: Depends(validate_project_id) → 422 إذا مش alphanumeric
     Route->>PM: create_instance → get_project_or_create_one
@@ -205,7 +208,8 @@ sequenceDiagram
 ### جدول الاعتماديات
 | Function | بتستدعي | بتنستدعى من |
 |---|---|---|
-| `create_app` | `get_settings` (بالـ startup)، الـ routers | `main.py` |
+| `create_app` | `get_settings` (بالـ startup)، الـ routers، `reject_oversized_upload` | `main.py` |
+| `reject_oversized_upload` | `is_upload_too_large` → `get_settings` | كل HTTP request |
 | `welcome` | `get_settings` | HTTP |
 | `validate_project_id` | — | `upload_file`، `process_endpoint` (Depends) |
 | `upload_file` | `project_model.*`، `data_controllers.validate_upload_file`، `generate_unique_filepath`، `project_controllers.get_project_path`، `assets_model.create_instance`، `create_project` | HTTP |

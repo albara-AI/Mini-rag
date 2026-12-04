@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S6 رفض الـ upload الكبير قبل ما يوصل
+- **Item:** S6 (Medium) رفض الـ upload الكبير قبل قراءة الـ body
+- **Files:** `app/app_factory.py`، `tests/test_app_factory.py` (جديد)، `tests/routers/test_upload_file.py`، `docs/architecture.md`
+- **Functions:** أُضيفت `is_upload_too_large` و `reject_oversized_upload` (middleware). وتعدّلت `create_app` (بتسجّل الـ middleware). وفي constants جديدة على مستوى الملف: `UPLOAD_PATH_PREFIX` و `BYTES_PER_MB` و `MULTIPART_OVERHEAD_BYTES`
+- **Why:** FastAPI بيقرأ الـ multipart body كامل (وبيكتبه بـ temp file) قبل ما يوصل للـ route، فالفحص بـ `validate_upload_file` كان يصير بعد ما الضرر صار (disk و bandwidth)
+- **Tests:** `.venv/bin/pytest -q` → 96 passed. الـ 5 tests الجداد: ملف أكبر من الحد بـ 100KB بيترفض وما بينعمل project بالـ DB (دليل إنه الـ route ما اشتغل)، وملف تحت الحد بشوي بيمرق، و 3 unit tests لـ `is_upload_too_large` (فوق الحد، بدون header، paths تانية أو قيمة مش رقم)
+- **Security:** ok. الطلبات بدون `Content-Length` (chunked) لسا بتوصل للفحص القديم بالـ controller
+- **Notes:** الـ response نفس الشكل والـ signal (`400 file_size_exceeded`). بين `FILE_MAX_SIZE` و `FILE_MAX_SIZE + 64KB` الفحص بيصير بالـ controller متل قبل
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ middleware بيشتغل على الـ request قبل أي route، وبيقدر يقرأ الـ headers بدون ما يقرأ الـ body.
+  - ليش هيك: `Content-Length` بيحكيلنا حجم الـ body قبل ما يوصل. فإذا كبير، بنسكّر الطلب فوراً بدل ما نستقبل 500MB ونرميهم. وزدنا 64KB هامش، لأنه الـ multipart بيضيف boundaries و headers فوق حجم الملف نفسه.
+  - اقرأ: `app/app_factory.py::is_upload_too_large`، بعدين `reject_oversized_upload`
+  - جرّب: `curl -X POST localhost:8000/api/v1/data/upload/a1 -F file=@big.pdf` لملف أكبر من `FILE_MAX_SIZE`
+
+
 ### 2026-12-04 — S5 فحص الامتداد وتوقيع الـ PDF
 - **Item:** S5 (Medium) فحص الامتداد + magic bytes للـ PDF
 - **Files:** `app/controllers/data_controllers.py`، `tests/controllers/test_data_controllers.py`، `tests/routers/test_upload_file.py`، `docs/architecture.md`
