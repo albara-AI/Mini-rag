@@ -190,7 +190,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - **السلوك اللي بيتغيّر:** 422 بدل 500 للـ input الغلط.
   - Done: tests جديدة لكل حد، و tests الـ process الباقية passing.
 
-- [ ] S12 (Low) timeout صريح لـ Motor
+- [x] S12 (Low) timeout صريح لـ Motor
   - الشغل: `MONGODB_TIMEOUT_MS` بـ `Settings` مع default `30000` (نفس الـ default تبع Motor). بيتضاف لـ `.env.example` بدون قيمة. `.env` ما بينلمس.
   - Done: test بيتأكد إنه الـ client بينبنى بـ `serverSelectionTimeoutMS=30000`.
 

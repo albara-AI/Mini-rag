@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S12 timeout صريح لـ Mongo
+- **Item:** S12 (Low) timeout صريح لـ Motor
+- **Files:** `app/helpers/config.py`، `app/app_factory.py`، `.env.example`، `tests/test_app_factory.py`، `docs/architecture.md`
+- **Functions:** تعدّلت `create_app.startup_db_client` (بتمرّر `serverSelectionTimeoutMS`)، و `Settings` (field جديد `MONGODB_TIMEOUT_MS: int = 30000`)
+- **Why:** الـ timeout كان ضمني. هلأ صار واضح، وبيتغيّر من الـ config بدون ما نلمس الكود
+- **Tests:** `.venv/bin/pytest -q` → 109 passed. الـ tests الجداد: الـ default بيطلع 30 ثانية، و `MONGODB_TIMEOUT_MS=5000` بيطلع 5 ثواني
+- **Security:** ok
+- **Notes:** بـ `.env.example` حطيت المفتاح **كـ comment** (`# MONGODB_TIMEOUT_MS=30000`) بدل سطر فاضي. السبب إنه `MONGODB_TIMEOUT_MS=` فاضي بيوقّع الـ int parsing تبع pydantic لو حدا نسخ الملف متل ما هو. و `.env` ما انلمس
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `serverSelectionTimeoutMS` هو قديش Motor بيستنى يلاقي Mongo قبل ما يعطي error.
+  - ليش هيك: بدون timeout واضح، لما يكون Mongo طافي كل request بيعلق 30 ثانية وما حدا بيعرف ليش. هلأ الرقم موثّق وبيتغيّر من الـ config.
+  - اقرأ: `app/helpers/config.py::Settings`، بعدين `app/app_factory.py::startup_db_client`
+  - جرّب: طفّي الـ docker، وحط `MONGODB_TIMEOUT_MS=2000` بالـ `.env`، وابعت upload، ورح يفشل بعد ثانيتين
+
+
 ### 2026-12-04 — S11 حدود على process_request
 - **Item:** S11 (Low) حدود على `process_request`
 - **Files:** `app/routers/schemes/data_schemes.py`، `tests/routers/schemes/test_data_schemes.py` (جديد)، `tests/routers/test_process_endpoint.py`، `docs/architecture.md`

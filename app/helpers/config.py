@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     FILE_DEFAULT_CHUNK_SIZE : int
     MONGODB_URL : str
     MONGODB_DATABASE : str
+    MONGODB_TIMEOUT_MS : int = 30000
        
     model_config = SettingsConfigDict(env_file=".env")
         

@@ -1,7 +1,11 @@
 """Tests for app_factory helpers."""
+from collections.abc import Callable
+
+import pytest
+from fastapi.testclient import TestClient
 from starlette.requests import Request
 
-from app.app_factory import is_upload_too_large
+from app.app_factory import create_app, is_upload_too_large
 
 ONE_MB = 1024 * 1024
 
@@ -40,3 +44,35 @@ def test_is_upload_too_large_ignores_other_paths_and_bad_values() -> None:
     """
     assert is_upload_too_large(build_request("POST", "/api/v1/data/process/a1", str(5 * ONE_MB))) is False
     assert is_upload_too_large(build_request("POST", "/api/v1/data/upload/a1", "abc")) is False
+
+
+def test_mongo_client_uses_default_timeout(client) -> None:
+    """
+    Purpose: Without MONGODB_TIMEOUT_MS the client keeps Motor's 30 s server selection timeout (S12).
+    Args:
+        client: app test client (startup already ran).
+    """
+    assert client.app.mongo_conn.options.server_selection_timeout == 30.0
+
+
+def test_mongo_client_timeout_comes_from_settings(client_factory_env, monkeypatch) -> None:
+    """
+    Purpose: MONGODB_TIMEOUT_MS from the environment is passed to the client.
+    Args:
+        client_factory_env: builds a started app after env changes.
+        monkeypatch: used to set the env var.
+    """
+    monkeypatch.setenv("MONGODB_TIMEOUT_MS", "5000")
+
+    with client_factory_env() as test_client:
+        assert test_client.app.mongo_conn.options.server_selection_timeout == 5.0
+
+
+@pytest.fixture
+def client_factory_env() -> Callable[[], TestClient]:
+    """
+    Purpose: Return a builder for a fresh TestClient, so env changes made in the test apply at startup.
+    Returns:
+        Function that creates a TestClient around a new app.
+    """
+    return lambda: TestClient(create_app())

@@ -50,7 +50,7 @@ flowchart TD
 | `create_app` | `app/app_factory.py` | بيبني الـ `FastAPI` app، وبيسجّل الـ middleware والـ events، وبيضيف الـ routers |
 | `reject_oversized_upload` | `app/app_factory.py` | HTTP middleware: بيرجع 400 `file_size_exceeded` قبل ما يوصل الـ body إذا الـ upload كبير |
 | `is_upload_too_large` | `app/app_factory.py` | `POST /api/v1/data/upload/*` مع `Content-Length` أكبر من `FILE_MAX_SIZE` MB + 64KB |
-| `startup_db_client` (nested) | `app/app_factory.py` | بيفتح `AsyncIOMotorClient`، وبيحط `app.mongo_conn` و `app.db_client` |
+| `startup_db_client` (nested) | `app/app_factory.py` | بيفتح `AsyncIOMotorClient` (`serverSelectionTimeoutMS` = `MONGODB_TIMEOUT_MS`)، وبيحط `app.mongo_conn` و `app.db_client` |
 | `shutdown_db_client` (nested) | `app/app_factory.py` | بيسكّر الـ Mongo connection |
 | `app` | `main.py` | `create_app()`. هاد الـ target تبع uvicorn |
 
@@ -138,7 +138,7 @@ flowchart LR
 ### 2.5 Helpers / Config
 | Function | File | الوظيفة |
 |---|---|---|
-| `Settings` | `app/helpers/config.py` | `APP_*`، `FILE_*`، `MONGODB_*` من `.env` |
+| `Settings` | `app/helpers/config.py` | `APP_*`، `FILE_*`، `MONGODB_*` من `.env` (`MONGODB_TIMEOUT_MS` اختياري، default 30000) |
 | `get_settings` | `app/helpers/config.py` | `Settings()` جديد بكل استدعاء |
 
 ---
