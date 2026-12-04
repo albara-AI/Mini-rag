@@ -106,13 +106,16 @@ flowchart LR
 ### 2.3 Models / Repositories
 | Function | File | الوظيفة |
 |---|---|---|
-| `base_data_model.__init__` | `app/models/base_data_model.py` | بيحفظ `db_client` |
-| `project_model.__init__` / `create_instance` / `init_collection` | `app/models/project_models.py` | collection `projects` + indexes |
+| `base_data_model.__init__` | `app/models/base_data_model.py` | بيحفظ `db_client` وبيربط `self.collection` بـ `collection_name` تبع الـ subclass |
+| `base_data_model.create_instance` | `app/models/base_data_model.py` | async factory مشترك لكل الـ models: instance + `init_collection` |
+| `base_data_model.init_collection` | `app/models/base_data_model.py` | بيعمل indexes الـ `schema_class` إذا الـ collection جديدة |
+| `IndexedSchema` (Protocol) | `app/models/base_data_model.py` | شكل أي schema عنده `get_index()` |
+| `project_model` (`collection_name="projects"`، `schema_class=Project`) | `app/models/project_models.py` | بيورث الـ factory والـ indexes من الـ base |
 | `project_model.create_project` | `app/models/project_models.py` | insert وبيرجع الـ project مع `id` |
 | `project_model.get_project_or_create_one` | `app/models/project_models.py` | find بالـ `project_id`، أو create |
-| `assets_model.__init__` / `create_instance` / `init_collection` | `app/models/assets_model.py` | collection `assets` + indexes |
+| `assets_model` (`collection_name="assets"`، `schema_class=Asset`) | `app/models/assets_model.py` | بيورث الـ factory والـ indexes من الـ base |
 | `assets_model.create_project` | `app/models/assets_model.py` | **insert لـ asset** (الاسم غلط) |
-| `ChunkModel.__init__` / `create_instance` / `init_collection` | `app/models/chunk_model.py` | collection `chunks` + indexes |
+| `ChunkModel` (`collection_name="chunks"`، `schema_class=DataChunk`) | `app/models/chunk_model.py` | بيورث الـ factory والـ indexes من الـ base |
 | `ChunkModel.insert_many_chunks` | `app/models/chunk_model.py` | `bulk_write` على batches كل وحدة 100، وبيرجع العدد |
 | `ChunkModel.delete_chunks_by_project_id` | `app/models/chunk_model.py` | حذف chunks الـ project، وبيرجع العدد |
 
@@ -219,5 +222,5 @@ sequenceDiagram
 | `get_file_content` | `get_file_lodder` → `is_safe_file_id`، `get_file_extention` | `process_endpoint` |
 | `get_project_path` | `os.makedirs` | `generate_unique_filepath`، `process_controllers.__init__` |
 | `base_data_model.__init__` | — | كل الـ models |
-| `*.create_instance` | `init_collection` → `<Schema>.get_index` | routes |
+| `base_data_model.create_instance` | `init_collection` → `schema_class.get_index` | routes (عن طريق كل subclass) |
 | `get_project_or_create_one` | `create_project` | `upload_file`، `process_endpoint` |

@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 4.4 توحيد create_instance و init_collection
+- **Item:** 4.4 توحيد `create_instance` و `init_collection` بـ `base_data_model`
+- **Files:** `app/models/base_data_model.py`، `app/models/{project_models,assets_model,chunk_model}.py`، `tests/models/test_base_data_model.py` (جديد)، `docs/architecture.md`
+- **Functions:** انتقلت لـ `base_data_model`: الـ `__init__` (ربط الـ collection)، و `create_instance`، و `init_collection`. وأُضيف `IndexedSchema` (Protocol). وانحذفوا من الـ 3 models (`__init__` و `create_instance` و `init_collection`)، وكل model صار يعرّف `collection_name` و `schema_class` بس
+- **Why:** 3 نسخ متطابقة من نفس الـ ~30 سطر، والفرق بس اسم الـ collection والـ schema
+- **Tests:** `.venv/bin/pytest -q` → 115 passed. tests الـ indexes بـ 0.6 مرقت بدون تعديل. الـ 3 tests الجداد: الـ factory بيرجع الـ subclass الصح، و collection موجودة ما بتنعملها indexes، والـ models الحقيقية لسا مربوطة بأسمائها
+- **Security:** ok
+- **Notes:** شلت سطر `self.collection = self.db_client[...]` المكرر جوا `init_collection`، لأنه نفس الـ collection اللي انربطت بالـ `__init__`. وصار في early return بدل nesting
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: "Template method": الـ base class فيه الخطوات المشتركة، والـ subclass بيعبّي بس الفراغات (`collection_name` و `schema_class`).
+  - ليش هيك: هلأ لو بدك تضيف collection رابع (مثلاً embeddings)، بتكتب 3 أسطر بدل 30. والـ `TypeVar` بيخلي `ChunkModel.create_instance(...)` يرجع `ChunkModel` مش `base_data_model`، فالـ editor بيعرف الـ methods.
+  - اقرأ: `app/models/base_data_model.py`، بعدين `app/models/chunk_model.py` (شوف قديش صار قصير)
+  - جرّب: `.venv/bin/pytest -q tests/models -v`
+
+
 ### 2026-12-04 — 4.3 cache للـ settings
 - **Item:** 4.3 `@lru_cache` على `get_settings`
 - **Files:** `app/helpers/config.py`، `tests/conftest.py` (الـ `cache_clear()` مطلوب بالـ item)، `tests/helpers/test_config.py` (جديد)، `docs/architecture.md`
