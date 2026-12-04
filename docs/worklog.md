@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — B3 فحص الفولدر الغلط بـ get_project_path
+- **Item:** B3 `get_project_path` بيفحص `os.path.exists(project_id)` بدل فولدر الـ project
+- **Files:** `app/controllers/project_controllers.py`، `tests/controllers/test_project_controllers.py`
+- **Functions:** تعدّلت `project_controllers.get_project_path`
+- **Why:** الشرط كان يفحص path نسبي من الـ CWD. إذا كان في فولدر بنفس اسم الـ id (مثلاً `app`)، فولدر الـ project ما كان ينعمل
+- **Tests:** `.venv/bin/pytest -q` → 65 passed. الـ test الجديد `test_get_project_path_creates_folder_even_if_cwd_has_same_name` فشل قبل التصليح ومرق بعده
+- **Security:** ok
+- **Notes:** `os.makedirs(..., exist_ok=True)` لحاله بيغطي حالة "الفولدر موجود"، فالشرط ما كان إله لزوم أصلاً
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: شلنا `if` كان بيفحص الاسم الغلط، وخلّينا `makedirs` مع `exist_ok=True`.
+  - ليش هيك: `exist_ok=True` معناه "اعمله إذا مش موجود، وإذا موجود ما تعمل error". فأي فحص قبله زيادة، وهون كمان كان غلط.
+  - اقرأ: `app/controllers/project_controllers.py::get_project_path`
+  - جرّب: `.venv/bin/pytest -q tests/controllers/test_project_controllers.py -v`
+
+
 ### 2026-12-04 — B2 الـ PDF صار يشتغل
 - **Item:** B2 `PyMuPDFLoader(file_path, encoding="utf-8")` بيوقع بـ `TypeError`
 - **Files:** `app/controllers/process_controllers.py`، `tests/controllers/test_process_controllers.py`، `tests/routers/test_process_endpoint.py`

@@ -12,7 +12,6 @@ class project_controllers(base_controllers):
             self.file_dir, 
             project_id
         )
-        if not os.path.exists(project_id):
-            os.makedirs(project_dir, exist_ok=True)
-            
+        os.makedirs(project_dir, exist_ok=True)
+
         return project_dir

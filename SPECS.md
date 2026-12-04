@@ -113,7 +113,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - **السلوك اللي بيتغيّر:** الـ PDF بيتعالج. `test_process_pdf_currently_returns_500` بيتعدّل لـ 200 مع `inserted_chunks > 0`، و test الـ `get_file_content` للـ PDF بيتعدّل يتوقع documents.
   - Done: الـ tests المعدّلة + كل الباقي passing.
 
-- [ ] B3 `get_project_path` بيفحص `os.path.exists(project_id)` بدل فولدر الـ project
+- [x] B3 `get_project_path` بيفحص `os.path.exists(project_id)` بدل فولدر الـ project
   - الشغل: `os.makedirs(project_dir, exist_ok=True)` بدون الشرط الغلط.
   - Done: test جديد بفولدر بالـ CWD بنفس اسم الـ id (عن طريق monkeypatch `chdir`) بيتأكد إنه فولدر الـ project بينعمل، وكل الباقي passing.
 
