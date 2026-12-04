@@ -87,7 +87,7 @@ flowchart LR
 | Function | File | الوظيفة |
 |---|---|---|
 | `base_controllers.__init__` | `app/controllers/base_controllers.py` | بيحمّل الـ settings وبيحدد `file_dir` = `app/assets/file` |
-| `base_controllers.generate_random_string` | `app/controllers/base_controllers.py` | string عشوائي `[a-z0-9]` بطول 12 |
+| `base_controllers.generate_random_string` | `app/controllers/base_controllers.py` | string عشوائي `[a-z0-9]` بطول 12، بـ `secrets` (cryptographically secure) |
 | `data_controllers.__init__` | `app/controllers/data_controllers.py` | `size_scale` (MB → bytes) |
 | `data_controllers.validate_upload_file` | `app/controllers/data_controllers.py` | فحص الـ content type، والامتداد، والحجم، وتوقيع الـ PDF. بيرجع `(is_valid: bool, signal)` |
 | `data_controllers.has_supported_extension` | `app/controllers/data_controllers.py` | الامتداد (case-insensitive) لازم يكون من `procces_enums` |
