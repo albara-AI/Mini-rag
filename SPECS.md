@@ -241,7 +241,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: انقل محتواه (ملاحظة ObjectId مقابل str) لـ `docs/learnings.md`، واحذفه من الكود.
   - Done: الملف ما فيه string literal برا الـ functions، والمحتوى موجود بـ `docs/learnings.md`.
 
-- [ ] 1.9 `requirements.txt` بالـ dependencies المباشرة بس
+- [x] 1.9 `requirements.txt` بالـ dependencies المباشرة بس
   - الشغل: خلّي بس `fastapi`، `uvicorn[standard]`، `python-multipart`، `pydantic`، `pydantic-settings`، `python-dotenv`، `aiofiles`، `motor`، `langchain-community`، `langchain-text-splitters`، `PyMuPDF`، بنفس الإصدارات المنصّبة هلأ.
   - Done:
     - الـ packages اللي انحذفت ومش dependency لحدا (مثلاً `matplotlib`، `pandas`) بتنشال من `.venv` بـ `.venv/bin/pip uninstall -y ...`.

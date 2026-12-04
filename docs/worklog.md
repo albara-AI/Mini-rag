@@ -25,6 +25,27 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 1.9 requirements.txt بالـ dependencies المباشرة بس
+- **Item:** 1.9 `requirements.txt` بالـ dependencies المباشرة بس
+- **Files:** `requirements.txt` (من 61 سطر لـ 11)، `requirements-dev.txt` (ضفت `httpx`)، `docs/tech-debt-tracker.md` (TD-004)، `docs/architecture.md`
+- **Functions:** ما في
+- **Why:** الملف كان `pip freeze` كامل، وفيه `matplotlib` و `pandas` و `langgraph` وغيرهم. ولا وحدة منهم بتنعمل import، وكانوا جايبين 42 ثغرة بـ `pillow`
+- **Tests:**
+  - شلت 16 package صاروا orphans من `.venv` (`matplotlib`، `pandas`، `pillow`، `langchain`، `langgraph*`...)، وبعدها `pip install -r requirements.txt -r requirements-dev.txt` مرق.
+  - `.venv/bin/python -m pip check` → No broken requirements found.
+  - `.venv/bin/pytest -q` → 109 passed.
+- **Security:** `pip-audit` بيطلع هلأ `dnspython` بس (2 ثغرات، TD-004). الـ 42 تبع `pillow` راحوا
+- **Notes:**
+  - `httpx` انتقل لـ `requirements-dev.txt`، لأنه الـ app ما بيستعمله، بس الـ `TestClient` بيحتاجه.
+  - `langchain-text-splitters` صار مكتوب صراحة، لأنه الكود بيستورده مباشرة. قبل كان جاي بالصدفة كـ transitive dependency.
+  - `mini-rag-env` تبعك ما انلمس، لسا فيه الـ packages القديمة.
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `requirements.txt` لازم يحكي "شو الكود تبعي محتاج"، مش "شو منصّب على جهازي". فيه الـ packages اللي بتعملها import بس، وpip بيجيب الباقي لحاله.
+  - ليش هيك: `pip freeze` بيجمّد كل اشي، حتى أدوات جرّبتها مرة ونسيتها. والنتيجة install أبطأ، وثغرات أكتر، وما حدا بيعرف مين محتاج مين.
+  - اقرأ: `requirements.txt`، بعدين `requirements-dev.txt`
+  - جرّب: `python3 -m venv /tmp/t && /tmp/t/bin/pip install -r requirements.txt` وشوف قديش صار أسرع
+
+
 ### 2026-12-04 — 1.8 نقل ملاحظة ObjectId للـ learnings
 - **Item:** 1.8 الـ string literal المعلّق بنص `data_routers.py`
 - **Files:** `app/routers/data_routers.py`، `docs/learnings.md`
