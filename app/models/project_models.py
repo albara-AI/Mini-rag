@@ -9,7 +9,7 @@ class project_model(base_data_model):
     """
     Purpose: Data access for projects (collection "projects").
     """
-    def __init__(self, db_client: AsyncIOMotorDatabase):
+    def __init__(self, db_client: AsyncIOMotorDatabase) -> None:
         """
         Purpose: Bind the projects collection.
         Args:
@@ -19,7 +19,7 @@ class project_model(base_data_model):
         self.collection = self.db_client[data_base_enums.COLLECTION_PROJECT_NAME.value]
     
     @classmethod    
-    async def create_instance(cls, db_client: AsyncIOMotorDatabase):
+    async def create_instance(cls, db_client: AsyncIOMotorDatabase) -> "project_model":
         """
         Purpose: Async factory - build the model and make sure its collection and indexes exist.
         Args:
@@ -32,7 +32,7 @@ class project_model(base_data_model):
         return instance
         
         
-    async def init_collection(self,):
+    async def init_collection(self) -> None:
         """
         Purpose: Create the collection's indexes the first time the collection is seen.
         Returns:
@@ -48,7 +48,7 @@ class project_model(base_data_model):
                     name = index["name"],
                     unique = index["unique"]
                 )
-    async def create_project(self, project: Project):
+    async def create_project(self, project: Project) -> Project:
         """
         Purpose: Insert a project document.
         Args:
@@ -63,7 +63,7 @@ class project_model(base_data_model):
         project.id = result.inserted_id
         return project
     
-    async def get_project_or_create_one(self, project_id : str):
+    async def get_project_or_create_one(self, project_id : str) -> Project:
         """
         Purpose: Fetch a project by its public id, creating it when missing.
         Args:

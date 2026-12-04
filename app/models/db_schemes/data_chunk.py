@@ -1,5 +1,5 @@
 """Pydantic schema for documents in the chunks collection."""
-from typing import Optional
+from typing import Any, Optional
 
 from bson.objectid import ObjectId
 from pymongo import ASCENDING
@@ -20,7 +20,7 @@ class DataChunk(BaseModel):
     
     
     @classmethod
-    def get_index(cls):
+    def get_index(cls) -> list[dict[str, Any]]:
         
         """
         Purpose: Describe the Mongo indexes for this collection (names must stay stable).

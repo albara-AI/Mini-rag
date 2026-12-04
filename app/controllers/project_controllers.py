@@ -6,7 +6,7 @@ class project_controllers(base_controllers):
     """
     Purpose: Business logic for project folders on disk.
     """
-    def get_project_path(self, project_id : str):
+    def get_project_path(self, project_id : str) -> str:
         """
         Purpose: Return the project's uploads folder, creating it if needed.
         Args:

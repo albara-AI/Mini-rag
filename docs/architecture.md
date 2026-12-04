@@ -46,7 +46,8 @@ flowchart TD
 ### 2.0 App entry
 | Function | File | الوظيفة |
 |---|---|---|
-| `create_app` | `app/app_factory.py` | بيبني الـ `FastAPI` app، وبيسجّل الـ middleware والـ events، وبيضيف الـ routers |
+| `MiniRagApp` | `app/app_factory.py` | subclass من `FastAPI` بيعلن الـ types تبع `mongo_conn` و `db_client` |
+| `create_app` | `app/app_factory.py` | بيبني `MiniRagApp`، وبيسجّل الـ middleware والـ events، وبيضيف الـ routers |
 | `reject_oversized_upload` | `app/app_factory.py` | HTTP middleware: بيرجع 400 `file_size_exceeded` قبل ما يوصل الـ body إذا الـ upload كبير |
 | `is_upload_too_large` | `app/app_factory.py` | `POST /api/v1/data/upload/*` مع `Content-Length` أكبر من `FILE_MAX_SIZE` MB + 64KB |
 | `startup_db_client` (nested) | `app/app_factory.py` | بيفتح `AsyncIOMotorClient` (`serverSelectionTimeoutMS` = `MONGODB_TIMEOUT_MS`)، وبيحط `app.mongo_conn` و `app.db_client` |

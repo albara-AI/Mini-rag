@@ -6,6 +6,7 @@ from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader    
 from app.models import procces_enums
 from app.helpers.constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, TEXT_FILE_ENCODING
+from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
     
@@ -13,7 +14,7 @@ class process_controllers(base_controllers):
     """
     Purpose: Business logic to read one project's files and chunk their text.
     """
-    def __init__(self, project_id : str):
+    def __init__(self, project_id : str) -> None:
         """
         Purpose: Resolve (and create if needed) the project folder.
         Args:
@@ -23,7 +24,7 @@ class process_controllers(base_controllers):
         self.project_path = project_controllers().get_project_path(project_id= project_id)
         
         
-    def get_file_extention(self, file_id : str):
+    def get_file_extention(self, file_id : str) -> str:
         """
         Purpose: Return the last extension of a file name.
         Args:
@@ -48,7 +49,7 @@ class process_controllers(base_controllers):
         resolved_path = os.path.realpath(os.path.join(project_root, file_id))
         return os.path.dirname(resolved_path) == project_root
 
-    def get_file_lodder(self, file_id :str):
+    def get_file_lodder(self, file_id :str) -> TextLoader | PyMuPDFLoader | None:
         """
         Purpose: Pick the LangChain loader for a stored file.
         Args:
@@ -75,7 +76,7 @@ class process_controllers(base_controllers):
         
         return None
     
-    def get_file_content(self, file_id : str):
+    def get_file_content(self, file_id : str) -> list[Document] | None:
         """
         Purpose: Load a stored file into LangChain documents.
         Args:
@@ -91,8 +92,8 @@ class process_controllers(base_controllers):
             return None
         return loader.load()
     
-    def process_file_contents(self, file_content : list, file_id : str,
-                              chunk_size : int=DEFAULT_CHUNK_SIZE, overlap_size : int=DEFAULT_OVERLAP_SIZE):
+    def process_file_contents(self, file_content : list[Document], file_id : str,
+                              chunk_size : int=DEFAULT_CHUNK_SIZE, overlap_size : int=DEFAULT_OVERLAP_SIZE) -> list[Document]:
         """
         Purpose: Split loaded documents into overlapping text chunks.
         Args:

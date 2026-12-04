@@ -25,6 +25,24 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 4.2 type hints بكل مكان، وبدون type: ignore
+- **Item:** 4.2 Type hints + شيل الـ `# type: ignore`
+- **Files:** `app/app_factory.py`، `app/helpers/config.py`، `app/controllers/*.py`، `app/models/*.py`، `app/models/db_schemes/*.py`، `app/routers/{base,data}_routers.py`، `docs/architecture.md`
+- **Functions:** return types لـ 38 function. وأُضيف class `MiniRagApp(FastAPI)` فيه `mongo_conn: AsyncIOMotorClient` و `db_client: AsyncIOMotorDatabase`، و `create_app` بيرجعه
+- **Why:** `docs/rules.md` § 2 (type hints على كل signature). وكان في 8 `# type: ignore` مخبّيين أسئلة حقيقية عن الـ types
+- **Tests:** `.venv/bin/pytest -q` → 109 passed بدون تعديل. `ruff --select ANN --ignore ANN401` → All checks passed، و Grep على `type: ignore` بـ `app/` فاضي
+- **Security:** ok
+- **Notes:**
+  - **انحراف بسيط عن الـ SPECS:** الـ item كان بيقترح نقل الـ client لـ `app.state`، بس test الـ S12 (`client.app.mongo_conn`) بيقرأ الـ attribute مباشرة، وممنوع نعدّل tests بـ Unit 4. فبدل `app.state` عملت subclass فيه typed attributes. هيك الـ `type: ignore` راح، والـ tests ما انلمست.
+  - `project.id` صار `cast(ObjectId, project.id)`. الـ id دايماً موجود بعد `get_project_or_create_one`، و `cast` ما بيغيّر اشي وقت التشغيل.
+  - `file.size` صار `cast(int, ...)` مع comment. Starlette دايماً بيعبّيه بالـ multipart، والسلوك متل قبل.
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `# type: ignore` بيسكّت الـ type checker، و `cast` بيحكيله "أنا متأكد من النوع هون وهاد السبب". والأحسن تصمم الكود بحيث ما تحتاج الاتنين (subclass بـ attributes معلنة).
+  - ليش هيك: الـ return type متل `tuple[bool, str]` على `validate_upload_file` كان رح يمسك bug الـ S1 (`"False types"`) من أول يوم.
+  - اقرأ: `app/app_factory.py::MiniRagApp`، بعدين `app/controllers/data_controllers.py::validate_upload_file`
+  - جرّب: `.venv/bin/ruff check app --select ANN`
+
+
 ### 2026-12-04 — 4.1 magic values → constants.py
 - **Item:** 4.1 Magic values → `app/helpers/constants.py`
 - **Files:** `app/helpers/constants.py` (جديد)، `app/app_factory.py`، `app/routers/{base,data}_routers.py`، `app/routers/schemes/data_schemes.py`، `app/controllers/{base,data,process}_controllers.py`، `app/models/chunk_model.py`، `app/models/db_schemes/{project,assite,data_chunk}.py`، `docs/architecture.md`

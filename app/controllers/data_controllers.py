@@ -7,6 +7,7 @@ from .project_controllers import project_controllers
 from app.models import procces_enums
 from app.helpers.constants import BYTES_PER_MB, PDF_CONTENT_TYPE, PDF_SIGNATURE
 import re
+from typing import cast
 
 SUPPORTED_EXTENSIONS = {extension.value for extension in procces_enums}
 
@@ -15,14 +16,14 @@ class data_controllers(base_controllers):
     """
     Purpose: Business logic for uploaded files (validation, safe unique names).
     """
-    def __init__(self):
+    def __init__(self) -> None:
         """
         Purpose: Load base settings and the MB-to-bytes factor used for size checks.
         """
         super().__init__()
         self.size_scale = BYTES_PER_MB
         
-    def validate_upload_file(self, file : UploadFile):
+    def validate_upload_file(self, file : UploadFile) -> tuple[bool, str]:
         """
         Purpose: Decide whether an uploaded file may be stored.
         Args:
@@ -36,7 +37,8 @@ class data_controllers(base_controllers):
         if not self.has_supported_extension(file_name=file.filename or ""):
             return False, responses_signal.FILE_TYPE_NOT_SUPPORTED.value
 
-        if file.size > self.app_settings.FILE_MAX_SIZE * self.size_scale: # type: ignore
+        # Starlette always sets size for multipart uploads; cast keeps the old behavior (no None branch).
+        if cast(int, file.size) > self.app_settings.FILE_MAX_SIZE * self.size_scale:
             return False, responses_signal.FILE_SIZE_EXCEEDED.value
 
         if file.content_type == PDF_CONTENT_TYPE and not self.has_pdf_signature(file=file):
@@ -66,7 +68,7 @@ class data_controllers(base_controllers):
         file.file.seek(0)
         return header == PDF_SIGNATURE
     
-    def generate_unique_filepath(self, orig_file_name: str, project_id: str):
+    def generate_unique_filepath(self, orig_file_name: str, project_id: str) -> tuple[str, str]:
 
         """
         Purpose: Build a not-yet-used path "<random>_<clean name>" inside the project folder.
@@ -98,7 +100,7 @@ class data_controllers(base_controllers):
 
         return new_file_path, random_key + "_" + cleaned_file_name
 
-    def get_clean_file_name(self, orig_file_name: str):
+    def get_clean_file_name(self, orig_file_name: str) -> str:
 
         # remove any special characters, except underscore and .
         """

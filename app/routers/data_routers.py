@@ -8,6 +8,9 @@ import os
 import aiofiles
 from app.models import responses_signal
 import logging
+from typing import cast
+
+from bson.objectid import ObjectId
 from .schemes.data_schemes import process_request
 from app.controllers import process_controllers
 from app.models.project_models import project_model
@@ -48,7 +51,7 @@ def validate_project_id(project_id: str) -> str:
 
 @data_router.post("/upload/{project_id}")
 async def upload_file(request : Request, file : UploadFile, project_id : str = Depends(validate_project_id),
-                       app_settings : Settings = Depends(get_settings)):
+                       app_settings : Settings = Depends(get_settings)) -> JSONResponse:
     """
     Purpose: POST /api/v1/data/upload/{project_id} - validate an uploaded file, save it in the project
              folder and record it as an asset.
@@ -108,7 +111,7 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
     )
 
     asset_resource = Asset(
-        asset_project_id=project.id,  # type: ignore
+        asset_project_id=cast(ObjectId, project.id),
         asset_type=AssetTypeEnum.FILE.value,
         asset_name=file_id,
         asset_size=os.path.getsize(file_path),
@@ -126,7 +129,7 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
     )
     
 @data_router.post("/process/{project_id}")
-async def process_endpoint(request: Request, process_request: process_request, project_id: str = Depends(validate_project_id)):
+async def process_endpoint(request: Request, process_request: process_request, project_id: str = Depends(validate_project_id)) -> JSONResponse:
     """
     Purpose: POST /api/v1/data/process/{project_id} - split one stored file into chunks and save them,
              optionally replacing the project's existing chunks.
@@ -182,7 +185,7 @@ async def process_endpoint(request: Request, process_request: process_request, p
     # do_reset is an int flag in the API (0/1), so only the exact value 1 clears old chunks.
     if do_reset == RESET_CHUNKS_FLAG:
         await Chunk_Model.delete_chunks_by_project_id(
-            project_id=project.id  # type: ignore
+            project_id=cast(ObjectId, project.id)
         )
 
     file_chunk_record = [
@@ -190,7 +193,7 @@ async def process_endpoint(request: Request, process_request: process_request, p
             chunk_text=chunk.page_content,
             chunk_metadata=chunk.metadata,
             chunk_order=i + 1,
-            chunk_project_id=project.id,  # type: ignore
+            chunk_project_id=cast(ObjectId, project.id),
         )
         for i, chunk in enumerate(file_chunks)
     ]

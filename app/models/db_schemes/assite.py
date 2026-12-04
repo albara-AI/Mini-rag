@@ -22,7 +22,7 @@ class Asset(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True, populate_by_name=True)
 
     @classmethod
-    def get_index(cls):
+    def get_index(cls) -> list[dict[str, Any]]:
         
         """
         Purpose: Describe the Mongo indexes for this collection (names must stay stable).

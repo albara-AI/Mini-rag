@@ -13,7 +13,7 @@ class ChunkModel(base_data_model):
     """
     Purpose: Data access for text chunks (collection "chunks").
     """
-    def __init__(self, db_client : AsyncIOMotorDatabase):
+    def __init__(self, db_client : AsyncIOMotorDatabase) -> None:
         """
         Purpose: Bind the chunks collection.
         Args:
@@ -23,7 +23,7 @@ class ChunkModel(base_data_model):
         self.collection = self.db_client[data_base_enums.COLLECTION_CHUNK_NAME.value]
     
     @classmethod    
-    async def create_instance(cls, db_client: AsyncIOMotorDatabase):
+    async def create_instance(cls, db_client: AsyncIOMotorDatabase) -> "ChunkModel":
         """
         Purpose: Async factory - build the model and make sure its collection and indexes exist.
         Args:
@@ -35,7 +35,7 @@ class ChunkModel(base_data_model):
         await instance.init_collection()
         return instance
     
-    async def init_collection(self,):
+    async def init_collection(self) -> None:
         """
         Purpose: Create the collection's indexes the first time the collection is seen.
         Returns:
@@ -52,7 +52,7 @@ class ChunkModel(base_data_model):
                     unique = index["unique"]
                 )
 
-    async def insert_many_chunks(self, chunks: list, batch_size: int = CHUNK_INSERT_BATCH_SIZE):
+    async def insert_many_chunks(self, chunks: list[DataChunk], batch_size: int = CHUNK_INSERT_BATCH_SIZE) -> int:
         """
         Purpose: Insert chunks in bulk batches.
         Args:
@@ -72,7 +72,7 @@ class ChunkModel(base_data_model):
             await self.collection.bulk_write(operations)
         return len(chunks)
     
-    async def delete_chunks_by_project_id(self, project_id : ObjectId):
+    async def delete_chunks_by_project_id(self, project_id : ObjectId) -> int:
         """
         Purpose: Delete every chunk of one project.
         Args:
