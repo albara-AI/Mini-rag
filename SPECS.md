@@ -222,7 +222,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - Done: Grep على الأسماء الأربعة بـ `app/` فاضي.
   - **ملاحظة:** إذا رح تحتاجهم بالحلقات الجاية، احذف هاد الـ item قبل الـ loop.
 
-- [ ] 1.7 Comments ما إلها قيمة أو بتعيد الكود
+- [x] 1.7 Comments ما إلها قيمة أو بتعيد الكود
   - الشغل: احذف كل وحدة من هدول:
     - `#validate the file properties`
     - `# store the assets in the database` (المكرر)

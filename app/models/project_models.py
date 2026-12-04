@@ -30,7 +30,7 @@ class project_model(base_data_model):
                 )
     async def create_project(self, project: Project):
         result = await self.collection.insert_one(
-            project.model_dump(by_alias=True, exclude_none=True)  ## same project.dict()
+            project.model_dump(by_alias=True, exclude_none=True)
         )
         project.id = result.inserted_id
         return project
@@ -41,7 +41,6 @@ class project_model(base_data_model):
         )
         
         if record is None:
-            #create new project
             project = Project(project_id=project_id)
             project = await self.create_project(project=project)
             

@@ -53,7 +53,7 @@ def validate_project_id(project_id: str) -> str:
 
 @data_router.post("/upload/{project_id}")
 async def upload_file(request : Request, file : UploadFile, project_id : str = Depends(validate_project_id),
-                       app_settings : Settings = Depends(get_settings)):  # all info comming and carries the app from main
+                       app_settings : Settings = Depends(get_settings)):
 
     ProjectModel = await project_model.create_instance(
         db_client=request.app.db_client
@@ -65,7 +65,6 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
     
     
     
-    #validate the file properties
     is_valid, result_signal = data_controllers().validate_upload_file(file = file)
     
     if not is_valid:
@@ -96,9 +95,7 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
             }
         )
 
-    #store the assets in the database
 
-    # store the assets in the database
     asset_model = await assets_model.create_instance(
         db_client=request.app.db_client
     )

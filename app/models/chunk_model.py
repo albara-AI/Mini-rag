@@ -1,4 +1,4 @@
-from app.models.db_schemes.data_chunk import DataChunk      # خلّي السطر الأول متل ما هو
+from app.models.db_schemes.data_chunk import DataChunk
 from app.models.enums.data_base_enums import data_base_enums
 from app.models.base_data_model import base_data_model
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -44,4 +44,4 @@ class ChunkModel(base_data_model):
             "chunk_project_id" : project_id
         })
         
-        return result.deleted_count    # hwo many row is del 
+        return result.deleted_count

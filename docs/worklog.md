@@ -25,6 +25,24 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 1.7 comments ما إلها قيمة
+- **Item:** 1.7 Comments ما إلها قيمة أو بتعيد الكود
+- **Files:** `app/routers/data_routers.py`، `app/controllers/data_controllers.py`، `app/controllers/process_controllers.py`، `app/models/project_models.py`، `app/models/assets_model.py`، `app/models/chunk_model.py`
+- **Functions:** ما في تعديل على الـ logic
+- **Why:** comments بتعيد شو بيعمل الكود (`#create new project`)، أو مكررة (`# store the assets...` مرتين)، أو ملاحظات شخصية (`## same project.dict()`، `# خلّي السطر الأول...`)، أو فيها أغلاط إملائية
+- **Tests:** `.venv/bin/pytest -q` → 109 passed بدون تعديل
+- **Security:** ok
+- **Notes:**
+  - comment الـ `utf-8` ضل، بس صار بالإنجليزي الصح وفوق السطر: `# utf-8 is required so Arabic and mixed Arabic/English text files decode correctly.`
+  - comment الـ regex بـ `get_clean_file_name` ضل، لأنه بيشرح regex مش واضح.
+  - الـ comments تبع `get_all_projects` راحت مع الـ function بـ 1.6.
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ comment لازم يجاوب "ليش"، مش "شو". الـ "شو" مكتوبة بالكود نفسه.
+  - ليش هيك: الـ comment اللي بيعيد الكود بيصير كذب أول ما يتغيّر الكود ويضل هو. وملاحظاتك الشخصية للتعلّم مكانها `docs/learnings.md` أو الـ worklog، مش الكود.
+  - اقرأ: `app/controllers/process_controllers.py::get_file_lodder` (مثال على comment "ليش")
+  - جرّب: `grep -rn "#" app --include=*.py`
+
+
 ### 2026-12-04 — 1.6 حذف functions ما حدا بيستدعيها
 - **Item:** 1.6 ⚠️ Functions ما حدا بيستدعيها
 - **Files:** `app/models/project_models.py`، `app/models/chunk_model.py`، `app/models/assets_model.py`، `docs/architecture.md`

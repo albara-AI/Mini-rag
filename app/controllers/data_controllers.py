@@ -1,4 +1,3 @@
-## same service file
 from .base_controllers import base_controllers
 from fastapi import UploadFile 
 from app.models import responses_signal
