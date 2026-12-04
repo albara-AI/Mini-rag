@@ -59,9 +59,11 @@ class ChunkModel(base_data_model):
         Returns:
             Number of chunks received (all are written).
         """
+        # Batches keep each bulk_write request small for large files.
         for i in range(0, len(chunks), batch_size):
             batch = chunks[i:i + batch_size]
             operations = [
+                # exclude_unset leaves out the unset _id so Mongo generates one per chunk.
                 InsertOne(chunk.model_dump(by_alias=True, exclude_unset=True))
                 for chunk in batch
             ]

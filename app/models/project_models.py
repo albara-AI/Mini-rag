@@ -57,6 +57,7 @@ class project_model(base_data_model):
             The same project with its new Mongo id set.
         """
         result = await self.collection.insert_one(
+            # exclude_none drops the empty _id so Mongo generates one.
             project.model_dump(by_alias=True, exclude_none=True)
         )
         project.id = result.inserted_id

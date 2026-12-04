@@ -178,6 +178,7 @@ async def process_endpoint(request: Request, process_request: process_request, p
             content={"signal": responses_signal.PROCESSING_FAILED.value}
         )
 
+    # do_reset is an int flag in the API (0/1), so only the exact value 1 clears old chunks.
     if do_reset == 1:
         await Chunk_Model.delete_chunks_by_project_id(
             project_id=project.id  # type: ignore
