@@ -55,7 +55,10 @@ def create_app():
     @app.on_event("startup")
     async def startup_db_client():
         settings = get_settings()
-        app.mongo_conn = AsyncIOMotorClient(settings.MONGODB_URL)  # type: ignore
+        app.mongo_conn = AsyncIOMotorClient(  # type: ignore
+            settings.MONGODB_URL,
+            serverSelectionTimeoutMS=settings.MONGODB_TIMEOUT_MS,
+        )
         app.db_client = app.mongo_conn[settings.MONGODB_DATABASE]# type: ignore
 
     @app.on_event("shutdown")
