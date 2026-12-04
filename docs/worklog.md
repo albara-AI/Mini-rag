@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 0.5 tests للـ controllers
+- **Item:** 0.5 Unit tests للـ controllers (السلوك الحالي مع الـ bugs)
+- **Files:** `tests/controllers/test_{base,data,process,project}_controllers.py` (جداد)
+- **Functions:** ما في تعديل على الكود
+- **Why:** نثبّت السلوك الحالي قبل أي refactor
+- **Tests:** `.venv/bin/pytest -q` → 30 passed, 0 failed
+- **Security:** ok. الـ tests بتوثّق bug الـ S1 (`"False types"` truthy) وbug الـ B2 (`TypeError` بالـ PDF)
+- **Notes:** لقيت إنه `PyMuPDFLoader` بيفحص وجود الملف وقت الإنشاء، فـ PDF مش موجود بيرمي `ValueError` من `get_file_lodder` نفسها. ووثّقت هاد بـ test
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: "characterization tests" بتصوّر شو الكود بيعمل **هلأ**، حتى لو غلط. الـ tests اللي اسمها فيها `currently` بتوثّق bug رح يتصلّح بـ item معيّن.
+  - ليش هيك: بالـ refactor بدنا نتأكد إنه ما تغيّر اشي. فالـ test لازم يمسك السلوك الحالي، مش اللي "لازم يكون".
+  - اقرأ: `tests/controllers/test_data_controllers.py`، بعدين `test_process_controllers.py`
+  - جرّب: `.venv/bin/pytest -q -v tests/controllers`
+
+
 ### 2026-12-04 — 0.4 conftest + smoke test
 - **Item:** 0.4 `tests/conftest.py` + smoke test + تأكيد § Stack
 - **Files:** `tests/conftest.py` (جديد)، `tests/routers/test_base_routers.py` (جديد)، `docs/architecture.md` (§ Stack)
