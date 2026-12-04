@@ -207,7 +207,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: احذف سطر `project_dir_path = ...` والـ import تبعه اللي صار مش مستعمل، و `_ =`.
   - Done: `ruff --select F401,F841` بيطلع 0، والملفات بتنحفظ بنفس المكان (0.7).
 
-- [ ] 1.3 `.replace(" ", "_")` الميت والـ comment تبعه بـ `get_clean_file_name`
+- [x] 1.3 `.replace(" ", "_")` الميت والـ comment تبعه بـ `get_clean_file_name`
   - Done: tests 0.5 passing.
 
 - [ ] 1.4 Attributes ما حدا بيقرأها
