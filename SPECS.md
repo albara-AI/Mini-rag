@@ -45,7 +45,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - **السلوك اللي بيتغيّر:** الـ app بيقلع بدل `ModuleNotFoundError`.
   - Done: `.venv/bin/python -c "import main"` بيمرق من الـ root (بعد 0.3).
 
-- [ ] 0.3 بيئة الـ tests
+- [x] 0.3 بيئة الـ tests
   - الشغل:
     - `python3 -m venv .venv` (موجود بالـ `.gitignore`).
     - `requirements-dev.txt` بالـ root فيه: `pytest`، `pytest-asyncio`، `mongomock-motor`، `ruff`، `pip-audit` (و `httpx` موجود أصلاً).

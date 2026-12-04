@@ -14,7 +14,7 @@
 - Database: MongoDB 8 (`docker/docker-compose.yaml`، image `mongo:8`، port `27017`، والبيانات بـ `docker/mongodb/`)، عن طريق Motor 3.7.1 (async)
 - Libraries: langchain-community 0.4.2 (`TextLoader`، `PyMuPDFLoader`)، langchain-text-splitters 1.1.3، PyMuPDF 1.24.3، pydantic 2 + pydantic-settings 2.15، aiofiles
 - Config: `.env` بالـ root (بينقرا من الـ CWD) عن طريق `app/helpers/config.py::Settings`
-- Test framework: pytest. ⏳ **مش مجهّز لهلأ** (Unit 0)
+- Test framework: pytest 8.3 + pytest-asyncio + mongomock-motor (`requirements-dev.txt`، `pytest.ini`)، و ruff للـ lint
 - Run command: `cd docker && docker compose up -d`، وبعدها من الـ root: `uvicorn main:app --reload`. ⚠️ **هلأ بيوقع** بـ `ModuleNotFoundError: models` (بيتصلّح بـ item 0.2)
 - Test command: `.venv/bin/pytest -q` من الـ root. ⏳ بيشتغل بعد Unit 0
 

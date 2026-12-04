@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 0.3 بيئة الـ tests
+- **Item:** 0.3 بيئة الـ tests
+- **Files:** `requirements-dev.txt` (جديد)، `pytest.ini` (جديد)، `.venv/` (محلي، ignored)
+- **Functions:** ما في
+- **Why:** ما كان في test framework، وكل التعديلات الجاية لازم تكون محمية بـ tests
+- **Tests:** `.venv/bin/pytest -q` → `no tests ran`، بدون errors
+- **Security:** ok. الـ dev dependencies مثبّتة بإصدارات محددة
+- **Notes:** ضفت `norecursedirs`، لأنه pytest كان يدخل على `docker/mongodb/` (بيانات Mongo، ومحمية بصلاحيات root) ويوقع. و `--import-mode=importlib` عشان ما نحتاج `__init__.py` بالـ tests
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: عملنا venv منفصل للـ tests (`.venv`)، وملف `requirements-dev.txt` للأدوات اللي بتلزم بالتطوير بس.
+  - ليش هيك: أدوات الـ tests ما إلها داعي بالـ production، فبتنفصل عن `requirements.txt`. و `pytest.ini` بيخلي `pytest` يلاقي `app/` (`pythonpath = .`)، وبيخليه يدوّر بـ `tests/` بس.
+  - اقرأ: `pytest.ini` بعدين `requirements-dev.txt`
+  - جرّب: `.venv/bin/pytest -q`
+
+
 ### 2026-12-04 — 0.1 إرجاع db_schemes للـ git
 - **Item:** 0.1 إرجاع `app/models/db_schemes/` للـ git
 - **Files:** `app/models/.gitignore` (فضي)، `app/models/db_schemes/{__init__,project,data_chunk,assite}.py` (انضافوا للـ git)
