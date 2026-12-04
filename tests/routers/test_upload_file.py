@@ -1,0 +1,107 @@
+"""API characterization tests for POST /api/v1/data/upload/{project_id}."""
+import re
+from pathlib import Path
+from unittest.mock import patch
+
+from bson.objectid import ObjectId
+
+from tests.routers.conftest import run_async
+
+ONE_MB = 1024 * 1024
+
+
+def test_upload_success_stores_file_and_asset(upload_file, mongo_db, files_dir: Path) -> None:
+    """
+    Purpose: A valid upload returns the full success body, writes the file and stores an asset.
+    Args:
+        upload_file: upload helper.
+        mongo_db: in-memory database.
+        files_dir: temp files dir.
+    """
+    response = upload_file("abc1", "my notes.txt", b"hello world")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {"signal", "file_id", "asset_id", "project_id"}
+    assert body["signal"] == "file_upload_success"
+    assert re.match(r"^[a-z0-9]{12}_mynotes\.txt$", body["file_id"])
+    assert ObjectId.is_valid(body["asset_id"]) and ObjectId.is_valid(body["project_id"])
+    assert (files_dir / "abc1" / body["file_id"]).read_bytes() == b"hello world"
+
+    asset = run_async(mongo_db["assets"].find_one({"_id": ObjectId(body["asset_id"])}))
+    assert asset["asset_name"] == body["file_id"]
+    assert asset["asset_type"] == "file"
+    assert asset["asset_size"] == 11
+    assert asset["asset_project_id"] == ObjectId(body["project_id"])
+
+
+def test_upload_twice_reuses_same_project(upload_file) -> None:
+    """
+    Purpose: Two uploads to the same project id return the same project ObjectId.
+    Args:
+        upload_file: upload helper.
+    """
+    first = upload_file("abc1", "a.txt", b"one").json()
+    second = upload_file("abc1", "b.txt", b"two").json()
+
+    assert first["project_id"] == second["project_id"]
+    assert first["file_id"] != second["file_id"]
+
+
+def test_upload_wrong_type_is_currently_accepted(upload_file) -> None:
+    """
+    Purpose: Current bug (S1) - a disallowed content type is still accepted with 200.
+    Args:
+        upload_file: upload helper.
+    """
+    response = upload_file("abc1", "a.exe", b"MZ", content_type="application/x-msdownload")
+
+    assert response.status_code == 200
+    assert response.json()["signal"] == "file_upload_success"
+
+
+def test_upload_oversized_is_currently_accepted(upload_file) -> None:
+    """
+    Purpose: Current bug (S1) - a file over FILE_MAX_SIZE is still accepted with 200.
+    Args:
+        upload_file: upload helper.
+    """
+    response = upload_file("abc1", "big.txt", b"x" * (ONE_MB + 1))
+
+    assert response.status_code == 200
+    assert response.json()["signal"] == "file_upload_success"
+
+
+def test_upload_invalid_project_id_returns_500(upload_file) -> None:
+    """
+    Purpose: Current behavior (changes in S4) - a non alphanumeric project id crashes with 500.
+    Args:
+        upload_file: upload helper.
+    """
+    response = upload_file("bad-id", "a.txt", b"x")
+
+    assert response.status_code == 500
+
+
+def test_upload_write_error_returns_400(upload_file) -> None:
+    """
+    Purpose: Error case - a disk write failure returns 400 file_upload_failed.
+    Args:
+        upload_file: upload helper.
+    """
+    with patch("aiofiles.open", side_effect=OSError("disk full")):
+        response = upload_file("abc1", "a.txt", b"x")
+
+    assert response.status_code == 400
+    assert response.json() == {"signal": "file_upload_failed"}
+
+
+def test_upload_without_file_returns_422(client) -> None:
+    """
+    Purpose: Error case - a request without the file field fails validation.
+    Args:
+        client: app test client.
+    """
+    response = client.post("/api/v1/data/upload/abc1")
+
+    assert response.status_code == 422

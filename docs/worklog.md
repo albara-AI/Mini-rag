@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 0.7 API characterization tests
+- **Item:** 0.7 API characterization tests
+- **Files:** `tests/routers/conftest.py` (helpers: `upload_file`، `process_file`، `run_async`، `build_pdf_bytes`)، `tests/routers/test_upload_file.py`، `tests/routers/test_process_endpoint.py`
+- **Functions:** ما في تعديل على الكود
+- **Why:** نثبّت سلوك الـ endpoints من الـ request للـ DB والـ disk، مع الـ bugs والثغرات الحالية
+- **Tests:** `.venv/bin/pytest -q` → 64 passed, 0 failed
+- **Security:** الـ tests بتوثّق S1 (أي نوع وأي حجم بينقبل)، و S2 (`../other/secret.txt` بينقرا وبيتخزن)، و S4 (`bad-id` بيرجع 500)
+- **Notes:** `app/assets/file` ما انلمس (لسا فيه `1`، `2`، `3` بس). وهيك Unit 0 خلص
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: هدول tests "end-to-end": بيبعتوا HTTP request حقيقي للـ app، وبيفحصوا الـ response كامل، والملف على الـ disk، والـ document بالـ DB.
+  - ليش هيك: الـ unit tests لحالها ما بتكفي، لأنه الـ bugs الأخطر (متل S2) بتطلع من طريقة ربط الطبقات مع بعض.
+  - اقرأ: `tests/routers/test_process_endpoint.py::test_process_path_traversal_currently_reads_outside_project`
+  - جرّب: `.venv/bin/pytest -q -v tests/routers`
+
+
 ### 2026-12-04 — 0.6 tests للـ models
 - **Item:** 0.6 Tests للـ models مع `mongomock-motor`
 - **Files:** `tests/models/test_{project_models,assets_model,chunk_model,db_schemes}.py` (جداد)
