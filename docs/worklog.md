@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 3.1 docstrings للـ entry والـ config
+- **Item:** 3.1 `main.py` و `app/app_factory.py` و `app/helpers/config.py`
+- **Files:** `main.py`، `app/app_factory.py`، `app/helpers/config.py`
+- **Functions:** docstrings لـ `create_app`، و `startup_db_client`، و `shutdown_db_client`، و `Settings`، و `get_settings`، ومعهم module docstring لكل ملف
+- **Why:** `docs/rules.md` § 4: كل function و class لازم يكون إلها docstring بالشكل `Purpose / Args / Returns / Raises`
+- **Tests:** `.venv/bin/pytest -q` → 109 passed. `ruff --select D100,D101,D102,D103,D106,D107` → All checks passed، وكل docstring فيه `Purpose:`
+- **Security:** ok
+- **Notes:** تنظيف بسيط للمسافات الفاضية بـ `config.py`. ما في تغيير بالـ logic
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ docstring بيشرح الـ "عقد" تبع الـ function: شو بتعمل، وشو بتاخد، وشو بترجع، وشو ممكن ترمي.
+  - ليش هيك: لما تقرأ `get_settings` بتعرف فوراً إنها بتقرأ `.env` بكل استدعاء، وإنها بترمي `ValidationError` إذا في مفتاح ناقص، بدون ما تفتح pydantic.
+  - اقرأ: `app/helpers/config.py`
+  - جرّب: `.venv/bin/python -c "import app.helpers.config as c; help(c.get_settings)"`
+
+
 ### 2026-12-04 — 1.9 requirements.txt بالـ dependencies المباشرة بس
 - **Item:** 1.9 `requirements.txt` بالـ dependencies المباشرة بس
 - **Files:** `requirements.txt` (من 61 سطر لـ 11)، `requirements-dev.txt` (ضفت `httpx`)، `docs/tech-debt-tracker.md` (TD-004)، `docs/architecture.md`

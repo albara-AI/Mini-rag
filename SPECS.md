@@ -258,7 +258,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 > - كل docstring فيه `Purpose:`.
 > - `pytest -q` passing.
 
-- [ ] 3.1 `main.py` و `app/app_factory.py` و `app/helpers/config.py`
+- [x] 3.1 `main.py` و `app/app_factory.py` و `app/helpers/config.py`
 - [ ] 3.2 `app/routers/` و `app/routers/schemes/`
 - [ ] 3.3 `app/controllers/`
 - [ ] 3.4 `app/models/*.py` (الـ models والـ base)
