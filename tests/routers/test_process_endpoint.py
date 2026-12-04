@@ -184,3 +184,15 @@ def test_process_without_file_id_returns_422(client) -> None:
     response = client.post("/api/v1/data/process/abc1", json={})
 
     assert response.status_code == 422
+
+
+def test_process_invalid_project_id_returns_422(process_file) -> None:
+    """
+    Purpose: Error case - a non alphanumeric project id is rejected with 422 (S4).
+    Args:
+        process_file: process helper.
+    """
+    response = process_file("bad-id", "a.txt")
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "project_id must be alphanumeric"}

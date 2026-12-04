@@ -65,6 +65,7 @@ flowchart LR
 | Function | File | الوظيفة |
 |---|---|---|
 | `welcome` | `app/routers/base_routers.py` | `GET /api/v1/`: بيرجع `app_name` و `app_version` |
+| `validate_project_id` | `app/routers/data_routers.py` | dependency: `project_id` لازم يكون `isalnum()`، وإلا 422 قبل أي DB أو disk |
 | `upload_file` | `app/routers/data_routers.py` | `POST /api/v1/data/upload/{project_id}`: بيعمل validate وبيحفظ الملف وبيسجّل asset. بيرجع `file_id` و `asset_id` و `project_id` |
 | `process_endpoint` | `app/routers/data_routers.py` | `POST /api/v1/data/process/{project_id}`: ملف واحد (`file_id`) بيتقسّم chunks، وبيتخزن، مع `do_reset` اختياري |
 | `process_request` (schema) | `app/routers/schemes/data_schemes.py` | `file_id` (إلزامي)، `chunck_size=100`، `overlap_size=20`، `do_reset=0` |
@@ -96,7 +97,7 @@ flowchart LR
 | `process_controllers.get_file_content` | `app/controllers/process_controllers.py` | `loader.load()` أو `None` |
 | `process_controllers.process_file_contents` | `app/controllers/process_controllers.py` | تقسيم لـ chunks بـ `RecursiveCharacterTextSplitter` |
 | `project_controllers.__init__` | `app/controllers/project_controllers.py` | `super()` بس |
-| `project_controllers.get_project_path` | `app/controllers/project_controllers.py` | `file_dir/<project_id>`، وبيعمل الفولدر |
+| `project_controllers.get_project_path` | `app/controllers/project_controllers.py` | `file_dir/<project_id>`، وبيعمل الفولدر. `ValueError` إذا الـ path مش child مباشر لـ `file_dir` |
 
 ### 2.3 Models / Repositories
 | Function | File | الوظيفة |
@@ -160,6 +161,7 @@ sequenceDiagram
     participant PJ as project_controllers
     participant AM as assets_model
     Client->>Route: multipart file
+    Note over Route: Depends(validate_project_id) → 422 إذا مش alphanumeric
     Route->>PM: create_instance → get_project_or_create_one
     Route->>DC: validate_upload_file
     alt invalid
@@ -184,6 +186,7 @@ sequenceDiagram
     participant PC as process_controllers
     participant CM as ChunkModel
     Client->>Route: process_request {file_id, chunck_size, overlap_size, do_reset}
+    Note over Route: Depends(validate_project_id) → 422 إذا مش alphanumeric
     Route->>PM: get_project_or_create_one
     Route->>PC: get_file_content(file_id) → get_file_lodder → is_safe_file_id, get_file_extention
     Note over Route: None (file_id مش آمن أو نوع مش مدعوم) → 400 processing failed
@@ -202,6 +205,7 @@ sequenceDiagram
 |---|---|---|
 | `create_app` | `get_settings` (بالـ startup)، الـ routers | `main.py` |
 | `welcome` | `get_settings` | HTTP |
+| `validate_project_id` | — | `upload_file`، `process_endpoint` (Depends) |
 | `upload_file` | `project_model.*`، `data_controllers.validate_upload_file`، `generate_unique_filepath`، `project_controllers.get_project_path`، `assets_model.create_instance`، `create_project` | HTTP |
 | `process_endpoint` | `project_model.*`، `process_controllers.get_file_content`، `process_file_contents`، `ChunkModel.create_instance`، `delete_chunks_by_project_id`، `insert_many_chunks` | HTTP |
 | `base_controllers.__init__` | `get_settings` | كل الـ controllers |

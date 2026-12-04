@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S4 فحص project_id بالـ route وحماية فولدر الـ project
+- **Item:** S4 (Medium) validation لـ `project_id` بالـ route + containment بـ `get_project_path`
+- **Files:** `app/routers/data_routers.py`، `app/controllers/project_controllers.py`، `tests/routers/test_upload_file.py`، `tests/routers/test_process_endpoint.py`، `tests/controllers/test_project_controllers.py`، `docs/architecture.md`
+- **Functions:** أُضيفت `data_routers.validate_project_id` (dependency). وتعدّلت `upload_file` و `process_endpoint` (`project_id` بيجي من الـ dependency)، و `project_controllers.get_project_path` (فحص containment)
+- **Why:** الـ `project_id` كان يوصل لـ `os.makedirs` بدون فحص بالـ route. الحماية الوحيدة كانت إنه الـ `Project` validator بيشتغل قبل بالصدفة، والنتيجة 500
+- **Tests:** `.venv/bin/pytest -q` → 84 passed. الـ test المعدّل (مسموح بالـ SPECS): `test_upload_invalid_project_id_returns_422` (كان `..._returns_500`). والجداد: `test_upload_arabic_project_id_is_accepted`، و `test_process_invalid_project_id_returns_422`، و 4 حالات لـ `get_project_path`
+- **Security:** ok. صار في طبقتين حماية: الـ route والـ controller
+- **Notes:** الـ id الغلط بيرجع هلأ `{"detail": "project_id must be alphanumeric"}` مع 422، وما بينعمل project بالـ DB. الشكل هاد مش متل باقي الـ responses (`signal`)، وهاد بيروح مع ملاحظة API § 6 بـ 4.10
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ dependency (`Depends(validate_project_id)`) بتشتغل قبل الـ route نفسه، فالـ input الغلط ما بيوصل لا للـ DB ولا للـ disk.
+  - ليش هيك: استعملنا `isalnum()` (نفس قاعدة `Project`) بدل regex `[A-Za-z0-9]`، عشان ids عربية متل `مشروع1` تضل شغّالة متل قبل. والفحص بـ `get_project_path` هو "defense in depth": لو حدا بالمستقبل استدعاها من مكان تاني بدون validation، لسا محمية.
+  - اقرأ: `app/routers/data_routers.py::validate_project_id`، بعدين `app/controllers/project_controllers.py::get_project_path`
+  - جرّب: `curl -X POST localhost:8000/api/v1/data/upload/bad-id -F file=@a.txt` ورح يرجع 422
+
+
 ### 2026-12-04 — S3 تسجيل غياب الـ auth كـ tech-debt
 - **Item:** S3 (High) ما في auth ولا ownership
 - **Files:** `docs/tech-debt-tracker.md` (TD-002)، `app/routers/data_routers.py` (comment بس)

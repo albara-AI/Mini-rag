@@ -78,15 +78,31 @@ def test_upload_oversized_returns_400(upload_file, files_dir: Path) -> None:
     assert not any((files_dir / "abc1").glob("*"))
 
 
-def test_upload_invalid_project_id_returns_500(upload_file) -> None:
+def test_upload_invalid_project_id_returns_422(upload_file, mongo_db) -> None:
     """
-    Purpose: Current behavior (changes in S4) - a non alphanumeric project id crashes with 500.
+    Purpose: A non alphanumeric project id is rejected with 422 before touching the DB (fixed in S4).
     Args:
         upload_file: upload helper.
+        mongo_db: in-memory database.
     """
     response = upload_file("bad-id", "a.txt", b"x")
 
-    assert response.status_code == 500
+    assert response.status_code == 422
+    assert response.json() == {"detail": "project_id must be alphanumeric"}
+    assert run_async(mongo_db["projects"].count_documents({})) == 0
+
+
+def test_upload_arabic_project_id_is_accepted(upload_file, files_dir: Path) -> None:
+    """
+    Purpose: Edge case - Arabic letters are alphanumeric, so the upload succeeds.
+    Args:
+        upload_file: upload helper.
+        files_dir: temp files dir.
+    """
+    response = upload_file("مشروع1", "a.txt", b"x")
+
+    assert response.status_code == 200
+    assert (files_dir / "مشروع1" / response.json()["file_id"]).exists()
 
 
 def test_upload_write_error_returns_400(upload_file) -> None:
