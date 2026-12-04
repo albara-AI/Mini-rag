@@ -11,7 +11,7 @@
 ## 0. Stack
 - Language: Python 3.10 (`mini-rag-env/` 3.10.12)
 - Framework: FastAPI 0.162.5 + Uvicorn 0.54.0
-- Database: MongoDB 8 (`docker/docker-compose.yaml`، image `mongo:8`، port `27017`، والبيانات بـ `docker/mongodb/`)، عن طريق Motor 3.7.1 (async)
+- Database: MongoDB 8 (`docker/docker-compose.yaml`، image `mongo:8`، port `127.0.0.1:27017` (localhost بس)، والبيانات بـ `docker/mongodb/`)، عن طريق Motor 3.7.1 (async)
 - Libraries: langchain-community 0.4.2 (`TextLoader`، `PyMuPDFLoader`)، langchain-text-splitters 1.1.3، PyMuPDF 1.24.3، pydantic 2 + pydantic-settings 2.15، aiofiles
 - Config: `.env` بالـ root (بينقرا من الـ CWD) عن طريق `app/helpers/config.py::Settings`
 - Test framework: pytest 8.3 + pytest-asyncio + mongomock-motor (`requirements-dev.txt`، `pytest.ini`)، و ruff للـ lint

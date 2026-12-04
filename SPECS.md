@@ -170,7 +170,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: فحص `Content-Length` مقابل `FILE_MAX_SIZE` (مع هامش للـ multipart).
   - Done: test بـ header كبير بيرجع 400 `file_size_exceeded` وما بينكتب ملف.
 
-- [ ] S7 (Medium) MongoDB على localhost بس
+- [x] S7 (Medium) MongoDB على localhost بس
   - الشغل: بـ `docker/docker-compose.yaml`، `"27017:27017"` بيصير `"127.0.0.1:27017:27017"`.
   - Done: الملف فيه البورت الجديد.
 
