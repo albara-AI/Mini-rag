@@ -199,7 +199,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 ## Unit 1 — حذف الحشو
 > Done مشترك: `.venv/bin/pytest -q` passing بدون أي تعديل على الـ tests.
 
-- [ ] 1.1 Imports مش مستعملة
+- [x] 1.1 Imports مش مستعملة
   - الأماكن: `base_routers.py` (`FastAPI`)، و `data_routers.py` (`FastAPI`)، و `data_controllers.py` (`FastAPI`، `APIRouter`، `Depends`)، و `project_controllers.py` (`UploadFile`، `responses_signal`)، و `base_controllers.py` (`Settings`)، و `base_data_model.py` (`Settings`)، و `project_models.py` (`ObjectId`).
   - Done: `.venv/bin/ruff check app --select F401` بيطلع 0.
 

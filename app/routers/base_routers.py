@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, Depends
+from fastapi import APIRouter, Depends
 from app.helpers.config import get_settings, Settings
 
 base_router = APIRouter(

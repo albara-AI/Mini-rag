@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, Depends, HTTPException, UploadFile, status, Request
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, status, Request
 from fastapi.responses import JSONResponse
 from app.helpers.config import get_settings, Settings
 from app.controllers import data_controllers, project_controllers

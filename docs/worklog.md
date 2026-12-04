@@ -25,6 +25,23 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 1.1 حذف الـ imports اللي مش مستعملة
+- **Item:** 1.1 Imports مش مستعملة
+- **Files:** `app/controllers/{base,data,project}_controllers.py`، `app/controllers/__init__.py`، `app/models/base_data_model.py`، `app/models/project_models.py`، `app/models/__init__.py`، `app/routers/{base,data}_routers.py`
+- **Functions:** ما في
+- **Why:** 10 imports ما حدا بيستعملهم (`FastAPI` و `APIRouter` و `Depends` و `UploadFile` و `Settings` و `ObjectId` و `responses_signal`)
+- **Tests:** `.venv/bin/pytest -q` → 109 passed. `ruff check app main.py --select F401` → All checks passed
+- **Security:** ok
+- **Notes:**
+  - بالـ `__init__.py` تبع `controllers` و `models` ضفت `__all__`، لأنهم re-exports مقصودة (`from app.models import responses_signal`) مش imports زيادة.
+  - شلت re-export الـ `data_base_enums` من `app/models/__init__.py`، لأنه ولا مكان بيستورده من هناك.
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `ruff --select F401` بيلاقي الـ imports اللي ما إلها استعمال. و `__all__` بيحكي لـ ruff (وللقارئ): "هدول مقصود يطلعوا من الـ package".
+  - ليش هيك: import زيادة بيبطّئ التحميل وبيضلل القارئ، لأنه بيفكر في dependency بين الملفين وهي مش موجودة.
+  - اقرأ: `app/models/__init__.py`
+  - جرّب: `.venv/bin/ruff check app --select F401`
+
+
 ### 2026-12-04 — S12 timeout صريح لـ Mongo
 - **Item:** S12 (Low) timeout صريح لـ Motor
 - **Files:** `app/helpers/config.py`، `app/app_factory.py`، `.env.example`، `tests/test_app_factory.py`، `docs/architecture.md`

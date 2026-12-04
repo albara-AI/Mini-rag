@@ -1,4 +1,4 @@
-from app.helpers.config import get_settings, Settings
+from app.helpers.config import get_settings
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 

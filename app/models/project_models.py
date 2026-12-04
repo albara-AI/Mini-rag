@@ -3,7 +3,6 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from .base_data_model import base_data_model
 from .db_schemes.project import Project
 from .enums.data_base_enums import data_base_enums
-from bson.objectid import ObjectId
 
 class project_model(base_data_model):
 
