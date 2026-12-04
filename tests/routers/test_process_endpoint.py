@@ -60,9 +60,9 @@ def test_process_unsupported_extension_returns_400(process_file) -> None:
     assert response.json() == {"signal": "processing failed"}
 
 
-def test_process_pdf_currently_returns_500(upload_file, process_file) -> None:
+def test_process_pdf_returns_200(upload_file, process_file) -> None:
     """
-    Purpose: Current bug (B2) - any PDF crashes with 500.
+    Purpose: A PDF is chunked and stored (fixed in B2).
     Args:
         upload_file: upload helper.
         process_file: process helper.
@@ -71,7 +71,9 @@ def test_process_pdf_currently_returns_500(upload_file, process_file) -> None:
 
     response = process_file("abc1", file_id)
 
-    assert response.status_code == 500
+    assert response.status_code == 200
+    assert response.json()["signal"] == "processing success"
+    assert response.json()["inserted_chunks"] > 0
 
 
 def test_process_missing_file_returns_500(process_file) -> None:

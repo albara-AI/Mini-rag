@@ -120,17 +120,19 @@ def test_get_file_content_missing_txt_raises() -> None:
         process_controllers(project_id="1").get_file_content(file_id="missing.txt")
 
 
-def test_get_file_content_pdf_raises_type_error_currently(project_dir: Path) -> None:
+def test_get_file_content_reads_pdf(project_dir: Path) -> None:
     """
-    Purpose: Current bug (B2) - the encoding kwarg makes every PDF load fail with TypeError.
+    Purpose: A PDF is loaded into one document per page (fixed in B2).
     Args:
         project_dir: project folder.
     """
     controller = process_controllers(project_id="1")
     write_pdf(project_dir / "a.pdf", "hello pdf")
 
-    with pytest.raises(TypeError):
-        controller.get_file_content(file_id="a.pdf")
+    documents = controller.get_file_content(file_id="a.pdf")
+
+    assert len(documents) == 1
+    assert "hello pdf" in documents[0].page_content
 
 
 def test_process_file_contents_splits_and_keeps_metadata() -> None:

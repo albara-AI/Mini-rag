@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — B2 الـ PDF صار يشتغل
+- **Item:** B2 `PyMuPDFLoader(file_path, encoding="utf-8")` بيوقع بـ `TypeError`
+- **Files:** `app/controllers/process_controllers.py`، `tests/controllers/test_process_controllers.py`، `tests/routers/test_process_endpoint.py`
+- **Functions:** تعدّلت `process_controllers.get_file_lodder`
+- **Why:** الـ `encoding` بيوصل لـ `page.get_text()` تبع PyMuPDF، وهي ما بتقبله، فكل PDF كان يرجع 500
+- **Tests:** `.venv/bin/pytest -q` → 64 passed. الـ tests المعدّلة (مسموح بالـ SPECS): `test_process_pdf_returns_200` (كان `..._currently_returns_500`)، و `test_get_file_content_reads_pdf`
+- **Security:** ok
+- **Notes:** الـ `TextLoader` لسا `utf-8`، وهاد صح وضروري للعربي
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ PDF ما إله "encoding" متل ملف النص. PyMuPDF بيقرأ النص من جوا الـ PDF كـ Unicode لحاله.
+  - ليش هيك: الـ `**kwargs` بالـ loaders بتنبعت لـ functions داخلية. فأي argument زيادة ممكن يوقع وقت الـ `load()` مش وقت الإنشاء، وهيك بيتخبّى الـ bug لحد أول PDF.
+  - اقرأ: `app/controllers/process_controllers.py::get_file_lodder`
+  - جرّب: ارفع PDF، وبعدين `POST /api/v1/data/process/<id>` مع الـ `file_id`
+
+
 ### 2026-12-04 — 0.7 API characterization tests
 - **Item:** 0.7 API characterization tests
 - **Files:** `tests/routers/conftest.py` (helpers: `upload_file`، `process_file`، `run_async`، `build_pdf_bytes`)، `tests/routers/test_upload_file.py`، `tests/routers/test_process_endpoint.py`
