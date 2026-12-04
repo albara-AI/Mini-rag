@@ -6,9 +6,8 @@
 > `- [ ]` يعني مفتوح، و `- [x]` يعني Done.
 
 ## Current state
-- Refactor لـ `app/` بدون ما يتغيّر السلوك. التقرير الكامل بـ `tasks/refactor-cleanup/specs.md`.
-- الـ app **ما بيقلع** هلأ (`ModuleNotFoundError: models`)، وما في ولا test. فـ Unit 0 بيصلّح الـ import وبيبني الـ tests قبل أي اشي تاني.
-- Unit 2 (renames) **مش بهاد الـ SPECS**. مأجّلة لبعد الحلقة 17 (`docs/tech-debt-tracker.md` ⏳).
+- ✅ **كل الـ items خلصت (49/49)** على `refactor/cleanup` (2026-12-04). `pytest`: 134 passed، و ruff (lint + docstrings + annotations) نضيف، وما في ولا function أطول من 30 سطر، والـ routes ما بتحكي مع الـ models.
+- اللي لسا مفتوح بالـ tech-debt وبدّه قرار منك: TD-001 (renames بعد الحلقة 17)، و TD-002 (auth، High)، و TD-003 (rate limit)، و TD-004 (`dnspython` 2.9.2)، و TD-005 لـ TD-009.
 
 ## ترتيب التنفيذ
 Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
