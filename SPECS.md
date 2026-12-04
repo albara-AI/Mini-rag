@@ -108,7 +108,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 
 ## Bugs (بتغيّر السلوك، كل item لحاله)
 
-- [ ] B2 `PyMuPDFLoader(file_path, encoding="utf-8")` بيوقع بـ `TypeError`
+- [x] B2 `PyMuPDFLoader(file_path, encoding="utf-8")` بيوقع بـ `TypeError`
   - الشغل: شيل `encoding` من الـ PDF loader بس. الـ `TextLoader` بيضل `utf-8`.
   - **السلوك اللي بيتغيّر:** الـ PDF بيتعالج. `test_process_pdf_currently_returns_500` بيتعدّل لـ 200 مع `inserted_chunks > 0`، و test الـ `get_file_content` للـ PDF بيتعدّل يتوقع documents.
   - Done: الـ tests المعدّلة + كل الباقي passing.
