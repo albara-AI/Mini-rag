@@ -90,7 +90,7 @@
 
 | Package | الإصدار | عدد الثغرات | أول إصدار فيه الحل | مين بيحتاجه |
 |---|---|---|---|---|
-| `pillow` | 12.3.0 | 42 (PYSEC-2026-43xx، GHSA-*) | 13.0.0 | `matplotlib` بس، وهاد مش مستعمل بالكود. بينشال مع item 1.9 |
+| ~~`pillow`~~ | 12.3.0 | 42 (PYSEC-2026-43xx، GHSA-*) | 13.0.0 | ✅ انشال مع `matplotlib` بـ item 1.9. `pip-audit` ما عاد يطلعه |
 | `dnspython` | 2.8.0 | 2 (GHSA-45c3-73f7-pv4m، GHSA-vvf4-9x63-8xvv) | 2.9.2 | `pymongo` (عن طريق `motor`). بدّه pin صريح `dnspython>=2.9.2` |
 
 - **`langchain-community`:** الـ package نفسه بيطبع إنه **sunset** وما عاد ينصان (warning بكل import). الـ loaders (`TextLoader`، `PyMuPDFLoader`) لازم تنتقل لـ standalone integration packages، أو تنكتب بـ `fitz` مباشرة.
