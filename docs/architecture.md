@@ -86,7 +86,7 @@ flowchart LR
 | `base_controllers.__init__` | `app/controllers/base_controllers.py` | بيحمّل الـ settings وبيحدد `file_dir` = `app/assets/file` |
 | `base_controllers.generate_random_string` | `app/controllers/base_controllers.py` | string عشوائي `[a-z0-9]` بطول 12 |
 | `data_controllers.__init__` | `app/controllers/data_controllers.py` | `size_scale` (MB → bytes) |
-| `data_controllers.validate_upload_file` | `app/controllers/data_controllers.py` | فحص النوع والحجم، وبيرجع `(is_valid, signal)`. ⚠️ الـ `is_valid` الفاشل string truthy (S1) |
+| `data_controllers.validate_upload_file` | `app/controllers/data_controllers.py` | فحص النوع والحجم، وبيرجع `(is_valid: bool, signal)` |
 | `data_controllers.generate_unique_filepath` | `app/controllers/data_controllers.py` | `<random>_<clean_name>` ما إله تكرار، وبيرجع `(path, file_id)` |
 | `data_controllers.get_clean_file_name` | `app/controllers/data_controllers.py` | بيشيل أي حرف مش `\w` أو `.` |
 | `process_controllers.__init__` | `app/controllers/process_controllers.py` | بيحفظ `project_id` و `project_path` |
@@ -160,7 +160,10 @@ sequenceDiagram
     participant AM as assets_model
     Client->>Route: multipart file
     Route->>PM: create_instance → get_project_or_create_one
-    Route->>DC: validate_upload_file (⚠️ دايماً truthy)
+    Route->>DC: validate_upload_file
+    alt invalid
+        Route-->>Client: 400 file_type_not_supported | file_size_exceeded
+    end
     Route->>PJ: get_project_path (النتيجة مش مستعملة)
     Route->>DC: generate_unique_filepath → generate_random_string, get_clean_file_name, PJ.get_project_path
     Route->>Route: aiofiles write

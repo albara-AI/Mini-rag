@@ -13,10 +13,10 @@ class data_controllers(base_controllers):
         
     def validate_upload_file(self, file : UploadFile):
         if file.content_type not in self.app_settings.FILE_ALLOWED_TYPES:
-            return "False types", responses_signal.FILE_TYPE_NOT_SUPPORTED.value
+            return False, responses_signal.FILE_TYPE_NOT_SUPPORTED.value
         
         if file.size > self.app_settings.FILE_MAX_SIZE * self.size_scale: # type: ignore
-            return "False size", responses_signal.FILE_SIZE_EXCEEDED.value
+            return False, responses_signal.FILE_SIZE_EXCEEDED.value
         
         return True, responses_signal.FILE_UPLOAD_SUCCESS.value
     

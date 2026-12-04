@@ -25,6 +25,25 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S1 تفعيل فحص النوع والحجم بالـ upload
+- **Item:** S1 (High) فحص النوع والحجم معطّل
+- **Files:** `app/controllers/data_controllers.py`، `tests/controllers/test_data_controllers.py`، `tests/routers/test_upload_file.py`، `docs/architecture.md`
+- **Functions:** تعدّلت `data_controllers.validate_upload_file`
+- **Why:** الـ function كانت ترجع `"False types"` و `"False size"`، وهدول strings truthy، فـ `if not is_valid` ما كان يتحقق أبداً، وأي ملف بأي حجم كان ينقبل
+- **Tests:** `.venv/bin/pytest -q` → 65 passed. الـ tests المعدّلة (مسموح بالـ SPECS):
+  - `test_validate_upload_file_wrong_type_returns_false`
+  - `test_validate_upload_file_oversized_returns_false`
+  - `test_upload_wrong_type_returns_400` (بتفحص كمان إنه ما انكتب ملف ولا asset)
+  - `test_upload_oversized_returns_400`
+- **Security:** الثغرة انسكّرت. لسا الـ content type من الـ client (S5)، والملف بيوصل كامل قبل الفحص (S6)
+- **Notes:** الـ project document لسا بينعمل بالـ DB حتى لو الملف انرفض، لأنه `get_project_or_create_one` قبل الـ validation. ما غيّرته لأنه برا هاد الـ item
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: ببايثون أي string مش فاضي هو `True` بالشروط. فـ `not "False types"` = `False`، والـ `if` ما بيدخل أبداً.
+  - ليش هيك: الـ function اللي اسمها `validate_` لازم ترجع `bool` حقيقي. لما تخلط types بنفس الخانة (`str` مرة و `bool` مرة)، هاد النوع من الـ bugs بيتخبّى. الـ type hint (`-> tuple[bool, str]`) بيكشفه، وهاد جاي بـ item 4.2.
+  - اقرأ: `app/controllers/data_controllers.py::validate_upload_file`، بعدين `app/routers/data_routers.py::upload_file` (الـ `if not is_valid`)
+  - جرّب: ارفع ملف `.exe` بـ Postman، ورح يرجع 400 `file_type_not_supported`
+
+
 ### 2026-12-04 — B5 صيغة docker/.env.example
 - **Item:** B5 `docker/.env.example` بـ `KEY:` بدل `KEY=`
 - **Files:** `docker/.env.example`

@@ -39,22 +39,22 @@ def test_validate_upload_file_accepts_allowed_type_and_size() -> None:
     assert result == (True, "file_upload_success")
 
 
-def test_validate_upload_file_wrong_type_returns_truthy_string_currently() -> None:
+def test_validate_upload_file_wrong_type_returns_false() -> None:
     """
-    Purpose: Current bug (S1) - a wrong type returns the string "False types", not False.
+    Purpose: A disallowed content type is rejected with False (fixed in S1).
     """
     result = data_controllers().validate_upload_file(build_upload("a.exe", "application/x-msdownload", 10))
 
-    assert result == ("False types", "file_type_not_supported")
+    assert result == (False, "file_type_not_supported")
 
 
-def test_validate_upload_file_oversized_returns_truthy_string_currently() -> None:
+def test_validate_upload_file_oversized_returns_false() -> None:
     """
-    Purpose: Current bug (S1) - an oversized file returns the string "False size", not False.
+    Purpose: A file over FILE_MAX_SIZE is rejected with False (fixed in S1).
     """
     result = data_controllers().validate_upload_file(build_upload("a.txt", "text/plain", ONE_MB + 1))
 
-    assert result == ("False size", "file_size_exceeded")
+    assert result == (False, "file_size_exceeded")
 
 
 def test_validate_upload_file_exact_limit_is_valid() -> None:

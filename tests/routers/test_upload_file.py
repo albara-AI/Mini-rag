@@ -48,28 +48,34 @@ def test_upload_twice_reuses_same_project(upload_file) -> None:
     assert first["file_id"] != second["file_id"]
 
 
-def test_upload_wrong_type_is_currently_accepted(upload_file) -> None:
+def test_upload_wrong_type_returns_400(upload_file, mongo_db, files_dir: Path) -> None:
     """
-    Purpose: Current bug (S1) - a disallowed content type is still accepted with 200.
+    Purpose: A disallowed content type is rejected and nothing is stored (fixed in S1).
     Args:
         upload_file: upload helper.
+        mongo_db: in-memory database.
+        files_dir: temp files dir.
     """
     response = upload_file("abc1", "a.exe", b"MZ", content_type="application/x-msdownload")
 
-    assert response.status_code == 200
-    assert response.json()["signal"] == "file_upload_success"
+    assert response.status_code == 400
+    assert response.json() == {"signal": "file_type_not_supported"}
+    assert not any((files_dir / "abc1").glob("*"))
+    assert run_async(mongo_db["assets"].count_documents({})) == 0
 
 
-def test_upload_oversized_is_currently_accepted(upload_file) -> None:
+def test_upload_oversized_returns_400(upload_file, files_dir: Path) -> None:
     """
-    Purpose: Current bug (S1) - a file over FILE_MAX_SIZE is still accepted with 200.
+    Purpose: A file over FILE_MAX_SIZE is rejected and not written (fixed in S1).
     Args:
         upload_file: upload helper.
+        files_dir: temp files dir.
     """
     response = upload_file("abc1", "big.txt", b"x" * (ONE_MB + 1))
 
-    assert response.status_code == 200
-    assert response.json()["signal"] == "file_upload_success"
+    assert response.status_code == 400
+    assert response.json() == {"signal": "file_size_exceeded"}
+    assert not any((files_dir / "abc1").glob("*"))
 
 
 def test_upload_invalid_project_id_returns_500(upload_file) -> None:

@@ -130,7 +130,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 
 ## Security (كل ثغرة item لحالها)
 
-- [ ] S1 (High) فحص النوع والحجم معطّل
+- [x] S1 (High) فحص النوع والحجم معطّل
   - السبب: `validate_upload_file` بيرجع strings truthy.
   - الشغل: يرجع `False` بالحالتين، والـ signals نفسها.
   - **السلوك اللي بيتغيّر:**
