@@ -8,6 +8,7 @@ from mongomock_motor import AsyncMongoMockClient
 
 from app.app_factory import create_app
 from app.controllers.base_controllers import base_controllers
+from app.helpers.config import get_settings
 
 TEST_ENV = {
     "APP_NAME": "mini-rag-test",
@@ -21,7 +22,7 @@ TEST_ENV = {
 
 
 @pytest.fixture(autouse=True)
-def test_env(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+def test_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[dict[str, str]]:
     """
     Purpose: Provide deterministic settings through env vars for every test.
     Args:
@@ -31,7 +32,10 @@ def test_env(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
     """
     for key, value in TEST_ENV.items():
         monkeypatch.setenv(key, value)
-    return TEST_ENV
+    # get_settings is cached; clear it so every test reads the env it just set.
+    get_settings.cache_clear()
+    yield TEST_ENV
+    get_settings.cache_clear()
 
 
 @pytest.fixture(autouse=True)
