@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 4.7 كتابة الملف صارت بالـ controller
+- **Item:** 4.7 نقل كتابة الملف لـ `data_controllers.save_uploaded_file(file, file_path) -> bool` (async)
+- **Files:** `app/controllers/data_controllers.py`، `app/routers/data_routers.py`، `tests/controllers/test_data_controllers.py`، `docs/architecture.md`
+- **Functions:** أُضيفت `data_controllers.save_uploaded_file`. وتعدّلت `upload_file` (انشال الـ `try/aiofiles`، وانشال الـ `logger` و import الـ `logging` و `aiofiles` من الـ router)
+- **Why:** الكتابة على الـ disk business logic، مش شغل HTTP (`docs/rules.md` § 2)
+- **Tests:** `.venv/bin/pytest -q` → 124 passed. test الـ write error بـ 0.7 (`patch("aiofiles.open")` → 400 `file_upload_failed`) مرق بدون تعديل. والـ 3 الجداد: كتابة كاملة، وملف فاضي، وفولدر مش موجود بيرجع `False`
+- **Security:** ok. رسالة الـ error بتنكتب بالـ log بس، ما بترجع للـ client
+- **Notes:** `grep aiofiles app/routers/data_routers.py` فاضي
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ controller بيرجع `bool` بسيط، والـ route بيقرر شو الـ HTTP response. فكل طبقة بتعرف شغلتها بس.
+  - ليش هيك: هلأ بتقدر تختبر الكتابة على الـ disk بدون HTTP أبداً (test بيستدعي الـ method مباشرة)، وبتقدر تستعملها من أي مكان تاني (CLI أو background job).
+  - اقرأ: `app/controllers/data_controllers.py::save_uploaded_file`، بعدين `app/routers/data_routers.py::upload_file`
+  - جرّب: `.venv/bin/pytest -q -k save_uploaded_file -v`
+
+
 ### 2026-12-04 — 4.6 dependency injection بالـ controllers
 - **Item:** 4.6 Dependency injection بالـ controllers
 - **Files:** `app/controllers/{base,data,process}_controllers.py`، `app/routers/data_routers.py`، `tests/controllers/test_controller_injection.py` (جديد)، `docs/architecture.md`

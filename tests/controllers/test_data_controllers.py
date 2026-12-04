@@ -192,3 +192,43 @@ def test_build_file_id_with_empty_name_keeps_separator() -> None:
     Purpose: Edge case - an empty cleaned name still yields "<key>_".
     """
     assert data_controllers().build_file_id(random_key="abc123", cleaned_file_name="") == "abc123_"
+
+
+async def test_save_uploaded_file_writes_all_bytes(tmp_path) -> None:
+    """
+    Purpose: The whole upload is streamed to the destination path.
+    Args:
+        tmp_path: per-test temp dir.
+    """
+    destination = tmp_path / "out.txt"
+    upload = build_upload_with_content("a.txt", "text/plain", b"hello " * 1000)
+
+    assert await data_controllers().save_uploaded_file(file=upload, file_path=str(destination)) is True
+    assert destination.read_bytes() == b"hello " * 1000
+
+
+async def test_save_uploaded_file_empty_upload_creates_empty_file(tmp_path) -> None:
+    """
+    Purpose: Edge case - an empty upload still creates an empty file.
+    Args:
+        tmp_path: per-test temp dir.
+    """
+    destination = tmp_path / "empty.txt"
+
+    assert await data_controllers().save_uploaded_file(file=build_upload_with_content("e.txt", "text/plain", b""), file_path=str(destination))
+    assert destination.read_bytes() == b""
+
+
+async def test_save_uploaded_file_returns_false_on_write_error(tmp_path) -> None:
+    """
+    Purpose: Error case - an unwritable destination returns False instead of raising.
+    Args:
+        tmp_path: per-test temp dir.
+    """
+    missing_dir_path = tmp_path / "no-such-dir" / "a.txt"
+
+    result = await data_controllers().save_uploaded_file(
+        file=build_upload_with_content("a.txt", "text/plain", b"x"), file_path=str(missing_dir_path)
+    )
+
+    assert result is False

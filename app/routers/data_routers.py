@@ -2,12 +2,10 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status, Request
 from fastapi.responses import JSONResponse
 from app.helpers.config import get_settings, Settings
-from app.helpers.constants import DATA_ROUTE_PREFIX, DEFAULT_UPLOAD_FILE_NAME, LOGGER_NAME, RESET_CHUNKS_FLAG
+from app.helpers.constants import DATA_ROUTE_PREFIX, DEFAULT_UPLOAD_FILE_NAME, RESET_CHUNKS_FLAG
 from app.controllers import data_controllers
 import os
-import aiofiles
 from app.models import responses_signal
-import logging
 from typing import cast
 
 from bson.objectid import ObjectId
@@ -27,8 +25,6 @@ data_router = APIRouter(
     tags=["api_v1", "data"],
 )
 
-
-logger = logging.getLogger(LOGGER_NAME)
 
 
 def validate_project_id(project_id: str) -> str:
@@ -91,21 +87,13 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
         project_id=project_id
     )
 
-    try:
-        async with aiofiles.open(file_path, "wb") as f:
-            while chunk := await file.read(app_settings.FILE_DEFAULT_CHUNK_SIZE):
-                await f.write(chunk)
-    except Exception as e:
-
-        logger.error(f"Error while uploading file: {e}") 
-
+    if not await data_controller.save_uploaded_file(file=file, file_path=file_path):
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
             content={
                 "signal": responses_signal.FILE_UPLOAD_FAILED.value
             }
         )
-
 
     asset_model = await assets_model.create_instance(
         db_client=request.app.db_client
