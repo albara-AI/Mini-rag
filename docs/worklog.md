@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 1.2 dead code بـ data_routers
+- **Item:** 1.2 Dead code بـ `data_routers.py`
+- **Files:** `app/routers/data_routers.py`، `docs/architecture.md`
+- **Functions:** تعدّلت `upload_file` (انشال `project_dir_path`) و `process_endpoint` (انشال `_ =`، وتصلّحت الـ indentation)
+- **Why:** `project_dir_path` ما حدا كان يقرأه، والفولدر أصلاً بينعمل جوا `generate_unique_filepath`. و `_ =` ما إله داعي
+- **Tests:** `.venv/bin/pytest -q` → 109 passed بدون تعديل. `ruff --select F401,F841` → All checks passed
+- **Security:** ok
+- **Notes:** import الـ `project_controllers` بالـ router انشال كمان، لأنه صار مش مستعمل
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: سطر بيستدعي function وبيحفظ النتيجة بـ variable ما حدا بيقرأه هو dead code. إلا إذا الـ function إلها side effect ضروري، وهون الـ side effect (`makedirs`) بيصير بمكان تاني أصلاً.
+  - ليش هيك: قبل ما تحذف سطر، اسأل حالك: "شو بيصير إذا انشال؟". إذا الجواب "ولا اشي، والـ tests بتمرق"، فهو حشو.
+  - اقرأ: `app/routers/data_routers.py::upload_file`
+  - جرّب: `.venv/bin/ruff check app --select F841`
+
+
 ### 2026-12-04 — 1.1 حذف الـ imports اللي مش مستعملة
 - **Item:** 1.1 Imports مش مستعملة
 - **Files:** `app/controllers/{base,data,project}_controllers.py`، `app/controllers/__init__.py`، `app/models/base_data_model.py`، `app/models/project_models.py`، `app/models/__init__.py`، `app/routers/{base,data}_routers.py`
