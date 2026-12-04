@@ -52,7 +52,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
     - `pytest.ini` فيه: `pythonpath = .`، و `testpaths = tests`، و `asyncio_mode = auto`.
   - Done: `.venv/bin/pip install -r requirements.txt -r requirements-dev.txt` بيمرق، و `.venv/bin/pytest -q` بيطلع "no tests ran" بدون errors.
 
-- [ ] 0.4 `tests/conftest.py` + smoke test + تأكيد § Stack
+- [x] 0.4 `tests/conftest.py` + smoke test + تأكيد § Stack
   - الشغل: fixtures لـ:
     - env vars: `APP_NAME`، `APP_VERSION`، `FILE_ALLOWED_TYPES='["text/plain","application/pdf"]'`، `FILE_MAX_SIZE=1`، `FILE_DEFAULT_CHUNK_SIZE=512000`، `MONGODB_*` وهمية.
     - `AsyncMongoMockClient` مكان `app.db_client` بعد الـ startup.

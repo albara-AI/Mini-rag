@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 0.4 conftest + smoke test
+- **Item:** 0.4 `tests/conftest.py` + smoke test + تأكيد § Stack
+- **Files:** `tests/conftest.py` (جديد)، `tests/routers/test_base_routers.py` (جديد)، `docs/architecture.md` (§ Stack)
+- **Functions:** fixtures جديدة: `test_env`، و `files_dir`، و `mongo_db`، و `client`
+- **Why:** نقدر نشغّل الـ app كامل بالـ tests بدون Mongo حقيقي، وبدون `.env`، وبدون ما نكتب بـ `app/assets/file`
+- **Tests:** `.venv/bin/pytest -q` → 2 passed, 0 failed
+- **Security:** ok. الـ tests ما بتقرأ secrets، وكل القيم وهمية
+- **Notes:** الـ `client` fixture بيحط الـ mock DB بـ `app.db_client` و `app.state.db_client` الاتنين، عشان يضل شغّال بعد item 4.2
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ conftest بيجهّز لكل test بيئة نضيفة: settings وهمية، و DB بالذاكرة، وفولدر مؤقت للملفات.
+  - ليش هيك: الـ tests لازم تكون سريعة ومستقلة عن جهازك. لو استعملنا Mongo الحقيقي، كل test رح يوسّخ الـ DB ويعتمد على الـ docker.
+  - اقرأ: `tests/conftest.py::client`، بعدين `tests/routers/test_base_routers.py`
+  - جرّب: `.venv/bin/pytest -q -v tests/routers`
+
+
 ### 2026-12-04 — 0.2 تصليح import الـ models (B1)
 - **Item:** 0.2 (Bug B1) تصليح الـ import اللي مانع الـ app يقلع
 - **Files:** `app/routers/data_routers.py`
