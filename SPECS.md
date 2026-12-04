@@ -63,7 +63,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
     - § Stack محدّث بالـ test command.
     - ولا test بيكتب بـ `app/assets/file`.
 
-- [ ] 0.5 Unit tests للـ controllers (السلوك الحالي **مع** الـ bugs)
+- [x] 0.5 Unit tests للـ controllers (السلوك الحالي **مع** الـ bugs)
   - الملفات: `tests/controllers/test_base_controllers.py`، `test_data_controllers.py`، `test_process_controllers.py`، `test_project_controllers.py`
   - لازم تغطي:
     - `generate_random_string`: الطول 12 والحروف `[a-z0-9]`.
