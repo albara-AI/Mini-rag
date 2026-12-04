@@ -1,3 +1,4 @@
+"""Pydantic schema for documents in the chunks collection."""
 from typing import Optional
 
 from bson.objectid import ObjectId
@@ -5,6 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class DataChunk(BaseModel):
+    """
+    Purpose: One text chunk of a processed file, ordered within its project.
+    """
     model_config = ConfigDict(arbitrary_types_allowed=True, populate_by_name=True)
 
     id: Optional[ObjectId] = Field(default=None, alias="_id")
@@ -17,6 +21,11 @@ class DataChunk(BaseModel):
     @classmethod
     def get_index(cls):
         
+        """
+        Purpose: Describe the Mongo indexes for this collection (names must stay stable).
+        Returns:
+            List of {"key": [(field, direction)], "name": str, "unique": bool}.
+        """
         return[
             {
                 "key" : [

@@ -1,3 +1,4 @@
+"""Pydantic schema for documents in the assets collection (uploaded files)."""
 from datetime import datetime, timezone
 from typing import Optional, Any
 from bson.objectid import ObjectId
@@ -5,6 +6,9 @@ from pydantic import BaseModel, Field , ConfigDict
 
 
 class Asset(BaseModel):
+    """
+    Purpose: One stored file of a project (name on disk, type, size, upload time).
+    """
     id: Optional[ObjectId] = Field(default=None, alias="_id")
     asset_project_id: ObjectId
     asset_type: str = Field(..., min_length=1)
@@ -19,6 +23,11 @@ class Asset(BaseModel):
     @classmethod
     def get_index(cls):
         
+        """
+        Purpose: Describe the Mongo indexes for this collection (names must stay stable).
+        Returns:
+            List of {"key": [(field, direction)], "name": str, "unique": bool}.
+        """
         return[
             {
                 "key" : [

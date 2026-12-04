@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 3.5 docstrings للـ schemas والـ enums
+- **Item:** 3.5 `app/models/db_schemes/` و `app/models/enums/`
+- **Files:** `app/models/db_schemes/{project,assite,data_chunk}.py`، `app/models/enums/{AssetTypeEnum,data_base_enums,procces_enums,responses_enums}.py`
+- **Functions:** docstrings لـ 7 classes، و `Project.validate_project_id`، و 3 `get_index`، ومعهم 7 module docstrings
+- **Why:** `docs/rules.md` § 4
+- **Tests:** `.venv/bin/pytest -q` → 109 passed. `ruff --select D100,D101,D102,D103,D106,D107` على **كل** `app/` و `main.py` → All checks passed، وكل docstring فيه `Purpose:`
+- **Security:** ok
+- **Notes:** docstring الـ `get_index` بيحذّر إنه أسماء الـ indexes لازم تضل ثابتة. وهيك ما ضل ولا function أو class بالمشروع بدون docstring
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: حتى الـ enums والـ schemas الصغيرة إلها docstring، لأنها بتحكي **ليش** موجودة (مثلاً `data_base_enums` هو المكان الوحيد لأسماء الـ collections).
+  - ليش هيك: الـ schema هي العقد مع الـ DB. لما تعرف إنه `Project.id` هو `_id` تبع Mongo و `project_id` هو الـ id العام، ما بتخلط بينهم.
+  - اقرأ: `app/models/db_schemes/project.py`
+  - جرّب: `.venv/bin/ruff check app --select D1`
+
+
 ### 2026-12-04 — 3.4 docstrings للـ models
 - **Item:** 3.4 `app/models/*.py` (الـ models والـ base)
 - **Files:** `app/models/base_data_model.py`، `app/models/project_models.py`، `app/models/assets_model.py`، `app/models/chunk_model.py`

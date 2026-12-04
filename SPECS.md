@@ -262,7 +262,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 - [x] 3.2 `app/routers/` و `app/routers/schemes/`
 - [x] 3.3 `app/controllers/`
 - [x] 3.4 `app/models/*.py` (الـ models والـ base)
-- [ ] 3.5 `app/models/db_schemes/` و `app/models/enums/`
+- [x] 3.5 `app/models/db_schemes/` و `app/models/enums/`
 - [ ] 3.6 Inline comments بتشرح **ليش**
   - الأماكن:
     - الـ `while os.path.exists` بـ `generate_unique_filepath`
