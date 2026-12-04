@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S8 تسجيل غياب الـ rate limiting
+- **Item:** S8 (Medium) Rate limiting
+- **Files:** `docs/tech-debt-tracker.md` (TD-003)
+- **Functions:** ما في
+- **Why:** الـ rate limiting بدّه dependency جديدة (`slowapi`) أو reverse proxy، وهاد قرارك
+- **Tests:** `.venv/bin/pytest -q` → 96 passed
+- **Security:** **لسا مفتوحة (Medium)**. موثّقة بـ TD-003
+- **Notes:** —
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ rate limiting بيحدد كم طلب مسموح لكل client بفترة زمنية، والزيادة بترجع 429.
+  - ليش هيك: الـ endpoints المكلفة (upload و process، وبالمستقبل الـ LLM) هي أول هدف لأي abuse. وبالـ LLM كل طلب إله تكلفة مصاري.
+  - اقرأ: `docs/tech-debt-tracker.md#td-003`
+  - جرّب: —
+
+
 ### 2026-12-04 — S7 MongoDB على localhost بس
 - **Item:** S7 (Medium) MongoDB على localhost بس
 - **Files:** `docker/docker-compose.yaml`، `docs/architecture.md` (§ Stack)

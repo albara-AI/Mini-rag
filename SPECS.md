@@ -174,7 +174,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: بـ `docker/docker-compose.yaml`، `"27017:27017"` بيصير `"127.0.0.1:27017:27017"`.
   - Done: الملف فيه البورت الجديد.
 
-- [ ] S8 (Medium) Rate limiting
+- [x] S8 (Medium) Rate limiting
   - الشغل: entry 🔴 بـ tech-debt مع اقتراح. **بدون كود.**
   - Done: الـ entry موجودة.
 
