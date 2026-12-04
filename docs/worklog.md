@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — B5 صيغة docker/.env.example
+- **Item:** B5 `docker/.env.example` بـ `KEY:` بدل `KEY=`
+- **Files:** `docker/.env.example`
+- **Functions:** ما في
+- **Why:** ملفات الـ `.env` اللي بيقرأها docker compose لازم تكون `KEY=VALUE`، والصيغة `KEY:` ما بتنقرا
+- **Tests:** `.venv/bin/pytest -q` → 65 passed (ما في كود تغيّر)
+- **Security:** ok. القيم فاضية، و `docker/.env` الحقيقي ما انلمس
+- **Notes:** —
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: صيغة `KEY: value` هي YAML (متل `docker-compose.yaml`)، بس ملف `.env` صيغته `KEY=value`.
+  - ليش هيك: الخلط بين الصيغتين بيخلي المتغير يوصل فاضي، و Mongo بيقلع بدون root user بدون ما يحكيلك.
+  - اقرأ: `docker/.env.example`، بعدين `docker/docker-compose.yaml` (قسم `environment`)
+  - جرّب: `cp docker/.env.example docker/.env.check && docker compose -f docker/docker-compose.yaml --env-file docker/.env.check config`
+
+
 ### 2026-12-04 — B4 الـ reset ما بيحذف إذا الـ processing فشل
 - **Item:** B4 الـ `do_reset` بيحذف قبل ما يتأكد إنه الـ chunking نجح
 - **Files:** `app/routers/data_routers.py`، `tests/routers/test_process_endpoint.py`، `docs/architecture.md` (الـ flow)

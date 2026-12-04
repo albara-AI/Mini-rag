@@ -122,7 +122,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - **السلوك اللي بيتغيّر:** ملف فاضي مع `do_reset=1` بيرجع نفس الـ 400، بس الـ chunks القديمة **بتضل**. `test_process_empty_file_with_reset_deletes_chunks` بيتعدّل وبيتسمّى `..._keeps_chunks`.
   - Done: الـ test المعدّل + كل الباقي passing.
 
-- [ ] B5 `docker/.env.example` بـ `KEY:` بدل `KEY=`
+- [x] B5 `docker/.env.example` بـ `KEY:` بدل `KEY=`
   - الشغل: `MONGO_INITDB_ROOT_USERNAME=` و `MONGO_INITDB_ROOT_PASSWORD=` (بدون قيم). `docker/.env` ما بينلمس.
   - Done: الملف بـ `=`، وما فيه قيم.
 
