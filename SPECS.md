@@ -332,7 +332,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
     - `upload_file` أقل من 30 سطر.
     - tests 0.7 passing.
 
-- [ ] 4.9 نقل منطق الـ process من الـ route لـ `process_controllers`
+- [x] 4.9 نقل منطق الـ process من الـ route لـ `process_controllers`
   - الشغل: functions صغيرة، منها `build_chunk_records(...)`.
   - Done:
     - أمر طول الـ functions بيطلع فاضي لكل `app/`.

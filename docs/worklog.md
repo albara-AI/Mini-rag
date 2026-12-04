@@ -25,6 +25,26 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 4.9 منطق الـ process انتقل للـ controller
+- **Item:** 4.9 نقل منطق الـ process من الـ route لـ `process_controllers`
+- **Files:** `app/controllers/process_controllers.py`، `app/routers/data_routers.py`، `tests/controllers/test_process_controllers_use_case.py` (جديد)، `docs/architecture.md` (الـ flow والطبقات انرسموا من جديد)
+- **Functions:**
+  - أُضيفت `ProcessOptions` و `ProcessResult` (dataclasses)، و `process_controllers.process_project_file`، و `process_controllers.build_chunk_records`.
+  - `process_controllers.__init__` رجع يحفظ `self.project_id`، لأنه صار في حدا بيقرأه (`process_project_file`).
+  - `process_endpoint` صار بيبني `ProcessOptions` وبيحوّل النتيجة بس.
+- **Why:** الـ route كان 67 سطر، وبيحكي مع `project_model` و `ChunkModel` مباشرة
+- **Tests:** `.venv/bin/pytest -q` → 134 passed. كل tests الـ 0.7 (بعد تعديلات B و S) مرقت بدون تعديل. والـ 5 الجداد: happy، و نوع مش مدعوم، و ملف فاضي مع reset، و `build_chunk_records` (ترتيب و edge). وأمر طول الـ functions بيطلع **0 function أطول من 30 سطر** بكل `app/`
+- **Security:** ok. فحص `is_safe_file_id` لسا بنفس المكان (`get_file_lodder`)
+- **Notes:**
+  - `data_routers.py` ما عاد يعمل import لأي model.
+  - فرق صغير بالترتيب: فولدر الـ project بينعمل (بـ `process_controllers(...)`) قبل ما ينعمل الـ project بالـ DB. قبل كان العكس، وهاد بيبيّن بس إذا الـ DB وقع (500 بالحالتين).
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `ProcessOptions` بيفصل الـ controller عن الـ HTTP schema (`process_request`). الـ controller ما بيعرف إنه في field اسمه `chunck_size` بالـ API، هو بيشوف `chunk_size` بس.
+  - ليش هيك: لما ييجي وقت TD-001 ونصلّح اسم الـ field بالـ API، بنغيّر سطر واحد بالـ route، والـ controller ما بينلمس.
+  - اقرأ: `app/routers/data_routers.py::process_endpoint`، بعدين `app/controllers/process_controllers.py::process_project_file`
+  - جرّب: `.venv/bin/pytest -q tests/controllers/test_process_controllers_use_case.py -v`
+
+
 ### 2026-12-04 — 4.8 منطق الـ upload انتقل للـ controller
 - **Item:** 4.8 نقل منطق الـ upload (project و asset) من الـ route للـ controller
 - **Files:** `app/controllers/data_controllers.py`، `app/routers/data_routers.py`، `tests/controllers/test_data_controllers_upload.py` (جديد)، `docs/architecture.md` (الـ flow انرسم من جديد)

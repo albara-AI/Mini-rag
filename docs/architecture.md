@@ -26,7 +26,7 @@ flowchart TD
     FAC --> R[app/routers/<br/>base_routers, data_routers]
     R --> SCH[app/routers/schemes/<br/>process_request]
     R --> C[app/controllers/<br/>data, process, project, base]
-    R -. "violation: route ↔ model مباشرة" .-> M[app/models/<br/>project_model, assets_model, ChunkModel, base_data_model]
+    C --> M[app/models/<br/>project_model, assets_model, ChunkModel, base_data_model]
     R --> CFG[app/helpers/config.py]
     C --> CFG
     C --> FS[(Filesystem<br/>app/assets/file/&lt;project_id&gt;/)]
@@ -37,7 +37,7 @@ flowchart TD
     M --> DB[(MongoDB<br/>projects, assets, chunks)]
 ```
 
-> الخط المنقّط غلط حسب `docs/rules.md` § 2. تصليحه بـ Unit 4.
+> من بعد 4.8 و 4.9: الـ routes ما بتحكي مع الـ models أبداً (route ← controller ← model).
 
 ---
 
@@ -56,12 +56,11 @@ flowchart TD
 
 ### 2.1 Routes / API layer
 **المسؤولية:** يستقبل الـ request، ويعمل validate، ويستدعي الـ controller، ويرجع response.
-⚠️ هلأ `data_routers.py` فيه business logic ووصول مباشر للـ models.
+الـ routes بتحوّل `UploadResult` و `ProcessResult` لـ `JSONResponse` بس.
 
 ```mermaid
 flowchart LR
     REQ([HTTP Request]) --> ROUTE[route function] --> CTRL[controller] --> RES([JSONResponse signal])
-    ROUTE -.-> MODEL[model مباشرة]
 ```
 
 | Function | File | الوظيفة |
@@ -100,7 +99,11 @@ flowchart LR
 | `data_controllers.save_uploaded_file` (async) | `app/controllers/data_controllers.py` | بيكتب الملف على الـ disk قطعة قطعة (`FILE_DEFAULT_CHUNK_SIZE`)، وبيرجع `False` وبيعمل log إذا فشل |
 | `data_controllers.build_file_id` | `app/controllers/data_controllers.py` | `"<random_key>_<clean_name>"` (الصيغة الوحيدة لاسم الملف المخزّن) |
 | `data_controllers.get_clean_file_name` | `app/controllers/data_controllers.py` | بيشيل أي حرف مش `\w` أو `.` |
-| `process_controllers.__init__` | `app/controllers/process_controllers.py` | `settings` و `project_controller` بيجوا من برا (اختياريين)، وبيحسب `project_path` |
+| `ProcessOptions` (dataclass) | `app/controllers/process_controllers.py` | `file_id`، و `chunk_size`، و `overlap_size`، و `do_reset`، بدون الـ HTTP schema |
+| `ProcessResult` (dataclass) | `app/controllers/process_controllers.py` | نتيجة الـ process بدون HTTP: `is_success`، و `signal`، و `inserted_chunks` |
+| `process_controllers.__init__` | `app/controllers/process_controllers.py` | `settings` و `project_controller` بيجوا من برا (اختياريين)، وبيحفظ `project_id` و `project_path` |
+| `process_controllers.process_project_file` (async) | `app/controllers/process_controllers.py` | الـ use case كامل: project، و load، و split، وفحص الفاضي، و reset، و insert |
+| `process_controllers.build_chunk_records` | `app/controllers/process_controllers.py` | بيحوّل chunks الـ splitter لـ `DataChunk` مرقّمة من 1 |
 | `process_controllers.get_file_extention` | `app/controllers/process_controllers.py` | امتداد الـ `file_id` |
 | `process_controllers.is_safe_file_id` | `app/controllers/process_controllers.py` | بيتأكد إنه `file_id` اسم ملف عادي جوا فولدر الـ project (بدون `/` أو `\` أو `..` أو symlink طالع لبرا) |
 | `process_controllers.get_file_lodder` | `app/controllers/process_controllers.py` | `None` إذا الـ `file_id` مش آمن أو النوع مش مدعوم، وإلا `TextLoader` لـ `.txt` و `PyMuPDFLoader` لـ `.pdf` |
@@ -197,21 +200,25 @@ sequenceDiagram
 sequenceDiagram
     participant Client
     participant Route as data_routers.py::process_endpoint
-    participant PM as project_model
     participant PC as process_controllers
+    participant PM as project_model
     participant CM as ChunkModel
     Client->>Route: process_request {file_id, chunck_size, overlap_size, do_reset}
-    Note over Route: Depends(validate_project_id) → 422 إذا مش alphanumeric
-    Route->>PM: get_project_or_create_one
-    Route->>PC: get_file_content(file_id) → get_file_lodder → is_safe_file_id, get_file_extention
-    Note over Route: None (file_id مش آمن أو نوع مش مدعوم) → 400 processing failed
-    Route->>PC: process_file_contents
-    Route->>CM: create_instance
-    Note over Route: chunks فاضية → 400 processing failed (قبل أي حذف)
-    opt do_reset == 1
-        Route->>CM: delete_chunks_by_project_id
+    Note over Route: Depends(validate_project_id) → 422، و schema limits → 422
+    Route->>PC: process_controllers(project_id) (project folder)
+    Route->>PC: process_project_file(db_client, ProcessOptions)
+    PC->>PM: create_instance → get_project_or_create_one
+    PC->>PC: get_file_content → get_file_lodder → is_safe_file_id, get_file_extention
+    Note over PC: None (file_id مش آمن أو نوع مش مدعوم) → ProcessResult(False) → 400 processing failed
+    PC->>PC: process_file_contents
+    PC->>CM: create_instance
+    Note over PC: chunks فاضية → ProcessResult(False) → 400 (قبل أي حذف)
+    opt do_reset == RESET_CHUNKS_FLAG
+        PC->>CM: delete_chunks_by_project_id
     end
-    Route->>CM: insert_many_chunks(DataChunk[])
+    PC->>PC: build_chunk_records
+    PC->>CM: insert_many_chunks
+    PC-->>Route: ProcessResult(True, inserted_chunks)
     Route-->>Client: 200 {signal, inserted_chunks}
 ```
 
@@ -223,7 +230,7 @@ sequenceDiagram
 | `welcome` | `get_settings` | HTTP |
 | `validate_project_id` | — | `upload_file`، `process_endpoint` (Depends) |
 | `upload_file` | `data_controllers.upload_project_file` | HTTP |
-| `process_endpoint` | `project_model.*`، `process_controllers.get_file_content`، `process_file_contents`، `ChunkModel.create_instance`، `delete_chunks_by_project_id`، `insert_many_chunks` | HTTP |
+| `process_endpoint` | `process_controllers.__init__`، `process_project_file` | HTTP |
 | `base_controllers.__init__` | `get_settings` | كل الـ controllers |
 | `upload_project_file` | `project_model.*`، `validate_upload_file`، `generate_unique_filepath`، `save_uploaded_file`، `create_file_asset` | `upload_file` |
 | `create_file_asset` | `assets_model.create_instance`، `create_project` | `upload_project_file` |
@@ -231,8 +238,9 @@ sequenceDiagram
 | `generate_random_string` | — | `generate_unique_filepath` |
 | `generate_unique_filepath` | `generate_random_string`، `get_clean_file_name`، `build_file_id`، `project_controllers.get_project_path` | `upload_project_file` |
 | `process_controllers.__init__` | `project_controllers.get_project_path` | `process_endpoint` |
-| `get_file_content` | `get_file_lodder` → `is_safe_file_id`، `get_file_extention` | `process_endpoint` |
+| `process_project_file` | `project_model.*`، `get_file_content`، `process_file_contents`، `ChunkModel.*`، `build_chunk_records` | `process_endpoint` |
+| `get_file_content` | `get_file_lodder` → `is_safe_file_id`، `get_file_extention` | `process_project_file` |
 | `get_project_path` | `os.makedirs` | `generate_unique_filepath`، `process_controllers.__init__` |
 | `base_data_model.__init__` | — | كل الـ models |
-| `base_data_model.create_instance` | `init_collection` → `schema_class.get_index` | routes (عن طريق كل subclass) |
-| `get_project_or_create_one` | `create_project` | `upload_file`، `process_endpoint` |
+| `base_data_model.create_instance` | `init_collection` → `schema_class.get_index` | controllers (`upload_project_file`، `create_file_asset`، `process_project_file`) |
+| `get_project_or_create_one` | `create_project` | `upload_project_file`، `process_project_file` |
