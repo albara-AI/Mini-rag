@@ -31,7 +31,7 @@ class assets_model(base_data_model):
                 
     async def create_project(self, asset: Asset):
         result = await self.collection.insert_one(
-            asset.model_dump(by_alias=True, exclude_none=True)  ## same project.dict()
+            asset.model_dump(by_alias=True, exclude_none=True)
         )
         asset.id = result.inserted_id
         return asset

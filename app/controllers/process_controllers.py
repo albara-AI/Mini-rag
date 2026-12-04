@@ -43,7 +43,8 @@ class process_controllers(base_controllers):
         )
         
         if file_ex == procces_enums.TXT.value:
-            return TextLoader(file_path, encoding="utf-8") # importance for arabic and english mexed
+            # utf-8 is required so Arabic and mixed Arabic/English text files decode correctly.
+            return TextLoader(file_path, encoding="utf-8")
         if file_ex == procces_enums.PDF.value:
             return PyMuPDFLoader(file_path)
         
