@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 4.3 cache للـ settings
+- **Item:** 4.3 `@lru_cache` على `get_settings`
+- **Files:** `app/helpers/config.py`، `tests/conftest.py` (الـ `cache_clear()` مطلوب بالـ item)، `tests/helpers/test_config.py` (جديد)، `docs/architecture.md`
+- **Functions:** تعدّلت `get_settings` (صار عليها `@lru_cache`، والـ docstring اتحدّث)، وتعدّل الـ fixture `test_env` (بيمسح الـ cache قبل وبعد كل test)
+- **Why:** كل controller وكل request (والـ middleware كمان) كان يبني `Settings()` جديد ويقرأ `.env` من الـ disk
+- **Tests:** `.venv/bin/pytest -q` → 112 passed. الـ 3 tests الجداد: نفس الـ object، و reload بعد `cache_clear`، و `ValidationError` لقيمة غلط
+- **Security:** ok
+- **Notes:** تعديل الـ `.env` وقت التشغيل ما عاد يوصل للـ app إلا بعد restart. وهاد السلوك المتوقع لـ config
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: `@lru_cache` بيحفظ نتيجة الـ function أول مرة، وبيرجعها لكل استدعاء بعدها. فصار `get_settings()` singleton فعلياً.
+  - ليش هيك: هاد النمط الرسمي اللي بتنصح فيه FastAPI للـ settings. والـ tests لازم تعمل `cache_clear()`، وإلا أول test بيثبّت القيم لكل الـ tests اللي بعده.
+  - اقرأ: `app/helpers/config.py::get_settings`، بعدين `tests/conftest.py::test_env`
+  - جرّب: `.venv/bin/pytest -q tests/helpers -v`
+
+
 ### 2026-12-04 — 4.2 type hints بكل مكان، وبدون type: ignore
 - **Item:** 4.2 Type hints + شيل الـ `# type: ignore`
 - **Files:** `app/app_factory.py`، `app/helpers/config.py`، `app/controllers/*.py`، `app/models/*.py`، `app/models/db_schemes/*.py`، `app/routers/{base,data}_routers.py`، `docs/architecture.md`

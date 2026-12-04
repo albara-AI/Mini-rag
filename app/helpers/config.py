@@ -1,4 +1,6 @@
 """Application settings loaded from environment variables and the .env file."""
+from functools import lru_cache
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,11 +21,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env")
 
 
+@lru_cache
 def get_settings() -> Settings:
     """
     Purpose: Load the current settings.
     Returns:
-        A new Settings instance (reads the environment and .env on every call).
+        The cached Settings instance (environment and .env are read once per process;
+        call get_settings.cache_clear() to reload).
     Raises:
         pydantic.ValidationError: if a required setting is missing or has the wrong type.
     """
