@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 3.4 docstrings للـ models
+- **Item:** 3.4 `app/models/*.py` (الـ models والـ base)
+- **Files:** `app/models/base_data_model.py`، `app/models/project_models.py`، `app/models/assets_model.py`، `app/models/chunk_model.py`
+- **Functions:** docstrings لـ 4 classes و 15 method، ومعهم 4 module docstrings
+- **Why:** `docs/rules.md` § 4
+- **Tests:** `.venv/bin/pytest -q` → 109 passed. `ruff --select D1xx` على الـ 4 ملفات → All checks passed، وكل docstring فيه `Purpose:`
+- **Security:** ok
+- **Notes:** docstring الـ `assets_model.create_project` بيوضح إنه الاسم غلط (بيعمل asset) وبيأشّر على TD-001، لأنه الـ rename مأجّل
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: لما ما بتقدر تصلّح اسم غلط هلأ (هون الـ rename مأجّل)، الـ docstring بيحمي القارئ من الغلط.
+  - ليش هيك: `create_instance` و `init_collection` مكررين بـ 3 models بنفس الـ docstring. هاد بحد ذاته علامة إنه لازم يتوحّدوا، وهاد item 4.4.
+  - اقرأ: `app/models/project_models.py::get_project_or_create_one`
+  - جرّب: `.venv/bin/pytest -q tests/models -v`
+
+
 ### 2026-12-04 — 3.3 docstrings للـ controllers
 - **Item:** 3.3 `app/controllers/`
 - **Files:** `app/controllers/{base,data,process,project}_controllers.py`
