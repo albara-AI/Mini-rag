@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 3.3 docstrings للـ controllers
+- **Item:** 3.3 `app/controllers/`
+- **Files:** `app/controllers/{base,data,process,project}_controllers.py`
+- **Functions:** docstrings لـ 4 classes و 12 function (كل الـ methods ما عدا اللي كان إلها من قبل: `is_safe_file_id`، و `has_supported_extension`، و `has_pdf_signature`)، ومعهم 4 module docstrings
+- **Why:** `docs/rules.md` § 4
+- **Tests:** `.venv/bin/pytest -q` → 109 passed. `ruff --select D1xx` على `app/controllers` → All checks passed، وكل docstring فيه `Purpose:`
+- **Security:** ok
+- **Notes:** الـ docstrings بتوثّق الـ exceptions الحقيقية: `get_file_lodder` بيرمي `ValueError` إذا الـ PDF مش موجود، و `get_file_content` بيرمي إذا الـ `.txt` مش موجود. هدول مصدر الـ 500 اللي لسا موجودة بـ `/process` للملفات المفقودة
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: قسم `Raises` بالـ docstring بيحكيلك وين ممكن تطلع 500، فبتعرف وين لازم تمسك الـ exception.
+  - ليش هيك: لما تكتب "Raises" بصراحة، بتنتبه لحالات ما فكرت فيها. متلاً: ليش ملف مش موجود بيرجع 500 بدل 404؟ هاد بيروح ملاحظة لـ API § 6.
+  - اقرأ: `app/controllers/process_controllers.py` (كل الـ docstrings بالترتيب)
+  - جرّب: `.venv/bin/python -c "from app.controllers.process_controllers import process_controllers as p; help(p.get_file_lodder)"`
+
+
 ### 2026-12-04 — 3.2 docstrings للـ routers والـ schemas
 - **Item:** 3.2 `app/routers/` و `app/routers/schemes/`
 - **Files:** `app/routers/base_routers.py`، `app/routers/data_routers.py`، `app/routers/schemes/data_schemes.py`

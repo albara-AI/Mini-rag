@@ -1,3 +1,4 @@
+"""Process controller: load a project's stored file and split it into text chunks."""
 from .base_controllers import base_controllers
 from .project_controllers import project_controllers
 import os 
@@ -8,13 +9,27 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
     
 class process_controllers(base_controllers):
-    
+    """
+    Purpose: Business logic to read one project's files and chunk their text.
+    """
     def __init__(self, project_id : str):
+        """
+        Purpose: Resolve (and create if needed) the project folder.
+        Args:
+            project_id: validated project id.
+        """
         super().__init__()
         self.project_path = project_controllers().get_project_path(project_id= project_id)
         
         
     def get_file_extention(self, file_id : str):
+        """
+        Purpose: Return the last extension of a file name.
+        Args:
+            file_id: stored file name.
+        Returns:
+            Extension including the dot (".txt"), or "" when there is none.
+        """
         return os.path.splitext(file_id)[-1]
     
     def is_safe_file_id(self, file_id: str) -> bool:
@@ -33,6 +48,15 @@ class process_controllers(base_controllers):
         return os.path.dirname(resolved_path) == project_root
 
     def get_file_lodder(self, file_id :str):
+        """
+        Purpose: Pick the LangChain loader for a stored file.
+        Args:
+            file_id: stored file name inside the project folder.
+        Returns:
+            TextLoader for .txt, PyMuPDFLoader for .pdf, or None for unsafe ids and unsupported types.
+        Raises:
+            ValueError: from PyMuPDFLoader when the PDF path does not exist.
+        """
         if not self.is_safe_file_id(file_id=file_id):
             return None
 
@@ -51,6 +75,15 @@ class process_controllers(base_controllers):
         return None
     
     def get_file_content(self, file_id : str):
+        """
+        Purpose: Load a stored file into LangChain documents.
+        Args:
+            file_id: stored file name inside the project folder.
+        Returns:
+            List of documents, or None when no loader applies.
+        Raises:
+            Exception: loader errors (e.g. missing .txt file) propagate to the caller.
+        """
         loader = self.get_file_lodder(file_id)
         
         if loader is None:
@@ -59,6 +92,18 @@ class process_controllers(base_controllers):
     
     def process_file_contents(self, file_content : list, file_id : str,
                               chunk_size : int=100, overlap_size : int=20):
+        """
+        Purpose: Split loaded documents into overlapping text chunks.
+        Args:
+            file_content: documents returned by get_file_content.
+            file_id: stored file name (kept for the caller's context).
+            chunk_size: max characters per chunk.
+            overlap_size: characters shared between consecutive chunks.
+        Returns:
+            List of chunk documents, each keeping its source metadata.
+        Raises:
+            ValueError: when overlap_size is larger than chunk_size.
+        """
         text_spliter = RecursiveCharacterTextSplitter(
             chunk_size = chunk_size,
             chunk_overlap = overlap_size,

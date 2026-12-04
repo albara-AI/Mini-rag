@@ -260,7 +260,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 
 - [x] 3.1 `main.py` و `app/app_factory.py` و `app/helpers/config.py`
 - [x] 3.2 `app/routers/` و `app/routers/schemes/`
-- [ ] 3.3 `app/controllers/`
+- [x] 3.3 `app/controllers/`
 - [ ] 3.4 `app/models/*.py` (الـ models والـ base)
 - [ ] 3.5 `app/models/db_schemes/` و `app/models/enums/`
 - [ ] 3.6 Inline comments بتشرح **ليش**
