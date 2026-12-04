@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S11 حدود على process_request
+- **Item:** S11 (Low) حدود على `process_request`
+- **Files:** `app/routers/schemes/data_schemes.py`، `tests/routers/schemes/test_data_schemes.py` (جديد)، `tests/routers/test_process_endpoint.py`، `docs/architecture.md`
+- **Functions:** أُضيفت `process_request.validate_overlap_smaller_than_chunk` (model validator). والـ fields صار عليهم `Field(...)` بحدود. وفي constant جديد `MAX_FILE_ID_LENGTH`
+- **Why:** `chunck_size` سالب، أو overlap أكبر من الـ chunk، كان يوصل للـ text splitter ويوقع بـ 500
+- **Tests:** `.venv/bin/pytest -q` → 107 passed. الـ 11 tests الجداد: الـ defaults ما تغيّرت، و edge (overlap 0، و id طوله 255)، و 6 حالات error للـ schema، و 3 API tests بترجع 422
+- **Security:** ok
+- **Notes:** اسم الـ field `chunck_size` ما تغيّر (TD-001). والـ defaults نفسها. وفي اشي بيتغيّر: `overlap_size == chunck_size` صار مرفوض حسب الـ SPECS (`<` مش `<=`)
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ validation على مستوى الـ field بـ `Field(gt=0)`، وعلى مستوى علاقة بين two fields بـ `@model_validator(mode="after")`.
+  - ليش هيك: كل ما الـ validation يصير أبكر (بالـ schema)، كل ما الـ error يكون أوضح (422 مع السبب) بدل 500 من جوا library ما إلها علاقة.
+  - اقرأ: `app/routers/schemes/data_schemes.py`
+  - جرّب: `POST /api/v1/data/process/abc1` مع `{"file_id":"a.txt","chunck_size":5,"overlap_size":10}`، ورح يرجع 422
+
+
 ### 2026-12-04 — S10 file IDs بـ secrets
 - **Item:** S10 (Low) `secrets.choice` بدل `random.choices`
 - **Files:** `app/controllers/base_controllers.py`، `docs/architecture.md`

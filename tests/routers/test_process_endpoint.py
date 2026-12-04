@@ -196,3 +196,16 @@ def test_process_invalid_project_id_returns_422(process_file) -> None:
 
     assert response.status_code == 422
     assert response.json() == {"detail": "project_id must be alphanumeric"}
+
+
+@pytest.mark.parametrize("body", [{"chunck_size": 0}, {"chunck_size": 5, "overlap_size": 10}, {"overlap_size": -1}])
+def test_process_invalid_sizes_return_422(process_file, body: dict) -> None:
+    """
+    Purpose: Invalid sizes are rejected with 422 instead of crashing with 500 (S11).
+    Args:
+        process_file: process helper.
+        body: invalid size fields.
+    """
+    response = process_file("abc1", "a.txt", **body)
+
+    assert response.status_code == 422
