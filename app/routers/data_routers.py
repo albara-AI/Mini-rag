@@ -141,15 +141,16 @@ async def process_endpoint(request: Request, project_id: str, process_request: p
         db_client=request.app.db_client
     )
     
-    if do_reset == 1:
-        _ = await Chunk_Model.delete_chunks_by_project_id(
-        project_id=project.id  # type: ignore
-     )
     if file_chunks is None or len(file_chunks) == 0:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
             content={"signal": responses_signal.PROCESSING_FAILED.value}
         )
+
+    if do_reset == 1:
+        _ = await Chunk_Model.delete_chunks_by_project_id(
+        project_id=project.id  # type: ignore
+     )
 
     file_chunk_record = [
         DataChunk(

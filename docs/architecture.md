@@ -185,10 +185,10 @@ sequenceDiagram
     Note over Route: None (نوع مش مدعوم) → 400 processing failed
     Route->>PC: process_file_contents
     Route->>CM: create_instance
+    Note over Route: chunks فاضية → 400 processing failed (قبل أي حذف)
     opt do_reset == 1
-        Route->>CM: delete_chunks_by_project_id (قبل فحص النتيجة، B4)
+        Route->>CM: delete_chunks_by_project_id
     end
-    Note over Route: chunks فاضية → 400 processing failed
     Route->>CM: insert_many_chunks(DataChunk[])
     Route-->>Client: 200 {signal, inserted_chunks}
 ```

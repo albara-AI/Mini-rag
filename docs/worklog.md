@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — B4 الـ reset ما بيحذف إذا الـ processing فشل
+- **Item:** B4 الـ `do_reset` بيحذف قبل ما يتأكد إنه الـ chunking نجح
+- **Files:** `app/routers/data_routers.py`، `tests/routers/test_process_endpoint.py`، `docs/architecture.md` (الـ flow)
+- **Functions:** تعدّلت `data_routers.process_endpoint` (ترتيب الخطوات بس)
+- **Why:** ملف فاضي مع `do_reset=1` كان يمسح كل chunks الـ project، وبعدها يرجع `processing failed`
+- **Tests:** `.venv/bin/pytest -q` → 65 passed. الـ test المعدّل (مسموح بالـ SPECS): `test_process_empty_file_with_reset_keeps_chunks` (كان `..._deletes_chunks`) بيتوقع إنه الـ 5 chunks بيضلوا
+- **Security:** ok (بيمنع خسارة بيانات)
+- **Notes:** الـ response نفسه (400 `processing failed`)، اللي تغيّر بس إنه البيانات ما بتنحذف
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: أي عملية بتحذف بيانات لازم تيجي **بعد** ما نتأكد إنه البديل جاهز.
+  - ليش هيك: هاد نفس مبدأ "validate first, then mutate". إذا الحذف صار أول وبعدين فشلنا، المستخدم بيخسر بيانات بدون مقابل.
+  - اقرأ: `app/routers/data_routers.py::process_endpoint` (الجزء بعد `ChunkModel.create_instance`)
+  - جرّب: `.venv/bin/pytest -q -k reset -v`
+
+
 ### 2026-12-04 — B3 فحص الفولدر الغلط بـ get_project_path
 - **Item:** B3 `get_project_path` بيفحص `os.path.exists(project_id)` بدل فولدر الـ project
 - **Files:** `app/controllers/project_controllers.py`، `tests/controllers/test_project_controllers.py`
