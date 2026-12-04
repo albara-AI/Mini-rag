@@ -18,8 +18,25 @@ class process_controllers(base_controllers):
     def get_file_extention(self, file_id : str):
         return os.path.splitext(file_id)[-1]
     
+    def is_safe_file_id(self, file_id: str) -> bool:
+        """
+        Purpose: Check that file_id names a file directly inside this project's folder.
+        Args:
+            file_id: file name sent by the client.
+        Returns:
+            True if file_id is a plain name that resolves inside project_path, otherwise False.
+        """
+        # Reject any separator so "../x", "/etc/x" and Windows-style "..\\x" can never leave the folder.
+        if "\\" in file_id or os.path.basename(file_id) != file_id:
+            return False
+        project_root = os.path.realpath(self.project_path)
+        resolved_path = os.path.realpath(os.path.join(project_root, file_id))
+        return os.path.dirname(resolved_path) == project_root
+
     def get_file_lodder(self, file_id :str):
-        
+        if not self.is_safe_file_id(file_id=file_id):
+            return None
+
         file_ex = self.get_file_extention(file_id = file_id)
         file_path = os.path.join(
             self.project_path,

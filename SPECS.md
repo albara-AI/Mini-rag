@@ -141,7 +141,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
     - test الـ `validate_upload_file` بـ 0.5.
   - Done: الـ tests المعدّلة passing، وما بينكتب ملف على الـ disk بالحالتين.
 
-- [ ] S2 (High) Path traversal بـ `file_id` تبع `/process`
+- [x] S2 (High) Path traversal بـ `file_id` تبع `/process`
   - الشغل: `get_file_lodder` بيرجع `None` إذا:
     - `file_id` مش basename (`os.path.basename(file_id) != file_id`)
     - أو الـ path النهائي (`resolve()`) طالع برا فولدر الـ project
