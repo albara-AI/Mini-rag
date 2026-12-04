@@ -82,3 +82,16 @@
   1. **`slowapi`** (limiter فوق FastAPI، مثلاً `10/minute` لكل IP على الـ upload و `5/minute` على الـ process). بيحتاج package جديد، و storage (memory أو Redis) إذا في أكتر من worker.
   2. **Reverse proxy** (nginx `limit_req` أو Traefik) قدّام الـ app. ما بيحتاج كود، بس بدّه deployment.
 - **لما تنحل:** item جديد بـ `SPECS.md` مع tests للـ 429.
+
+### TD-004 — dependencies فيها ثغرات معروفة (S9، Medium)
+- **الحالة:** 🔴 الترقية بدها item جديد بـ `SPECS.md` بعد موافقتك. ما رقّيت اشي بهاد الـ branch.
+- **الأمر:** `.venv/bin/pip-audit -r requirements.txt` (2026-12-04)
+- **النتيجة:**
+
+| Package | الإصدار | عدد الثغرات | أول إصدار فيه الحل | مين بيحتاجه |
+|---|---|---|---|---|
+| `pillow` | 12.3.0 | 42 (PYSEC-2026-43xx، GHSA-*) | 13.0.0 | `matplotlib` بس، وهاد مش مستعمل بالكود. بينشال مع item 1.9 |
+| `dnspython` | 2.8.0 | 2 (GHSA-45c3-73f7-pv4m، GHSA-vvf4-9x63-8xvv) | 2.9.2 | `pymongo` (عن طريق `motor`). بدّه pin صريح `dnspython>=2.9.2` |
+
+- **`langchain-community`:** الـ package نفسه بيطبع إنه **sunset** وما عاد ينصان (warning بكل import). الـ loaders (`TextLoader`، `PyMuPDFLoader`) لازم تنتقل لـ standalone integration packages، أو تنكتب بـ `fitz` مباشرة.
+- **لما تنحل:** item لكل package (ترقية + `pytest -q` + `pip-audit` نضيف).
