@@ -29,7 +29,6 @@ flowchart TD
     R -. "violation: route ↔ model مباشرة" .-> M[app/models/<br/>project_model, assets_model, ChunkModel, base_data_model]
     R --> CFG[app/helpers/config.py]
     C --> CFG
-    M --> CFG
     C --> FS[(Filesystem<br/>app/assets/file/&lt;project_id&gt;/)]
     C --> LC[LangChain loaders + splitter]
     M --> DBS[app/models/db_schemes/<br/>Project, Asset, DataChunk]
@@ -95,7 +94,7 @@ flowchart LR
 | `data_controllers.has_pdf_signature` | `app/controllers/data_controllers.py` | أول 5 bytes لازم يكونوا `%PDF-`، وبيرجّع مكان القراءة للبداية |
 | `data_controllers.generate_unique_filepath` | `app/controllers/data_controllers.py` | `<random>_<clean_name>` ما إله تكرار، وبيرجع `(path, file_id)` |
 | `data_controllers.get_clean_file_name` | `app/controllers/data_controllers.py` | بيشيل أي حرف مش `\w` أو `.` |
-| `process_controllers.__init__` | `app/controllers/process_controllers.py` | بيحفظ `project_id` و `project_path` |
+| `process_controllers.__init__` | `app/controllers/process_controllers.py` | بيحسب ويحفظ `project_path` |
 | `process_controllers.get_file_extention` | `app/controllers/process_controllers.py` | امتداد الـ `file_id` |
 | `process_controllers.is_safe_file_id` | `app/controllers/process_controllers.py` | بيتأكد إنه `file_id` اسم ملف عادي جوا فولدر الـ project (بدون `/` أو `\` أو `..` أو symlink طالع لبرا) |
 | `process_controllers.get_file_lodder` | `app/controllers/process_controllers.py` | `None` إذا الـ `file_id` مش آمن أو النوع مش مدعوم، وإلا `TextLoader` لـ `.txt` و `PyMuPDFLoader` لـ `.pdf` |
@@ -107,7 +106,7 @@ flowchart LR
 ### 2.3 Models / Repositories
 | Function | File | الوظيفة |
 |---|---|---|
-| `base_data_model.__init__` | `app/models/base_data_model.py` | `db_client` + settings |
+| `base_data_model.__init__` | `app/models/base_data_model.py` | بيحفظ `db_client` |
 | `project_model.__init__` / `create_instance` / `init_collection` | `app/models/project_models.py` | collection `projects` + indexes |
 | `project_model.create_project` | `app/models/project_models.py` | insert وبيرجع الـ project مع `id` |
 | `project_model.get_project_or_create_one` | `app/models/project_models.py` | find بالـ `project_id`، أو create |
@@ -221,7 +220,7 @@ sequenceDiagram
 | `process_controllers.__init__` | `project_controllers.get_project_path` | `process_endpoint` |
 | `get_file_content` | `get_file_lodder` → `is_safe_file_id`، `get_file_extention` | `process_endpoint` |
 | `get_project_path` | `os.makedirs` | `generate_unique_filepath`، `process_controllers.__init__` |
-| `base_data_model.__init__` | `get_settings` | كل الـ models |
+| `base_data_model.__init__` | — | كل الـ models |
 | `*.create_instance` | `init_collection` → `<Schema>.get_index` | routes |
 | `get_project_or_create_one` | `create_project` | `upload_file`، `process_endpoint` |
 | `get_all_projects`، `get_all_project_assets`، `create_chunk`، `get_chunk` | — | (ولا حدا) |

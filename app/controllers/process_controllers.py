@@ -11,7 +11,6 @@ class process_controllers(base_controllers):
     
     def __init__(self, project_id : str):
         super().__init__()
-        self.project_id = project_id
         self.project_path = project_controllers().get_project_path(project_id= project_id)
         
         

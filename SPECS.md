@@ -210,7 +210,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 - [x] 1.3 `.replace(" ", "_")` الميت والـ comment تبعه بـ `get_clean_file_name`
   - Done: tests 0.5 passing.
 
-- [ ] 1.4 Attributes ما حدا بيقرأها
+- [x] 1.4 Attributes ما حدا بيقرأها
   - الأماكن: `process_controllers.project_id`، و `base_data_model.app_settings` (مع import الـ `get_settings`).
   - Done: Grep على `self.project_id` و `app_settings` بـ `app/models` و `process_controllers.py` بيطلع فاضي.
 

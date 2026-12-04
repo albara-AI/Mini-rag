@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 1.4 attributes ما حدا بيقرأها
+- **Item:** 1.4 Attributes ما حدا بيقرأها
+- **Files:** `app/controllers/process_controllers.py`، `app/models/base_data_model.py`، `docs/architecture.md`
+- **Functions:** تعدّلت `process_controllers.__init__` (انشال `self.project_id`) و `base_data_model.__init__` (انشال `self.app_settings` و import الـ `get_settings`)
+- **Why:** ولا مكان بيقرأ هدول الـ attributes
+- **Tests:** `.venv/bin/pytest -q` → 109 passed بدون تعديل
+- **Security:** ok
+- **Notes:** طبقة الـ models ما عادت تعتمد على الـ config أبداً (انشال السهم `models → config` من الرسمة). وهيك إنشاء model ما عاد يقرأ `.env` بكل request
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: attribute بينعمل بالـ constructor وما حدا بيستعمله بيكلّف (هون كان يقرأ `.env` مع كل model)، وبيوحي بـ dependency مش موجودة.
+  - ليش هيك: الـ repository (model) شغلته الـ DB بس. إذا احتاج config بالمستقبل، بيجيه من برا (injection) بـ item 4.6.
+  - اقرأ: `app/models/base_data_model.py`
+  - جرّب: Grep على `app_settings` بـ `app/models`، والنتيجة فاضية
+
+
 ### 2026-12-04 — 1.3 حذف replace الميت
 - **Item:** 1.3 `.replace(" ", "_")` الميت والـ comment تبعه بـ `get_clean_file_name`
 - **Files:** `app/controllers/data_controllers.py`
