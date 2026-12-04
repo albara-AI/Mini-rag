@@ -5,6 +5,7 @@ import os
 from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader    
 from app.models import procces_enums
+from app.helpers.constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, TEXT_FILE_ENCODING
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
     
@@ -68,7 +69,7 @@ class process_controllers(base_controllers):
         
         if file_ex == procces_enums.TXT.value:
             # utf-8 is required so Arabic and mixed Arabic/English text files decode correctly.
-            return TextLoader(file_path, encoding="utf-8")
+            return TextLoader(file_path, encoding=TEXT_FILE_ENCODING)
         if file_ex == procces_enums.PDF.value:
             return PyMuPDFLoader(file_path)
         
@@ -91,7 +92,7 @@ class process_controllers(base_controllers):
         return loader.load()
     
     def process_file_contents(self, file_content : list, file_id : str,
-                              chunk_size : int=100, overlap_size : int=20):
+                              chunk_size : int=DEFAULT_CHUNK_SIZE, overlap_size : int=DEFAULT_OVERLAP_SIZE):
         """
         Purpose: Split loaded documents into overlapping text chunks.
         Args:

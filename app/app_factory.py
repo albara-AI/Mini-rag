@@ -6,13 +6,9 @@ from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from app.helpers.config import get_settings
+from app.helpers.constants import BYTES_PER_MB, MULTIPART_OVERHEAD_BYTES, UPLOAD_PATH_PREFIX
 from app.models import responses_signal
 from app.routers import base_routers, data_routers
-
-UPLOAD_PATH_PREFIX = "/api/v1/data/upload/"
-BYTES_PER_MB = 1024 * 1024
-# Multipart boundaries and part headers add bytes on top of the file itself.
-MULTIPART_OVERHEAD_BYTES = 64 * 1024
 
 
 def is_upload_too_large(request: Request) -> bool:

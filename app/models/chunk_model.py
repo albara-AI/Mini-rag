@@ -6,6 +6,8 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from bson.objectid import ObjectId
 from pymongo import InsertOne
 
+from app.helpers.constants import CHUNK_INSERT_BATCH_SIZE
+
 
 class ChunkModel(base_data_model):
     """
@@ -50,7 +52,7 @@ class ChunkModel(base_data_model):
                     unique = index["unique"]
                 )
 
-    async def insert_many_chunks(self, chunks: list, batch_size: int = 100):
+    async def insert_many_chunks(self, chunks: list, batch_size: int = CHUNK_INSERT_BATCH_SIZE):
         """
         Purpose: Insert chunks in bulk batches.
         Args:

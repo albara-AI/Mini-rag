@@ -2,6 +2,7 @@
 from typing import Optional
 
 from bson.objectid import ObjectId
+from pymongo import ASCENDING
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -42,7 +43,7 @@ class Project(BaseModel):
         return[
             {
                 "key" : [
-                    ("project_id", 1)
+                    ("project_id", ASCENDING)
                 ],
                 "name" : "project_id_index_1",
                 "unique" : True

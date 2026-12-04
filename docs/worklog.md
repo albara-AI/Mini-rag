@@ -25,6 +25,24 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 4.1 magic values → constants.py
+- **Item:** 4.1 Magic values → `app/helpers/constants.py`
+- **Files:** `app/helpers/constants.py` (جديد)، `app/app_factory.py`، `app/routers/{base,data}_routers.py`، `app/routers/schemes/data_schemes.py`، `app/controllers/{base,data,process}_controllers.py`، `app/models/chunk_model.py`، `app/models/db_schemes/{project,assite,data_chunk}.py`، `docs/architecture.md`
+- **Functions:** ما في تعديل على الـ logic، بس الـ literals صارت أسماء
+- **Why:** نفس الرقم كان مكتوب بأكتر من مكان: `100` و `20` بالـ schema والـ controller، و `"/api/v1"` بـ 3 أماكن، و `1024*1024` مرتين. لو تغيّر بمكان ونسيناه بالتاني، بيصير bug صامت
+- **Tests:** `.venv/bin/pytest -q` → 109 passed بدون تعديل. `ruff check app main.py` → All checks passed. Grep على الـ literals برا `constants.py` ما بيلاقي ولا وحدة (إلا ذكر `%PDF-` جوا docstring)
+- **Security:** ok
+- **Notes:**
+  - نقلت كمان الـ constants اللي انعملت بالـ Security items (`PDF_*`، و `UPLOAD_PATH_PREFIX`، و `MULTIPART_OVERHEAD_BYTES`، و `MAX_FILE_ID_LENGTH`) لنفس الملف.
+  - اتجاه الـ index صار `pymongo.ASCENDING` (قيمته 1)، فالـ indexes بالـ DB نفسها.
+  - `SUPPORTED_EXTENSIONS` ضل بـ `data_controllers.py`، لأنه محسوب من `procces_enums` مش literal.
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: الـ constant اسم بيشرح معنى الرقم. `RESET_CHUNKS_FLAG` بيحكيلك شو يعني `1` بـ `do_reset == 1`.
+  - ليش هيك: الفرق بين `constants.py` و `config.Settings`: الـ constants ثابتة بالكود (متل توقيع الـ PDF)، والـ settings بتتغيّر حسب البيئة من `.env` (متل `FILE_MAX_SIZE`).
+  - اقرأ: `app/helpers/constants.py`
+  - جرّب: غيّر `DEFAULT_CHUNK_SIZE` لـ 200، وشوف كيف الـ schema والـ controller الاتنين بيتغيّروا
+
+
 ### 2026-12-04 — 3.7 .env.example كامل
 - **Item:** 3.7 `.env.example` فيه كل مفاتيح `Settings` بدون قيم
 - **Files:** `.env.example`

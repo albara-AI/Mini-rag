@@ -1,5 +1,6 @@
 """Base controller: shared settings and the files directory used by every controller."""
 from app.helpers.config import get_settings
+from app.helpers.constants import FILE_ID_RANDOM_LENGTH, FILES_DIR_RELATIVE_PATH
 import os
 import secrets
 import string
@@ -16,13 +17,13 @@ class base_controllers():
         self.base_dir = os.path.dirname(os.path.dirname(__file__))
         self.file_dir = os.path.join(
             self.base_dir,
-            "assets/file"
+            FILES_DIR_RELATIVE_PATH
         )
-    def generate_random_string(self, length: int=12):
+    def generate_random_string(self, length: int=FILE_ID_RANDOM_LENGTH):
         """
         Purpose: Build an unpredictable lowercase alphanumeric key for file names.
         Args:
-            length: number of characters (default 12).
+            length: number of characters (default FILE_ID_RANDOM_LENGTH = 12).
         Returns:
             Random string of [a-z0-9] with the given length.
         """
