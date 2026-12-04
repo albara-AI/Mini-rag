@@ -308,7 +308,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
 - [x] 4.3 `@lru_cache` على `get_settings`
   - Done: test بيتأكد إنه نفس الـ object، والـ conftest بيعمل `cache_clear()`.
 
-- [ ] 4.4 توحيد `create_instance` و `init_collection` بـ `base_data_model`
+- [x] 4.4 توحيد `create_instance` و `init_collection` بـ `base_data_model`
   - الشغل: كل model بيعرّف `collection_name` و `schema_class` بس.
   - Done: الـ functions موجودة بـ `base_data_model.py` بس، و tests الـ indexes (0.6) passing.
 
