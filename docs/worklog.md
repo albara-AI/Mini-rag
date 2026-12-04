@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 0.2 تصليح import الـ models (B1)
+- **Item:** 0.2 (Bug B1) تصليح الـ import اللي مانع الـ app يقلع
+- **Files:** `app/routers/data_routers.py`
+- **Functions:** ما في. بس سطرين import
+- **Why:** `from models.chunk_model ...` كان بيوقع بـ `ModuleNotFoundError`، لأنه `models` مش package على مستوى الـ root
+- **Tests:** `.venv/bin/python -c "import main"` → `import ok`. والـ suite لسا فاضية (`no tests ran`)
+- **Security:** ok
+- **Notes:** هاد item بيغيّر السلوك عن قصد: الـ app صار يقلع بـ `uvicorn main:app`
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: كل الـ imports بالمشروع بتبلش بـ `app.` لأنك بتشغّل من الـ root (`main.py` بيعمل `from app.app_factory ...`).
+  - ليش هيك: `from models...` بيشتغل بس إذا الـ CWD هو `app/`، وهيك بيصير عندك نسختين من نفس الـ module (`models.x` و `app.models.x`)، فبتطلع bugs غريبة. خلّي دايماً import واحد ثابت من الـ root.
+  - اقرأ: `app/routers/data_routers.py` (أول 16 سطر)
+  - جرّب: `uvicorn main:app --reload` من الـ root
+
+
 ### 2026-12-04 — 0.3 بيئة الـ tests
 - **Item:** 0.3 بيئة الـ tests
 - **Files:** `requirements-dev.txt` (جديد)، `pytest.ini` (جديد)، `.venv/` (محلي، ignored)

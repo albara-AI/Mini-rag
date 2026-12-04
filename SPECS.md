@@ -40,7 +40,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: احذف سطر `db_schemes` من `app/models/.gitignore`، وأضف `project.py` و `data_chunk.py` و `assite.py` و `__init__.py` للـ git.
   - Done: `git log --stat -1` بيطلع الـ 4 ملفات كـ new files، و `git status --short --ignored app/models` ما بيطلع `db_schemes` كـ ignored (`!!`).
 
-- [ ] 0.2 (Bug B1) تصليح الـ import اللي مانع الـ app يقلع
+- [x] 0.2 (Bug B1) تصليح الـ import اللي مانع الـ app يقلع
   - الشغل: بـ `app/routers/data_routers.py`، `from models.chunk_model` و `from models.assets_model` بيصيروا `from app.models...`.
   - **السلوك اللي بيتغيّر:** الـ app بيقلع بدل `ModuleNotFoundError`.
   - Done: `.venv/bin/python -c "import main"` بيمرق من الـ root (بعد 0.3).

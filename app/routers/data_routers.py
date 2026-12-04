@@ -11,8 +11,8 @@ from app.controllers import process_controllers
 from app.models.project_models import project_model
 from app.models.db_schemes.data_chunk import DataChunk
 from app.models.enums.AssetTypeEnum import AssetTypeEnum
-from models.chunk_model import ChunkModel
-from models.assets_model import assets_model , Asset
+from app.models.chunk_model import ChunkModel
+from app.models.assets_model import assets_model , Asset
 
 
 """
