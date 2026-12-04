@@ -95,3 +95,33 @@
 
 - **`langchain-community`:** الـ package نفسه بيطبع إنه **sunset** وما عاد ينصان (warning بكل import). الـ loaders (`TextLoader`، `PyMuPDFLoader`) لازم تنتقل لـ standalone integration packages، أو تنكتب بـ `fitz` مباشرة.
 - **لما تنحل:** item لكل package (ترقية + `pytest -q` + `pip-audit` نضيف).
+
+### TD-005 — `langchain-community` صار sunset
+- **السبب:** الـ package بيطبع `DeprecationWarning: langchain-community is being sunset and is no longer actively maintained` بكل import. وما رح ينزل إله تصليحات أمنية.
+- **المكان:** `app/controllers/process_controllers.py` (`TextLoader`، `PyMuPDFLoader`).
+- **الحل المقترح:** loader بسيط بـ `fitz` (PyMuPDF، موجود أصلاً) للـ PDF، و `open(..., encoding="utf-8")` للـ txt، وبهيك بنشيل `langchain-community` كله. أو بننتقل لـ standalone integration package إذا طلع.
+
+### TD-006 — الـ API ما بيمشي على `docs/rules.md` § 6
+- **السبب:** الـ refactor ما غيّر شكل الـ responses عن قصد. هاي الفروقات:
+  - الـ errors شكلها `{"signal": "..."}` بدل `{"error": {"code": "...", "message": "..."}}`، و 422 تبع `validate_project_id` شكلها `{"detail": "..."}` (default تبع FastAPI). يعني في 3 أشكال errors مختلفة.
+  - الـ upload بيرجع **200** بدل **201** (عم ينعمل resource).
+  - ملف مش موجود بـ `/process` (`missing.txt` أو `missing.pdf`) بيرجع **500** بدل **404**.
+  - قيمتين بـ `responses_signal` فيهم مسافات: `"processing failed"` و `"processing success"`. الباقي snake_case.
+  - الـ project بينعمل بالـ DB حتى لو الملف انرفض بالـ validation (`upload_project_file` بيعمل get-or-create قبل).
+  - ما في response models بالـ OpenAPI.
+- **الحل المقترح:** API version جديدة (`/api/v2`) فيها error format موحّد، و status codes صح، و response models. و `/api/v1` بيضل لحد ما الـ clients ينتقلوا.
+
+### TD-007 — `@app.on_event` deprecated
+- **المكان:** `app/app_factory.py::create_app` (`startup_db_client`، `shutdown_db_client`).
+- **السبب:** FastAPI بينصح بـ `lifespan` بدل `on_event`، وبيطبع `DeprecationWarning`.
+- **الحل المقترح:** `@asynccontextmanager async def lifespan(app)` بيفتح الـ client قبل الـ `yield` وبيسكّره بعده، و `MiniRagApp(lifespan=lifespan)`.
+
+### TD-008 — `exclude_none` مقابل `exclude_unset` مش متناسقين
+- **المكان:** `project_models.create_project` و `assets_model.create_project` (`exclude_none`)، و `ChunkModel.insert_many_chunks` (`exclude_unset`).
+- **السبب:** الاتنين بيشيلوا `_id` الفاضي، بس بقواعد مختلفة. مع `exclude_none` أي field اختياري `None` ما بينحفظ أبداً (مثلاً `asset_config`). ومع `exclude_unset` بينحفظ إذا انحط `None` صراحة.
+- **الحل المقترح:** helper واحد بـ `base_data_model` (مثلاً `build_document(model)`) بقاعدة واحدة، مع tests لكل الـ schemas.
+
+### TD-009 — `get_project_path` اسمه `get_` بس فيه side effect
+- **المكان:** `app/controllers/project_controllers.py::get_project_path`.
+- **السبب:** بيعمل `os.makedirs`، فمجرد "قراءة" الـ path بتعمل فولدر على الـ disk. مثلاً `process_controllers(...)` بيعمل فولدر حتى لو الـ file_id غلط.
+- **الحل المقترح:** تقسيمها لـ `get_project_path` (حساب بس) و `ensure_project_path` (بيعمل الفولدر)، واستعمال التانية بس قبل الكتابة. ومرتبطة بـ TD-001 (rename).
