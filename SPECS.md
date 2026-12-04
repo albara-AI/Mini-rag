@@ -166,7 +166,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - **السلوك اللي بيتغيّر:** `x.exe` بـ `text/plain` بيرجع 400 `file_type_not_supported`.
   - Done: tests جديدة، و tests الـ upload الباقية passing.
 
-- [ ] S6 (Medium) رفض الـ upload الكبير قبل قراءة الـ body
+- [x] S6 (Medium) رفض الـ upload الكبير قبل قراءة الـ body
   - الشغل: فحص `Content-Length` مقابل `FILE_MAX_SIZE` (مع هامش للـ multipart).
   - Done: test بـ header كبير بيرجع 400 `file_size_exceeded` وما بينكتب ملف.
 
