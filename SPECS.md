@@ -87,7 +87,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - ما في tests لـ `get_all_projects` و `create_chunk` و `get_chunk` و `get_all_project_assets` (رح ينحذفوا بـ 1.6، إلا إذا انشال الـ item).
   - Done: كلهم passing.
 
-- [ ] 0.7 API characterization tests
+- [x] 0.7 API characterization tests
   - الملفات: `tests/routers/test_upload_file.py`، `tests/routers/test_process_endpoint.py`
   - **upload:**
     - success: 200، والـ body `{signal, file_id, asset_id, project_id}` كامل، والملف موجود بـ `tmp/<project>/<12>_<name>`، والـ asset doc فيه `asset_size` صح.
