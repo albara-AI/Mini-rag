@@ -312,7 +312,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: كل model بيعرّف `collection_name` و `schema_class` بس.
   - Done: الـ functions موجودة بـ `base_data_model.py` بس، و tests الـ indexes (0.6) passing.
 
-- [ ] 4.5 شيل تكرار `random_key + "_" + cleaned_file_name`
+- [x] 4.5 شيل تكرار `random_key + "_" + cleaned_file_name`
   - الشغل: helper اسمه بيبلش بفعل (مثلاً `build_file_id`).
   - Done: الـ concatenation مرة وحدة بس.
 
