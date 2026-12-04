@@ -1,5 +1,5 @@
 """Base controller: shared settings and the files directory used by every controller."""
-from app.helpers.config import get_settings
+from app.helpers.config import Settings, get_settings
 from app.helpers.constants import FILE_ID_RANDOM_LENGTH, FILES_DIR_RELATIVE_PATH
 import os
 import secrets
@@ -8,11 +8,13 @@ class base_controllers():
     """
     Purpose: Parent of all controllers; loads settings and resolves the uploads folder.
     """
-    def __init__(self) -> None:
+    def __init__(self, settings: Settings | None = None) -> None:
         """
-        Purpose: Load settings and set base_dir (app/) and file_dir (app/assets/file).
+        Purpose: Keep the settings and set base_dir (app/) and file_dir (app/assets/file).
+        Args:
+            settings: injected settings; defaults to the cached get_settings().
         """
-        self.app_settings = get_settings()
+        self.app_settings = settings or get_settings()
         
         self.base_dir = os.path.dirname(os.path.dirname(__file__))
         self.file_dir = os.path.join(

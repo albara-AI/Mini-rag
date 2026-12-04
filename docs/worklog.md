@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 4.6 dependency injection بالـ controllers
+- **Item:** 4.6 Dependency injection بالـ controllers
+- **Files:** `app/controllers/{base,data,process}_controllers.py`، `app/routers/data_routers.py`، `tests/controllers/test_controller_injection.py` (جديد)، `docs/architecture.md`
+- **Functions:** تعدّلت `base_controllers.__init__` (`settings=None`)، و `data_controllers.__init__` (`settings=None`، `project_controller=None`)، و `process_controllers.__init__` (نفس الشي)، و `generate_unique_filepath` (بتستعمل `self.project_controller`). وبـ `upload_file` صار `data_controllers` بينبنى مرة وحدة، وبياخد الـ settings تبع الـ request
+- **Why:** `docs/rules.md` § 2: الـ dependencies بتيجي من برا. قبل كان `project_controllers()` بينبنى جوا الـ methods، و `data_controllers()` مرتين بنفس الـ request
+- **Tests:** `.venv/bin/pytest -q` → 121 passed. كل القديمة بدون تعديل. والـ 4 الجداد: settings injected، وحد حجم من الـ settings الـ injected، و `FakeProjectController` لـ data و process
+- **Security:** ok
+- **Notes:** الـ defaults بتحافظ على السلوك القديم، فأي كود بيستدعي `data_controllers()` بدون arguments لسا شغّال متل قبل
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: بدل ما الـ class "يجيب" الـ dependency لحاله (`project_controllers()` جوا الـ method)، بنعطيه ياها من برا (`project_controller=...`).
+  - ليش هيك: هيك بالـ test بنقدر نعطيه نسخة مزيّفة (`FakeProjectController`)، ونتأكد إنه انستدعى صح، بدون ما نلمس الـ disk الحقيقي. والـ default بيخلي الاستعمال العادي سهل متل قبل.
+  - اقرأ: `app/controllers/data_controllers.py::__init__`، بعدين `tests/controllers/test_controller_injection.py`
+  - جرّب: `.venv/bin/pytest -q tests/controllers/test_controller_injection.py -v`
+
+
 ### 2026-12-04 — 4.5 build_file_id
 - **Item:** 4.5 شيل تكرار `random_key + "_" + cleaned_file_name`
 - **Files:** `app/controllers/data_controllers.py`، `tests/controllers/test_data_controllers.py`، `docs/architecture.md`

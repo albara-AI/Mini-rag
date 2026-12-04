@@ -4,6 +4,7 @@ from fastapi import UploadFile
 from app.models import responses_signal
 import os
 from .project_controllers import project_controllers
+from app.helpers.config import Settings
 from app.models import procces_enums
 from app.helpers.constants import BYTES_PER_MB, PDF_CONTENT_TYPE, PDF_SIGNATURE
 import re
@@ -16,11 +17,15 @@ class data_controllers(base_controllers):
     """
     Purpose: Business logic for uploaded files (validation, safe unique names).
     """
-    def __init__(self) -> None:
+    def __init__(self, settings: Settings | None = None, project_controller: project_controllers | None = None) -> None:
         """
-        Purpose: Load base settings and the MB-to-bytes factor used for size checks.
+        Purpose: Keep settings, the project folder helper and the MB-to-bytes factor used for size checks.
+        Args:
+            settings: injected settings; defaults to the cached get_settings().
+            project_controller: helper that resolves project folders; a new one by default.
         """
-        super().__init__()
+        super().__init__(settings=settings)
+        self.project_controller = project_controller or project_controllers(settings=self.app_settings)
         self.size_scale = BYTES_PER_MB
         
     def validate_upload_file(self, file : UploadFile) -> tuple[bool, str]:
@@ -78,7 +83,7 @@ class data_controllers(base_controllers):
             (absolute file path, file id) where file id is the stored file name.
         """
         random_key = self.generate_random_string()
-        project_path = project_controllers().get_project_path(project_id=project_id)
+        project_path = self.project_controller.get_project_path(project_id=project_id)
         cleaned_file_name = self.get_clean_file_name(orig_file_name=orig_file_name)
         file_id = self.build_file_id(random_key=random_key, cleaned_file_name=cleaned_file_name)
 

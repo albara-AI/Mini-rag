@@ -75,7 +75,8 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
     
     
     
-    is_valid, result_signal = data_controllers().validate_upload_file(file = file)
+    data_controller = data_controllers(settings=app_settings)
+    is_valid, result_signal = data_controller.validate_upload_file(file = file)
     
     if not is_valid:
         return JSONResponse(
@@ -85,7 +86,7 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
             }
         )
 
-    file_path, file_id = data_controllers().generate_unique_filepath(
+    file_path, file_id = data_controller.generate_unique_filepath(
         orig_file_name=file.filename or DEFAULT_UPLOAD_FILE_NAME,
         project_id=project_id
     )

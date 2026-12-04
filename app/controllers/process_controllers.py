@@ -1,6 +1,7 @@
 """Process controller: load a project's stored file and split it into text chunks."""
 from .base_controllers import base_controllers
 from .project_controllers import project_controllers
+from app.helpers.config import Settings
 import os 
 from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader    
@@ -14,14 +15,22 @@ class process_controllers(base_controllers):
     """
     Purpose: Business logic to read one project's files and chunk their text.
     """
-    def __init__(self, project_id : str) -> None:
+    def __init__(
+        self,
+        project_id : str,
+        settings: Settings | None = None,
+        project_controller: project_controllers | None = None,
+    ) -> None:
         """
         Purpose: Resolve (and create if needed) the project folder.
         Args:
             project_id: validated project id.
+            settings: injected settings; defaults to the cached get_settings().
+            project_controller: helper that resolves project folders; a new one by default.
         """
-        super().__init__()
-        self.project_path = project_controllers().get_project_path(project_id= project_id)
+        super().__init__(settings=settings)
+        project_controller = project_controller or project_controllers(settings=self.app_settings)
+        self.project_path = project_controller.get_project_path(project_id=project_id)
         
         
     def get_file_extention(self, file_id : str) -> str:
