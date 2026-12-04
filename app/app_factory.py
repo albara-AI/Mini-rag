@@ -1,3 +1,4 @@
+"""Application factory: builds the FastAPI app, its middleware, DB lifecycle hooks and routers."""
 from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, Request, Response, status
@@ -49,11 +50,19 @@ async def reject_oversized_upload(request: Request, call_next: Callable[[Request
 
 
 def create_app():
+    """
+    Purpose: Build a new FastAPI app with the upload-size middleware, Mongo startup/shutdown hooks and all routers.
+    Returns:
+        The configured FastAPI application.
+    """
     app = FastAPI()
     app.middleware("http")(reject_oversized_upload)
 
     @app.on_event("startup")
     async def startup_db_client():
+        """
+        Purpose: Open the Mongo client on startup and expose the database as app.db_client.
+        """
         settings = get_settings()
         app.mongo_conn = AsyncIOMotorClient(  # type: ignore
             settings.MONGODB_URL,
@@ -63,6 +72,9 @@ def create_app():
 
     @app.on_event("shutdown")
     async def shutdown_db_client():
+        """
+        Purpose: Close the Mongo client when the app shuts down.
+        """
         app.mongo_conn.close()      # type: ignore
 
     app.include_router(base_routers.base_router)
