@@ -117,7 +117,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: `os.makedirs(project_dir, exist_ok=True)` بدون الشرط الغلط.
   - Done: test جديد بفولدر بالـ CWD بنفس اسم الـ id (عن طريق monkeypatch `chdir`) بيتأكد إنه فولدر الـ project بينعمل، وكل الباقي passing.
 
-- [ ] B4 الـ `do_reset` بيحذف قبل ما يتأكد إنه الـ chunking نجح
+- [x] B4 الـ `do_reset` بيحذف قبل ما يتأكد إنه الـ chunking نجح
   - الشغل: فحص الـ chunks الفاضية بيصير **قبل** الحذف.
   - **السلوك اللي بيتغيّر:** ملف فاضي مع `do_reset=1` بيرجع نفس الـ 400، بس الـ chunks القديمة **بتضل**. `test_process_empty_file_with_reset_deletes_chunks` بيتعدّل وبيتسمّى `..._keeps_chunks`.
   - Done: الـ test المعدّل + كل الباقي passing.

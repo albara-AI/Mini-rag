@@ -104,9 +104,9 @@ def test_process_path_traversal_currently_reads_outside_project(process_file, mo
     assert count_chunks(mongo_db) == 1
 
 
-def test_process_empty_file_with_reset_deletes_chunks(upload_file, process_file, mongo_db) -> None:
+def test_process_empty_file_with_reset_keeps_chunks(upload_file, process_file, mongo_db) -> None:
     """
-    Purpose: Current bug (B4) - reset runs before the empty-result check, so chunks are lost.
+    Purpose: A failed (empty) processing with do_reset=1 keeps the old chunks (fixed in B4).
     Args:
         upload_file: upload helper.
         process_file: process helper.
@@ -120,7 +120,7 @@ def test_process_empty_file_with_reset_deletes_chunks(upload_file, process_file,
 
     assert response.status_code == 400
     assert response.json() == {"signal": "processing failed"}
-    assert count_chunks(mongo_db) == 0
+    assert count_chunks(mongo_db) == 5
 
 
 def test_process_without_reset_accumulates_and_reset_restores(upload_file, process_file, mongo_db) -> None:
