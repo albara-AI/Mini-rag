@@ -15,13 +15,6 @@ from app.models.chunk_model import ChunkModel
 from app.models.assets_model import assets_model , Asset
 
 
-"""
-# ObjectId: use inside the code and with Mongo (_id, references like chunk_project_id, queries);
-        Mongo matches the type, so str won't match.
-# str: use at the edges (JSON responses, URLs, logs), because JSON can't serialize ObjectId.
-# Convert: str(obj_id) when sending out, ObjectId(text) when receiving (check with ObjectId.is_valid first).
-"""
-
 
 # TECH-DEBT: see docs/tech-debt-tracker.md#td-002 (no authentication or project ownership checks)
 data_router = APIRouter(

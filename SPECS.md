@@ -237,7 +237,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - وصلّح `# importance for arabic and english mexed` لـ comment "ليش" بالإنجليزي الصح.
   - Done: ولا comment من القائمة موجود.
 
-- [ ] 1.8 الـ string literal المعلّق بنص `data_routers.py` (سطر 18-23)
+- [x] 1.8 الـ string literal المعلّق بنص `data_routers.py` (سطر 18-23)
   - الشغل: انقل محتواه (ملاحظة ObjectId مقابل str) لـ `docs/learnings.md`، واحذفه من الكود.
   - Done: الملف ما فيه string literal برا الـ functions، والمحتوى موجود بـ `docs/learnings.md`.
 

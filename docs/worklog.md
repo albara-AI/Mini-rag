@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 1.8 نقل ملاحظة ObjectId للـ learnings
+- **Item:** 1.8 الـ string literal المعلّق بنص `data_routers.py`
+- **Files:** `app/routers/data_routers.py`، `docs/learnings.md`
+- **Functions:** ما في
+- **Why:** string بنص الملف (مش أول سطر) ما بيصير docstring ولا comment. هو expression ميتة بتنحسب وقت الـ import وبتنرمى
+- **Tests:** `.venv/bin/pytest -q` → 109 passed بدون تعديل
+- **Security:** ok
+- **Notes:** المحتوى ما راح، صار entry بـ `docs/learnings.md` مع اقتراح نضيفه لـ `rules.md` § 6
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: بايثون بيعتبر الـ string docstring بس إذا كان أول statement بالـ module أو الـ function أو الـ class. غير هيك هو قيمة ما إلها استعمال.
+  - ليش هيك: الملاحظة التعليمية مفيدة، بس مكانها الـ docs. هيك بتلاقيها بمكان واحد بدل ما تدوّر عليها بالكود.
+  - اقرأ: `docs/learnings.md`
+  - جرّب: —
+
+
 ### 2026-12-04 — 1.7 comments ما إلها قيمة
 - **Item:** 1.7 Comments ما إلها قيمة أو بتعيد الكود
 - **Files:** `app/routers/data_routers.py`، `app/controllers/data_controllers.py`، `app/controllers/process_controllers.py`، `app/models/project_models.py`، `app/models/assets_model.py`، `app/models/chunk_model.py`
