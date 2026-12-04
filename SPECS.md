@@ -316,7 +316,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - الشغل: helper اسمه بيبلش بفعل (مثلاً `build_file_id`).
   - Done: الـ concatenation مرة وحدة بس.
 
-- [ ] 4.6 Dependency injection بالـ controllers
+- [x] 4.6 Dependency injection بالـ controllers
   - الشغل:
     - `base_controllers(settings=None)`
     - `data_controllers` و `process_controllers` بياخدوا `project_controllers` من برا، والـ default instance جديد.

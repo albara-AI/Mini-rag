@@ -87,16 +87,16 @@ flowchart LR
 
 | Function | File | الوظيفة |
 |---|---|---|
-| `base_controllers.__init__` | `app/controllers/base_controllers.py` | بيحمّل الـ settings وبيحدد `file_dir` = `app/assets/file` |
+| `base_controllers.__init__` | `app/controllers/base_controllers.py` | `settings` بتيجي من برا (default: `get_settings()`)، وبيحدد `file_dir` = `app/assets/file` |
 | `base_controllers.generate_random_string` | `app/controllers/base_controllers.py` | string عشوائي `[a-z0-9]` بطول 12، بـ `secrets` (cryptographically secure) |
-| `data_controllers.__init__` | `app/controllers/data_controllers.py` | `size_scale` (MB → bytes) |
+| `data_controllers.__init__` | `app/controllers/data_controllers.py` | `settings` و `project_controller` بيجوا من برا (اختياريين)، و `size_scale` (MB → bytes) |
 | `data_controllers.validate_upload_file` | `app/controllers/data_controllers.py` | فحص الـ content type، والامتداد، والحجم، وتوقيع الـ PDF. بيرجع `(is_valid: bool, signal)` |
 | `data_controllers.has_supported_extension` | `app/controllers/data_controllers.py` | الامتداد (case-insensitive) لازم يكون من `procces_enums` |
 | `data_controllers.has_pdf_signature` | `app/controllers/data_controllers.py` | أول 5 bytes لازم يكونوا `%PDF-`، وبيرجّع مكان القراءة للبداية |
 | `data_controllers.generate_unique_filepath` | `app/controllers/data_controllers.py` | `<random>_<clean_name>` ما إله تكرار، وبيرجع `(path, file_id)` |
 | `data_controllers.build_file_id` | `app/controllers/data_controllers.py` | `"<random_key>_<clean_name>"` (الصيغة الوحيدة لاسم الملف المخزّن) |
 | `data_controllers.get_clean_file_name` | `app/controllers/data_controllers.py` | بيشيل أي حرف مش `\w` أو `.` |
-| `process_controllers.__init__` | `app/controllers/process_controllers.py` | بيحسب ويحفظ `project_path` |
+| `process_controllers.__init__` | `app/controllers/process_controllers.py` | `settings` و `project_controller` بيجوا من برا (اختياريين)، وبيحسب `project_path` |
 | `process_controllers.get_file_extention` | `app/controllers/process_controllers.py` | امتداد الـ `file_id` |
 | `process_controllers.is_safe_file_id` | `app/controllers/process_controllers.py` | بيتأكد إنه `file_id` اسم ملف عادي جوا فولدر الـ project (بدون `/` أو `\` أو `..` أو symlink طالع لبرا) |
 | `process_controllers.get_file_lodder` | `app/controllers/process_controllers.py` | `None` إذا الـ `file_id` مش آمن أو النوع مش مدعوم، وإلا `TextLoader` لـ `.txt` و `PyMuPDFLoader` لـ `.pdf` |
