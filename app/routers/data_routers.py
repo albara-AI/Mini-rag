@@ -10,8 +10,10 @@ from .schemes.data_schemes import process_request
 from app.controllers import process_controllers
 from app.models.project_models import project_model
 from app.models.db_schemes.data_chunk import DataChunk
-
+from app.models.enums.AssetTypeEnum import AssetTypeEnum
 from models.chunk_model import ChunkModel
+from models.assets_model import assets_model , Asset
+
 
 """
 # ObjectId: use inside the code and with Mongo (_id, references like chunk_project_id, queries);
@@ -77,13 +79,30 @@ async def upload_file(request : Request, project_id : str , file : UploadFile,
             }
         )
 
+    #store the assets in the database
+
+    # store the assets in the database
+    asset_model = await assets_model.create_instance(
+        db_client=request.app.db_client
+    )
+
+    asset_resource = Asset(
+        asset_project_id=project.id,  # type: ignore
+        asset_type=AssetTypeEnum.FILE.value,
+        asset_name=file_id,
+        asset_size=os.path.getsize(file_path),
+    )
+
+    asset_record = await asset_model.create_project(asset=asset_resource)
+
     return JSONResponse(
-            content={
-                "signal": responses_signal.FILE_UPLOAD_SUCCESS.value,
-                "file_id": file_id,
-                "project_id": str(project_id) ## this good for python convert object to str
-            }
-        ) 
+        content={
+            "signal": responses_signal.FILE_UPLOAD_SUCCESS.value,
+            "file_id": file_id,
+            "asset_id": str(asset_record.id),
+            "project_id": str(project.id),
+        }
+    )
     
 @data_router.post("/process/{project_id}")
 async def process_endpoint(request: Request, project_id: str, process_request: process_request):
@@ -144,6 +163,11 @@ async def process_endpoint(request: Request, project_id: str, process_request: p
     
 
     
-    no_records = Chunk_Model.insert_many_chunks(chunks= file_chunk_record)
-    
-    return no_records   
+    no_records = await Chunk_Model.insert_many_chunks(chunks=file_chunk_record)
+
+    return JSONResponse(
+        content={
+            "signal": responses_signal.PROCESSING_SUCCESS.value,
+            "inserted_chunks": no_records,
+        }
+    )   

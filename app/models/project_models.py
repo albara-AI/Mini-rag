@@ -25,7 +25,7 @@ class project_model(base_data_model):
             indexes = Project.get_index()
             for index in indexes:
                 await self.collection.create_index(
-                    index["key"],
+                    index["key"], 
                     name = index["name"],
                     unique = index["unique"]
                 )
