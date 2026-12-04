@@ -62,3 +62,15 @@
 **Tests:** الـ test files اللي بتنعمل بـ Unit 0 بتاخد أسماء الملفات الحالية، وبتنقلب معها لما ينفتح هاد الـ entry.
 
 ## 🔴 بدّه تنظيف
+
+### TD-002 — ما في authentication ولا authorization (S3، High)
+- **الحالة:** 🔴 بيستنى قرار المستخدم. ما في كود auth بهاد الـ branch، لأنه feature مش refactor.
+- **المشكلة:** كل endpoints `/api/v1/data/*` مفتوحة. أي حدا بيعرف الـ URL بيقدر:
+  - يرفع ملفات على أي `project_id`
+  - يعالجها
+  - يعمل `do_reset=1` ويمسح chunks أي project (IDOR، لأنه ما في ownership للـ projects)
+- **المكان:** `app/routers/data_routers.py` (فوق `data_router` في comment `# TECH-DEBT`)
+- **الخيارات:**
+  1. **API key بـ header** (`X-API-Key`) عن طريق FastAPI dependency، والمفتاح بالـ `.env`. أبسط اشي، ومناسب لو الـ API داخلي لتطبيق واحد.
+  2. **JWT (OAuth2 password / bearer)** مع collection `users`، وحقل `owner_id` على الـ `projects`، وفحص الـ ownership بكل endpoint. ضروري لو في أكتر من مستخدم.
+- **لما تنحل:** item جديد بـ `SPECS.md`، وبيشمل tests للـ 401 و 403 (مستخدم بيحاول يوصل project مش إله).
