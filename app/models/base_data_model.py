@@ -6,7 +6,7 @@ class base_data_model:
     """
     Purpose: Parent of all repositories; holds the database handle.
     """
-    def __init__(self, db_client: AsyncIOMotorDatabase):
+    def __init__(self, db_client: AsyncIOMotorDatabase) -> None:
         """
         Purpose: Keep the database handle for subclasses.
         Args:

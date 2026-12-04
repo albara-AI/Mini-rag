@@ -8,7 +8,7 @@ class base_controllers():
     """
     Purpose: Parent of all controllers; loads settings and resolves the uploads folder.
     """
-    def __init__(self):
+    def __init__(self) -> None:
         """
         Purpose: Load settings and set base_dir (app/) and file_dir (app/assets/file).
         """
@@ -19,7 +19,7 @@ class base_controllers():
             self.base_dir,
             FILES_DIR_RELATIVE_PATH
         )
-    def generate_random_string(self, length: int=FILE_ID_RANDOM_LENGTH):
+    def generate_random_string(self, length: int=FILE_ID_RANDOM_LENGTH) -> str:
         """
         Purpose: Build an unpredictable lowercase alphanumeric key for file names.
         Args:

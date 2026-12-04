@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env")
 
 
-def get_settings():
+def get_settings() -> Settings:
     """
     Purpose: Load the current settings.
     Returns:
@@ -27,4 +27,4 @@ def get_settings():
     Raises:
         pydantic.ValidationError: if a required setting is missing or has the wrong type.
     """
-    return Settings() # type: ignore
+    return Settings()

@@ -1,5 +1,5 @@
 """Pydantic schema for documents in the projects collection."""
-from typing import Optional
+from typing import Any, Optional
 
 from bson.objectid import ObjectId
 from pymongo import ASCENDING
@@ -17,7 +17,7 @@ class Project(BaseModel):
 
     @field_validator("project_id")
     @classmethod
-    def validate_project_id(cls, value):
+    def validate_project_id(cls, value: str) -> str:
         """
         Purpose: Allow only alphanumeric project ids (Unicode letters and digits).
         Args:
@@ -33,7 +33,7 @@ class Project(BaseModel):
     
     
     @classmethod
-    def get_index(cls):
+    def get_index(cls) -> list[dict[str, Any]]:
         
         """
         Purpose: Describe the Mongo indexes for this collection (names must stay stable).

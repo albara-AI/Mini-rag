@@ -3,7 +3,7 @@ from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, Request, Response, status
 from fastapi.responses import JSONResponse
-from motor.motor_asyncio import AsyncIOMotorClient
+from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 
 from app.helpers.config import get_settings
 from app.helpers.constants import BYTES_PER_MB, MULTIPART_OVERHEAD_BYTES, UPLOAD_PATH_PREFIX
@@ -45,33 +45,42 @@ async def reject_oversized_upload(request: Request, call_next: Callable[[Request
     return await call_next(request)
 
 
-def create_app():
+class MiniRagApp(FastAPI):
+    """
+    Purpose: FastAPI app that declares the Mongo client and database attributes set at startup.
+    """
+
+    mongo_conn: AsyncIOMotorClient
+    db_client: AsyncIOMotorDatabase
+
+
+def create_app() -> MiniRagApp:
     """
     Purpose: Build a new FastAPI app with the upload-size middleware, Mongo startup/shutdown hooks and all routers.
     Returns:
         The configured FastAPI application.
     """
-    app = FastAPI()
+    app = MiniRagApp()
     app.middleware("http")(reject_oversized_upload)
 
     @app.on_event("startup")
-    async def startup_db_client():
+    async def startup_db_client() -> None:
         """
         Purpose: Open the Mongo client on startup and expose the database as app.db_client.
         """
         settings = get_settings()
-        app.mongo_conn = AsyncIOMotorClient(  # type: ignore
+        app.mongo_conn = AsyncIOMotorClient(
             settings.MONGODB_URL,
             serverSelectionTimeoutMS=settings.MONGODB_TIMEOUT_MS,
         )
-        app.db_client = app.mongo_conn[settings.MONGODB_DATABASE]# type: ignore
+        app.db_client = app.mongo_conn[settings.MONGODB_DATABASE]
 
     @app.on_event("shutdown")
-    async def shutdown_db_client():
+    async def shutdown_db_client() -> None:
         """
         Purpose: Close the Mongo client when the app shuts down.
         """
-        app.mongo_conn.close()      # type: ignore
+        app.mongo_conn.close()
 
     app.include_router(base_routers.base_router)
     app.include_router(data_routers.data_router)

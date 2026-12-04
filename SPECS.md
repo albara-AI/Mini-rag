@@ -299,7 +299,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
   - والـ index direction بيصير `pymongo.ASCENDING`.
   - Done: ولا literal من هدول برا `constants.py`.
 
-- [ ] 4.2 Type hints + شيل الـ `# type: ignore`
+- [x] 4.2 Type hints + شيل الـ `# type: ignore`
   - الشغل: return types لكل function، والـ Mongo client والـ db بـ `app.state` بدل attributes على الـ app.
   - Done:
     - `ruff check app --select ANN --ignore ANN401` بيطلع 0.

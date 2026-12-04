@@ -9,7 +9,7 @@ base_router = APIRouter(
 )
 
 @base_router.get("/")
-async def welcome(app_settings : Settings = Depends(get_settings)):
+async def welcome(app_settings : Settings = Depends(get_settings)) -> dict[str, str]:
     """
     Purpose: GET /api/v1/ - report the running app name and version.
     Args:

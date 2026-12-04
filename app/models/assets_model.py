@@ -9,7 +9,7 @@ class assets_model(base_data_model):
     """
     Purpose: Data access for assets (collection "assets").
     """
-    def __init__(self, db_client: AsyncIOMotorDatabase):
+    def __init__(self, db_client: AsyncIOMotorDatabase) -> None:
         """
         Purpose: Bind the assets collection.
         Args:
@@ -19,7 +19,7 @@ class assets_model(base_data_model):
         self.collection = self.db_client[data_base_enums.COLLECTION_ASSET_NAME.value]
         
     @classmethod    
-    async def create_instance(cls, db_client: AsyncIOMotorDatabase):
+    async def create_instance(cls, db_client: AsyncIOMotorDatabase) -> "assets_model":
         """
         Purpose: Async factory - build the model and make sure its collection and indexes exist.
         Args:
@@ -32,7 +32,7 @@ class assets_model(base_data_model):
         return instance
         
 
-    async def init_collection(self,):
+    async def init_collection(self) -> None:
         """
         Purpose: Create the collection's indexes the first time the collection is seen.
         Returns:
@@ -49,7 +49,7 @@ class assets_model(base_data_model):
                     unique = index["unique"]
                 )
                 
-    async def create_project(self, asset: Asset):
+    async def create_project(self, asset: Asset) -> Asset:
         """
         Purpose: Insert an asset document (name kept for now, see TD-001: it creates an asset).
         Args:
