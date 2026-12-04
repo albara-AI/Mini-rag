@@ -1,4 +1,7 @@
-"""Process controller: load a project's stored file and split it into text chunks."""
+"""Process controller: load a project's stored file, split it into chunks and store them."""
+from dataclasses import dataclass
+from typing import cast
+
 from .base_controllers import base_controllers
 from .project_controllers import project_controllers
 from app.helpers.config import Settings
@@ -6,11 +9,40 @@ import os
 from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader    
 from app.models import procces_enums
-from app.helpers.constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, TEXT_FILE_ENCODING
+from app.helpers.constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, RESET_CHUNKS_FLAG, TEXT_FILE_ENCODING
+from app.models import responses_signal
+from app.models.chunk_model import ChunkModel
+from app.models.db_schemes.data_chunk import DataChunk
+from app.models.project_models import project_model
+from bson.objectid import ObjectId
+from motor.motor_asyncio import AsyncIOMotorDatabase
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-    
+
+@dataclass
+class ProcessOptions:
+    """
+    Purpose: What to process and how, independent of the HTTP request schema.
+    """
+
+    file_id: str
+    chunk_size: int = DEFAULT_CHUNK_SIZE
+    overlap_size: int = DEFAULT_OVERLAP_SIZE
+    do_reset: int = 0
+
+
+@dataclass
+class ProcessResult:
+    """
+    Purpose: Outcome of processing, independent of HTTP (the router maps it to a response).
+    """
+
+    is_success: bool
+    signal: str
+    inserted_chunks: int | None = None
+
+
 class process_controllers(base_controllers):
     """
     Purpose: Business logic to read one project's files and chunk their text.
@@ -29,6 +61,7 @@ class process_controllers(base_controllers):
             project_controller: helper that resolves project folders; a new one by default.
         """
         super().__init__(settings=settings)
+        self.project_id = project_id
         project_controller = project_controller or project_controllers(settings=self.app_settings)
         self.project_path = project_controller.get_project_path(project_id=project_id)
         
@@ -134,3 +167,62 @@ class process_controllers(base_controllers):
             metadatas= file_content_metadata
         )
         return chunk
+
+    async def process_project_file(self, db_client: AsyncIOMotorDatabase, options: ProcessOptions) -> ProcessResult:
+        """
+        Purpose: Full process use case - ensure the project, chunk one stored file and save the chunks.
+        Args:
+            db_client: Mongo database handle.
+            options: file id, chunk sizes and reset flag.
+        Returns:
+            ProcessResult with the inserted chunk count, or is_success False with "processing failed".
+        Raises:
+            Exception: loader errors for missing files propagate (the API answers 500, as before).
+        """
+        project_repository = await project_model.create_instance(db_client=db_client)
+        project = await project_repository.get_project_or_create_one(project_id=self.project_id)
+
+        file_content = self.get_file_content(file_id=options.file_id)
+        if file_content is None:
+            return ProcessResult(is_success=False, signal=responses_signal.PROCESSING_FAILED.value)
+
+        file_chunks = self.process_file_contents(
+            file_content=file_content,
+            file_id=options.file_id,
+            chunk_size=options.chunk_size,
+            overlap_size=options.overlap_size,
+        )
+        chunk_repository = await ChunkModel.create_instance(db_client=db_client)
+        if not file_chunks:
+            return ProcessResult(is_success=False, signal=responses_signal.PROCESSING_FAILED.value)
+
+        project_object_id = cast(ObjectId, project.id)
+        # do_reset is an int flag in the API (0/1), so only the exact value 1 clears old chunks.
+        if options.do_reset == RESET_CHUNKS_FLAG:
+            await chunk_repository.delete_chunks_by_project_id(project_id=project_object_id)
+
+        inserted_chunks = await chunk_repository.insert_many_chunks(
+            chunks=self.build_chunk_records(file_chunks=file_chunks, project_object_id=project_object_id)
+        )
+        return ProcessResult(
+            is_success=True, signal=responses_signal.PROCESSING_SUCCESS.value, inserted_chunks=inserted_chunks
+        )
+
+    def build_chunk_records(self, file_chunks: list[Document], project_object_id: ObjectId) -> list[DataChunk]:
+        """
+        Purpose: Turn splitter output into DataChunk records numbered from 1.
+        Args:
+            file_chunks: chunks returned by process_file_contents.
+            project_object_id: Mongo id of the owning project.
+        Returns:
+            DataChunk list in the same order as file_chunks.
+        """
+        return [
+            DataChunk(
+                chunk_text=chunk.page_content,
+                chunk_metadata=chunk.metadata,
+                chunk_order=order,
+                chunk_project_id=project_object_id,
+            )
+            for order, chunk in enumerate(file_chunks, start=1)
+        ]
