@@ -23,6 +23,7 @@ from app.models.assets_model import assets_model , Asset
 """
 
 
+# TECH-DEBT: see docs/tech-debt-tracker.md#td-002 (no authentication or project ownership checks)
 data_router = APIRouter(
     prefix="/api/v1/data",
     tags=["api_v1", "data"],

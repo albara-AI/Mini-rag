@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — S3 تسجيل غياب الـ auth كـ tech-debt
+- **Item:** S3 (High) ما في auth ولا ownership
+- **Files:** `docs/tech-debt-tracker.md` (TD-002)، `app/routers/data_routers.py` (comment بس)
+- **Functions:** ما في
+- **Why:** الـ auth feature كاملة وبدها قرار منك (API key أو JWT)، فما بتنعمل بالـ refactor
+- **Tests:** `.venv/bin/pytest -q` → 78 passed
+- **Security:** **لسا مفتوحة (High)**. موثّقة بـ TD-002 مع الخيارين
+- **Notes:** القرار عندك: إذا الـ API رح يستعمله غيرك، JWT مع ownership ضروري
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: authentication يعني "مين إنت"، و authorization يعني "شو مسموحلك". هلأ ما في ولا وحدة منهم.
+  - ليش هيك: IDOR يعني إنك تغيّر الـ id بالـ URL فتوصل لبيانات غيرك. عندنا هاد أسهل كمان، لأنه ما في أصلاً "غيرك".
+  - اقرأ: `docs/tech-debt-tracker.md#td-002`
+  - جرّب: —
+
+
 ### 2026-12-04 — S2 سكّرنا الـ path traversal بـ /process
 - **Item:** S2 (High) Path traversal بـ `file_id` تبع `/process`
 - **Files:** `app/controllers/process_controllers.py`، `tests/controllers/test_process_controllers.py`، `tests/routers/test_process_endpoint.py`، `docs/architecture.md`

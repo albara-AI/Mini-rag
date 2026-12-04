@@ -150,7 +150,7 @@ Unit 0 → Bugs → Security → Unit 1 → Unit 3 → Unit 4
     - tests جديدة: `"/etc/x.txt"` و `"../other/x.txt"` و `"..\\x.txt"` بيرجعوا 400.
     - ملف عادي لسا بيمرق.
 
-- [ ] S3 (High) ما في auth ولا ownership
+- [x] S3 (High) ما في auth ولا ownership
   - الشغل: entry 🔴 بـ `docs/tech-debt-tracker.md` فيها الخيارات، و `# TECH-DEBT` comment فوق `data_router`. **بدون كود auth.**
   - Done: الـ entry موجودة ومكتوب إنها بتستنى قرار المستخدم.
 
