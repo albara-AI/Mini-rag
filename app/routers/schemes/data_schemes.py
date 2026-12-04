@@ -1,9 +1,14 @@
+"""Request body schemas for the data router."""
 from pydantic import BaseModel, Field, model_validator
 
 MAX_FILE_ID_LENGTH = 255
 
 
 class process_request(BaseModel):
+    """
+    Purpose: Body of POST /process - which stored file to chunk and how.
+    """
+
     file_id : str = Field(..., max_length=MAX_FILE_ID_LENGTH)
     chunck_size : int = Field(default=100, gt=0)
     overlap_size : int = Field(default=20, ge=0)
