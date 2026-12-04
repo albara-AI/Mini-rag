@@ -94,6 +94,7 @@ flowchart LR
 | `data_controllers.has_supported_extension` | `app/controllers/data_controllers.py` | الامتداد (case-insensitive) لازم يكون من `procces_enums` |
 | `data_controllers.has_pdf_signature` | `app/controllers/data_controllers.py` | أول 5 bytes لازم يكونوا `%PDF-`، وبيرجّع مكان القراءة للبداية |
 | `data_controllers.generate_unique_filepath` | `app/controllers/data_controllers.py` | `<random>_<clean_name>` ما إله تكرار، وبيرجع `(path, file_id)` |
+| `data_controllers.save_uploaded_file` (async) | `app/controllers/data_controllers.py` | بيكتب الملف على الـ disk قطعة قطعة (`FILE_DEFAULT_CHUNK_SIZE`)، وبيرجع `False` وبيعمل log إذا فشل |
 | `data_controllers.build_file_id` | `app/controllers/data_controllers.py` | `"<random_key>_<clean_name>"` (الصيغة الوحيدة لاسم الملف المخزّن) |
 | `data_controllers.get_clean_file_name` | `app/controllers/data_controllers.py` | بيشيل أي حرف مش `\w` أو `.` |
 | `process_controllers.__init__` | `app/controllers/process_controllers.py` | `settings` و `project_controller` بيجوا من برا (اختياريين)، وبيحسب `project_path` |
@@ -175,7 +176,7 @@ sequenceDiagram
         Route-->>Client: 400 file_type_not_supported | file_size_exceeded
     end
     Route->>DC: generate_unique_filepath → generate_random_string, get_clean_file_name, PJ.get_project_path
-    Route->>Route: aiofiles write
+    Route->>DC: save_uploaded_file(file, file_path) (aiofiles)
     alt write error
         Route-->>Client: 400 file_upload_failed
     end
@@ -213,7 +214,7 @@ sequenceDiagram
 | `reject_oversized_upload` | `is_upload_too_large` → `get_settings` | كل HTTP request |
 | `welcome` | `get_settings` | HTTP |
 | `validate_project_id` | — | `upload_file`، `process_endpoint` (Depends) |
-| `upload_file` | `project_model.*`، `data_controllers.validate_upload_file`، `generate_unique_filepath`، `assets_model.create_instance`، `create_project` | HTTP |
+| `upload_file` | `project_model.*`، `data_controllers.validate_upload_file`، `generate_unique_filepath`، `save_uploaded_file`، `assets_model.create_instance`، `create_project` | HTTP |
 | `process_endpoint` | `project_model.*`، `process_controllers.get_file_content`، `process_file_contents`، `ChunkModel.create_instance`، `delete_chunks_by_project_id`، `insert_many_chunks` | HTTP |
 | `base_controllers.__init__` | `get_settings` | كل الـ controllers |
 | `validate_upload_file` | `has_supported_extension`، `has_pdf_signature` | `upload_file` |

@@ -6,11 +6,15 @@ import os
 from .project_controllers import project_controllers
 from app.helpers.config import Settings
 from app.models import procces_enums
-from app.helpers.constants import BYTES_PER_MB, PDF_CONTENT_TYPE, PDF_SIGNATURE
+from app.helpers.constants import BYTES_PER_MB, LOGGER_NAME, PDF_CONTENT_TYPE, PDF_SIGNATURE
+import logging
 import re
+
+import aiofiles
 from typing import cast
 
 SUPPORTED_EXTENSIONS = {extension.value for extension in procces_enums}
+logger = logging.getLogger(LOGGER_NAME)
 
 
 class data_controllers(base_controllers):
@@ -92,6 +96,24 @@ class data_controllers(base_controllers):
             file_id = self.build_file_id(random_key=self.generate_random_string(), cleaned_file_name=cleaned_file_name)
 
         return os.path.join(project_path, file_id), file_id
+
+    async def save_uploaded_file(self, file: UploadFile, file_path: str) -> bool:
+        """
+        Purpose: Stream an uploaded file to disk in FILE_DEFAULT_CHUNK_SIZE pieces.
+        Args:
+            file: uploaded file to read.
+            file_path: destination path (from generate_unique_filepath).
+        Returns:
+            True when the whole file was written, False if reading or writing failed (the error is logged).
+        """
+        try:
+            async with aiofiles.open(file_path, "wb") as destination:
+                while chunk := await file.read(self.app_settings.FILE_DEFAULT_CHUNK_SIZE):
+                    await destination.write(chunk)
+        except Exception as error:
+            logger.error(f"Error while uploading file: {error}")
+            return False
+        return True
 
     def build_file_id(self, random_key: str, cleaned_file_name: str) -> str:
         """
