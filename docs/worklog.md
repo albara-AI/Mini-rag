@@ -25,6 +25,21 @@
 
 <!-- أول entry بيبلش من هون -->
 
+### 2026-12-04 — 1.3 حذف replace الميت
+- **Item:** 1.3 `.replace(" ", "_")` الميت والـ comment تبعه بـ `get_clean_file_name`
+- **Files:** `app/controllers/data_controllers.py`
+- **Functions:** تعدّلت `data_controllers.get_clean_file_name`
+- **Why:** `re.sub(r'[^\w.]', '', ...)` بيشيل كل حرف مش word أو نقطة، ومنهم المسافة. فبعده ما بيضل ولا مسافة يستبدلها الـ `replace`
+- **Tests:** `.venv/bin/pytest -q` → 109 passed بدون تعديل (`"my file!.txt"` لسا بيطلع `"myfile.txt"`)
+- **Security:** ok
+- **Notes:** إذا كان المقصود الأصلي إنه المسافات تصير `_`، فهاد تغيير سلوك وبدّه item لحاله. حالياً الأسماء بتنلزق (`myfile`)
+- **Learn (للمستخدم، بالشامي):**
+  - الفكرة: ترتيب العمليات على الـ string مهم. الـ regex شال المسافات قبل ما يوصل الـ `replace`.
+  - ليش هيك: لو بدك `my_file.txt`، الصح تعمل `replace(" ", "_")` **قبل** الـ `re.sub`. هيك كان الكود بيوهم إنه بيعمل اشي هو ما بيعمله.
+  - اقرأ: `app/controllers/data_controllers.py::get_clean_file_name`
+  - جرّب: `.venv/bin/pytest -q -k clean_file_name -v`
+
+
 ### 2026-12-04 — 1.2 dead code بـ data_routers
 - **Item:** 1.2 Dead code بـ `data_routers.py`
 - **Files:** `app/routers/data_routers.py`، `docs/architecture.md`
