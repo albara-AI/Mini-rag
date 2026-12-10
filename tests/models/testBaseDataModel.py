@@ -1,8 +1,8 @@
 """Tests for the shared repository base (collection binding and index setup)."""
 from typing import Any, ClassVar
 
-from app.models.base_data_model import base_data_model
-from app.models.chunk_model import ChunkModel
+from app.models.baseDataModel import base_data_model
+from app.models.chunkModel import ChunkModel
 
 
 class FakeSchema:

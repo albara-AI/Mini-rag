@@ -1,7 +1,7 @@
 """Characterization tests for base_controllers."""
 import re
 
-from app.controllers.base_controllers import base_controllers
+from app.controllers.baseControllers import base_controllers
 
 RANDOM_STRING_PATTERN = re.compile(r"^[a-z0-9]+$")
 

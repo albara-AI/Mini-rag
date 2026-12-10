@@ -4,7 +4,7 @@ from bson.objectid import ObjectId
 from pydantic import ValidationError
 
 from app.models.db_schemes.assite import Asset
-from app.models.db_schemes.data_chunk import DataChunk
+from app.models.db_schemes.dataChunk import DataChunk
 from app.models.db_schemes.project import Project
 
 

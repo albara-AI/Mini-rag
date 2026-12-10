@@ -2,7 +2,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.routers.schemes.data_schemes import process_request
+from app.routers.schemes.dataSchemes import process_request
 
 
 def test_process_request_defaults_unchanged() -> None:

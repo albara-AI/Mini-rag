@@ -8,7 +8,7 @@ from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from app.helpers.config import get_settings
 from app.helpers.constants import BYTES_PER_MB, MULTIPART_OVERHEAD_BYTES, UPLOAD_PATH_PREFIX
 from app.models import responses_signal
-from app.routers import base_routers, data_routers
+from app.routers import baseRouters, dataRouters
 
 
 def is_upload_too_large(request: Request) -> bool:
@@ -82,6 +82,6 @@ def create_app() -> MiniRagApp:
         """
         app.mongo_conn.close()
 
-    app.include_router(base_routers.base_router)
-    app.include_router(data_routers.data_router)
+    app.include_router(baseRouters.base_router)
+    app.include_router(dataRouters.data_router)
     return app

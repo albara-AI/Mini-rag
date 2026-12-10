@@ -6,7 +6,7 @@ import pytest
 from langchain_community.document_loaders import PyMuPDFLoader, TextLoader
 from langchain_core.documents import Document
 
-from app.controllers.process_controllers import process_controllers
+from app.controllers.processControllers import process_controllers
 
 
 def write_pdf(path: Path, text: str) -> None:

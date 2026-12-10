@@ -1,9 +1,9 @@
 """Tests for dependency injection into the controllers (4.6)."""
 from pathlib import Path
 
-from app.controllers.base_controllers import base_controllers
-from app.controllers.data_controllers import data_controllers
-from app.controllers.process_controllers import process_controllers
+from app.controllers.baseControllers import base_controllers
+from app.controllers.dataControllers import data_controllers
+from app.controllers.processControllers import process_controllers
 from app.helpers.config import Settings
 
 ONE_MB = 1024 * 1024

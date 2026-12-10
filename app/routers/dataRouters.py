@@ -4,8 +4,8 @@ from fastapi.responses import JSONResponse
 from app.helpers.config import get_settings, Settings
 from app.helpers.constants import DATA_ROUTE_PREFIX
 from app.controllers import data_controllers, process_controllers
-from app.controllers.process_controllers import ProcessOptions
-from .schemes.data_schemes import process_request
+from app.controllers.processControllers import ProcessOptions
+from .schemes.dataSchemes import process_request
 
 
 # TECH-DEBT: see docs/tech-debt-tracker.md#td-002 (no authentication or project ownership checks)

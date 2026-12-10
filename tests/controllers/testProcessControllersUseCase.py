@@ -4,7 +4,7 @@ from pathlib import Path
 from bson.objectid import ObjectId
 from langchain_core.documents import Document
 
-from app.controllers.process_controllers import ProcessOptions, ProcessResult, process_controllers
+from app.controllers.processControllers import ProcessOptions, ProcessResult, process_controllers
 
 SAMPLE_TEXT = "RAG splits documents into chunks. " * 12
 

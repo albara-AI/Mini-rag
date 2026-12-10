@@ -9,7 +9,7 @@ from fastapi import UploadFile
 from pymongo.errors import DuplicateKeyError
 from starlette.datastructures import Headers
 
-from app.controllers.data_controllers import UploadResult, data_controllers
+from app.controllers.dataControllers import UploadResult, data_controllers
 
 
 def build_upload(filename: str, content: bytes, content_type: str = "text/plain") -> UploadFile:

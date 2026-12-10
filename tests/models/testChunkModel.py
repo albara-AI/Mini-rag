@@ -3,8 +3,8 @@ from unittest.mock import patch
 
 from bson.objectid import ObjectId
 
-from app.models.chunk_model import ChunkModel
-from app.models.db_schemes.data_chunk import DataChunk
+from app.models.chunkModel import ChunkModel
+from app.models.db_schemes.dataChunk import DataChunk
 
 
 def build_chunks(project_id: ObjectId, count: int) -> list[DataChunk]:

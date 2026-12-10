@@ -6,8 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 from mongomock_motor import AsyncMongoMockClient
 
-from app.app_factory import create_app
-from app.controllers.base_controllers import base_controllers
+from app.appFactory import create_app
+from app.controllers.baseControllers import base_controllers
 from app.helpers.config import get_settings
 
 TEST_ENV = {

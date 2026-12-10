@@ -2,8 +2,8 @@
 from dataclasses import dataclass
 from typing import cast
 
-from .base_controllers import base_controllers
-from .project_controllers import project_controllers
+from .baseControllers import base_controllers
+from .projectControllers import project_controllers
 from app.helpers.config import Settings
 import os 
 from langchain_community.document_loaders import TextLoader
@@ -11,9 +11,9 @@ from langchain_community.document_loaders import PyMuPDFLoader
 from app.models import procces_enums
 from app.helpers.constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, RESET_CHUNKS_FLAG, TEXT_FILE_ENCODING
 from app.models import responses_signal
-from app.models.chunk_model import ChunkModel
-from app.models.db_schemes.data_chunk import DataChunk
-from app.models.project_models import project_model
+from app.models.chunkModel import ChunkModel
+from app.models.db_schemes.dataChunk import DataChunk
+from app.models.projectModels import project_model
 from bson.objectid import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from langchain_core.documents import Document

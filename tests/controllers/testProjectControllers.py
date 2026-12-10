@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from app.controllers.project_controllers import project_controllers
+from app.controllers.projectControllers import project_controllers
 
 
 def test_get_project_path_creates_folder(files_dir: Path) -> None:

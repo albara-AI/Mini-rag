@@ -7,7 +7,7 @@ from unittest.mock import patch
 from fastapi import UploadFile
 from starlette.datastructures import Headers
 
-from app.controllers.data_controllers import data_controllers
+from app.controllers.dataControllers import data_controllers
 
 ONE_MB = 1024 * 1024
 

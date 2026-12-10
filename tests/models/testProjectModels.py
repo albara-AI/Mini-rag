@@ -2,7 +2,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.models.project_models import project_model
+from app.models.projectModels import project_model
 
 
 async def test_init_collection_creates_unique_project_index(mongo_db) -> None:

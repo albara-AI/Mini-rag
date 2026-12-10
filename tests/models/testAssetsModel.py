@@ -3,7 +3,7 @@ import pytest
 from bson.objectid import ObjectId
 from pymongo.errors import DuplicateKeyError
 
-from app.models.assets_model import assets_model
+from app.models.assetsModel import assets_model
 from app.models.db_schemes.assite import Asset
 
 

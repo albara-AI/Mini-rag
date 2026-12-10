@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
-from app.app_factory import create_app, is_upload_too_large
+from app.appFactory import create_app, is_upload_too_large
 
 ONE_MB = 1024 * 1024
 
