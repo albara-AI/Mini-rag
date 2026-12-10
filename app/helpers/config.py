@@ -1,6 +1,13 @@
+"""Application settings loaded from environment variables and the .env file."""
+from functools import lru_cache
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
+    """
+    Purpose: Typed app configuration; environment variables override values from .env.
+    """
+
     APP_NAME : str
     APP_VERSION : str
     FILE_ALLOWED_TYPES : list[str]
@@ -8,9 +15,19 @@ class Settings(BaseSettings):
     FILE_DEFAULT_CHUNK_SIZE : int
     MONGODB_URL : str
     MONGODB_DATABASE : str
-       
+    MONGODB_TIMEOUT_MS : int = 30000
+
     model_config = SettingsConfigDict(env_file=".env")
-        
-        
-def get_settings():
-    return Settings() # type: ignore
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """
+    Purpose: Load the current settings.
+    Returns:
+        The cached Settings instance (environment and .env are read once per process;
+        call get_settings.cache_clear() to reload).
+    Raises:
+        pydantic.ValidationError: if a required setting is missing or has the wrong type.
+    """
+    return Settings()
