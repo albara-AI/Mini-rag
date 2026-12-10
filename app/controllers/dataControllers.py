@@ -10,7 +10,7 @@ from app.helpers.config import Settings
 from app.models import procces_enums
 from app.helpers.constants import BYTES_PER_MB, DEFAULT_UPLOAD_FILE_NAME, LOGGER_NAME, PDF_CONTENT_TYPE, PDF_SIGNATURE
 from app.models.assetsModel import assets_model
-from app.models.db_schemes.assite import Asset
+from app.models.dbSchemes.assite import Asset
 from app.models.enums.assetTypeEnum import AssetTypeEnum
 from app.models.projectModels import project_model
 from bson.objectid import ObjectId

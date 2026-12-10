@@ -12,7 +12,7 @@ from app.models import procces_enums
 from app.helpers.constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, RESET_CHUNKS_FLAG, TEXT_FILE_ENCODING
 from app.models import responses_signal
 from app.models.chunkModel import ChunkModel
-from app.models.db_schemes.dataChunk import DataChunk
+from app.models.dbSchemes.dataChunk import DataChunk
 from app.models.projectModels import project_model
 from bson.objectid import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase

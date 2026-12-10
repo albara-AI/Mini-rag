@@ -4,7 +4,7 @@ from bson.objectid import ObjectId
 from pymongo.errors import DuplicateKeyError
 
 from app.models.assetsModel import assets_model
-from app.models.db_schemes.assite import Asset
+from app.models.dbSchemes.assite import Asset
 
 
 def build_asset(project_id: ObjectId, name: str = "abc_a.txt") -> Asset:
