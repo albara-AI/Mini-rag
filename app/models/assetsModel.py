@@ -1,6 +1,6 @@
 """Asset repository: CRUD for the assets collection (uploaded files)."""
 from .baseDataModel import base_data_model
-from .db_schemes.assite import Asset
+from .dbSchemes.assite import Asset
 from .enums.dataBaseEnums import data_base_enums
 
 class assets_model(base_data_model):

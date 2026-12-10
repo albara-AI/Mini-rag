@@ -1,5 +1,5 @@
 """Chunk repository: bulk insert and delete for the chunks collection."""
-from app.models.db_schemes.dataChunk import DataChunk
+from app.models.dbSchemes.dataChunk import DataChunk
 from app.models.enums.dataBaseEnums import data_base_enums
 from app.models.baseDataModel import base_data_model
 from bson.objectid import ObjectId
