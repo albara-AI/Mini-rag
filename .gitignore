@@ -228,3 +228,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+
+# Claude loop harness (local only: CLAUDE.md, SPECS.md, docs, prompt, loop.sh, logs, tasks)
+claude-harness/
+/CLAUDE.md

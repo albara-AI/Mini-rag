@@ -1,7 +1,7 @@
 """Chunk repository: bulk insert and delete for the chunks collection."""
-from app.models.db_schemes.data_chunk import DataChunk
-from app.models.enums.data_base_enums import data_base_enums
-from app.models.base_data_model import base_data_model
+from app.models.db_schemes.dataChunk import DataChunk
+from app.models.enums.dataBaseEnums import data_base_enums
+from app.models.baseDataModel import base_data_model
 from bson.objectid import ObjectId
 from pymongo import InsertOne
 
