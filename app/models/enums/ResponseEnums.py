@@ -1,7 +1,7 @@
 """Enum of the "signal" values returned in API responses."""
 from enum import Enum
 
-class responses_signal(Enum):
+class ResponseSignal(Enum):
     """
     Purpose: Machine-readable outcome codes sent to clients in the "signal" field.
     """

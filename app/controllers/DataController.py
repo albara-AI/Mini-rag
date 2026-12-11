@@ -1,18 +1,18 @@
 """Data controller: validation, naming, storage and asset records for uploaded files."""
 from dataclasses import dataclass
 
-from .baseControllers import base_controllers
+from .BaseController import BaseController
 from fastapi import UploadFile 
-from app.models import responses_signal
+from app.models import ResponseSignal
 import os
-from .projectControllers import project_controllers
-from app.helpers.config import Settings
-from app.models import procces_enums
-from app.helpers.constants import BYTES_PER_MB, DEFAULT_UPLOAD_FILE_NAME, LOGGER_NAME, PDF_CONTENT_TYPE, PDF_SIGNATURE
-from app.models.assetsModel import assets_model
-from app.models.dbSchemes.assite import Asset
-from app.models.enums.assetTypeEnum import AssetTypeEnum
-from app.models.projectModels import project_model
+from .ProjectController import ProjectController
+from app.helpers.Config import Settings
+from app.models import ProcessingEnum
+from app.helpers.Constants import BYTES_PER_MB, DEFAULT_UPLOAD_FILE_NAME, LOGGER_NAME, PDF_CONTENT_TYPE, PDF_SIGNATURE
+from app.models.AssetModel import AssetModel
+from app.models.dbSchemes.Asset import Asset
+from app.models.enums.AssetTypeEnum import AssetTypeEnum
+from app.models.ProjectModel import ProjectModel
 from bson.objectid import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 import logging
@@ -21,7 +21,7 @@ import re
 import aiofiles
 from typing import cast
 
-SUPPORTED_EXTENSIONS = {extension.value for extension in procces_enums}
+SUPPORTED_EXTENSIONS = {extension.value for extension in ProcessingEnum}
 logger = logging.getLogger(LOGGER_NAME)
 
 
@@ -38,11 +38,11 @@ class UploadResult:
     project_id: str | None = None
 
 
-class data_controllers(base_controllers):
+class DataController(BaseController):
     """
     Purpose: Business logic for uploaded files (validation, safe unique names).
     """
-    def __init__(self, settings: Settings | None = None, project_controller: project_controllers | None = None) -> None:
+    def __init__(self, settings: Settings | None = None, project_controller: ProjectController | None = None) -> None:
         """
         Purpose: Keep settings, the project folder helper and the MB-to-bytes factor used for size checks.
         Args:
@@ -50,7 +50,7 @@ class data_controllers(base_controllers):
             project_controller: helper that resolves project folders; a new one by default.
         """
         super().__init__(settings=settings)
-        self.project_controller = project_controller or project_controllers(settings=self.app_settings)
+        self.project_controller = project_controller or ProjectController(settings=self.app_settings)
         self.size_scale = BYTES_PER_MB
         
     def validate_upload_file(self, file : UploadFile) -> tuple[bool, str]:
@@ -62,19 +62,19 @@ class data_controllers(base_controllers):
             (True, file_upload_success) when valid, otherwise (False, file_type_not_supported | file_size_exceeded).
         """
         if file.content_type not in self.app_settings.FILE_ALLOWED_TYPES:
-            return False, responses_signal.FILE_TYPE_NOT_SUPPORTED.value
+            return False, ResponseSignal.FILE_TYPE_NOT_SUPPORTED.value
 
         if not self.has_supported_extension(file_name=file.filename or ""):
-            return False, responses_signal.FILE_TYPE_NOT_SUPPORTED.value
+            return False, ResponseSignal.FILE_TYPE_NOT_SUPPORTED.value
 
         # Starlette always sets size for multipart uploads; cast keeps the old behavior (no None branch).
         if cast(int, file.size) > self.app_settings.FILE_MAX_SIZE * self.size_scale:
-            return False, responses_signal.FILE_SIZE_EXCEEDED.value
+            return False, ResponseSignal.FILE_SIZE_EXCEEDED.value
 
         if file.content_type == PDF_CONTENT_TYPE and not self.has_pdf_signature(file=file):
-            return False, responses_signal.FILE_TYPE_NOT_SUPPORTED.value
+            return False, ResponseSignal.FILE_TYPE_NOT_SUPPORTED.value
 
-        return True, responses_signal.FILE_UPLOAD_SUCCESS.value
+        return True, ResponseSignal.FILE_UPLOAD_SUCCESS.value
 
     def has_supported_extension(self, file_name: str) -> bool:
         """
@@ -82,7 +82,7 @@ class data_controllers(base_controllers):
         Args:
             file_name: original client file name.
         Returns:
-            True for extensions listed in procces_enums (case-insensitive), otherwise False.
+            True for extensions listed in ProcessingEnum (case-insensitive), otherwise False.
         """
         return os.path.splitext(file_name)[-1].lower() in SUPPORTED_EXTENSIONS
 
@@ -146,7 +146,7 @@ class data_controllers(base_controllers):
         Returns:
             UploadResult with is_success False and the failure signal, or the stored ids on success.
         """
-        project_repository = await project_model.create_instance(db_client=db_client)
+        project_repository = await ProjectModel.create_instance(db_client=db_client)
         project = await project_repository.get_project_or_create_one(project_id=project_id)
 
         is_valid, signal = self.validate_upload_file(file=file)
@@ -157,14 +157,14 @@ class data_controllers(base_controllers):
             orig_file_name=file.filename or DEFAULT_UPLOAD_FILE_NAME, project_id=project_id
         )
         if not await self.save_uploaded_file(file=file, file_path=file_path):
-            return UploadResult(is_success=False, signal=responses_signal.FILE_UPLOAD_FAILED.value)
+            return UploadResult(is_success=False, signal=ResponseSignal.FILE_UPLOAD_FAILED.value)
 
         asset = await self.create_file_asset(
             db_client=db_client, project_object_id=cast(ObjectId, project.id), file_id=file_id, file_path=file_path
         )
         return UploadResult(
             is_success=True,
-            signal=responses_signal.FILE_UPLOAD_SUCCESS.value,
+            signal=ResponseSignal.FILE_UPLOAD_SUCCESS.value,
             file_id=file_id,
             asset_id=str(asset.id),
             project_id=str(project.id),
@@ -185,7 +185,7 @@ class data_controllers(base_controllers):
         Raises:
             pymongo.errors.DuplicateKeyError: if the project already has an asset with this name.
         """
-        asset_repository = await assets_model.create_instance(db_client=db_client)
+        asset_repository = await AssetModel.create_instance(db_client=db_client)
         asset = Asset(
             asset_project_id=project_object_id,
             asset_type=AssetTypeEnum.FILE.value,

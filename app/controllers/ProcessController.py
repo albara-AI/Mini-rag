@@ -2,18 +2,18 @@
 from dataclasses import dataclass
 from typing import cast
 
-from .baseControllers import base_controllers
-from .projectControllers import project_controllers
-from app.helpers.config import Settings
+from .BaseController import BaseController
+from .ProjectController import ProjectController
+from app.helpers.Config import Settings
 import os 
 from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader    
-from app.models import procces_enums
-from app.helpers.constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, RESET_CHUNKS_FLAG, TEXT_FILE_ENCODING
-from app.models import responses_signal
-from app.models.chunkModel import ChunkModel
-from app.models.dbSchemes.dataChunk import DataChunk
-from app.models.projectModels import project_model
+from app.models import ProcessingEnum
+from app.helpers.Constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, RESET_CHUNKS_FLAG, TEXT_FILE_ENCODING
+from app.models import ResponseSignal
+from app.models.ChunkModel import ChunkModel
+from app.models.dbSchemes.DataChunk import DataChunk
+from app.models.ProjectModel import ProjectModel
 from bson.objectid import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from langchain_core.documents import Document
@@ -43,7 +43,7 @@ class ProcessResult:
     inserted_chunks: int | None = None
 
 
-class process_controllers(base_controllers):
+class ProcessController(BaseController):
     """
     Purpose: Business logic to read one project's files and chunk their text.
     """
@@ -51,7 +51,7 @@ class process_controllers(base_controllers):
         self,
         project_id : str,
         settings: Settings | None = None,
-        project_controller: project_controllers | None = None,
+        project_controller: ProjectController | None = None,
     ) -> None:
         """
         Purpose: Resolve (and create if needed) the project folder.
@@ -62,7 +62,7 @@ class process_controllers(base_controllers):
         """
         super().__init__(settings=settings)
         self.project_id = project_id
-        project_controller = project_controller or project_controllers(settings=self.app_settings)
+        project_controller = project_controller or ProjectController(settings=self.app_settings)
         self.project_path = project_controller.get_project_path(project_id=project_id)
         
         
@@ -110,10 +110,10 @@ class process_controllers(base_controllers):
             file_id
         )
         
-        if file_ex == procces_enums.TXT.value:
+        if file_ex == ProcessingEnum.TXT.value:
             # utf-8 is required so Arabic and mixed Arabic/English text files decode correctly.
             return TextLoader(file_path, encoding=TEXT_FILE_ENCODING)
-        if file_ex == procces_enums.PDF.value:
+        if file_ex == ProcessingEnum.PDF.value:
             return PyMuPDFLoader(file_path)
         
         return None
@@ -179,12 +179,12 @@ class process_controllers(base_controllers):
         Raises:
             Exception: loader errors for missing files propagate (the API answers 500, as before).
         """
-        project_repository = await project_model.create_instance(db_client=db_client)
+        project_repository = await ProjectModel.create_instance(db_client=db_client)
         project = await project_repository.get_project_or_create_one(project_id=self.project_id)
 
         file_content = self.get_file_content(file_id=options.file_id)
         if file_content is None:
-            return ProcessResult(is_success=False, signal=responses_signal.PROCESSING_FAILED.value)
+            return ProcessResult(is_success=False, signal=ResponseSignal.PROCESSING_FAILED.value)
 
         file_chunks = self.process_file_contents(
             file_content=file_content,
@@ -194,7 +194,7 @@ class process_controllers(base_controllers):
         )
         chunk_repository = await ChunkModel.create_instance(db_client=db_client)
         if not file_chunks:
-            return ProcessResult(is_success=False, signal=responses_signal.PROCESSING_FAILED.value)
+            return ProcessResult(is_success=False, signal=ResponseSignal.PROCESSING_FAILED.value)
 
         project_object_id = cast(ObjectId, project.id)
         # do_reset is an int flag in the API (0/1), so only the exact value 1 clears old chunks.
@@ -205,7 +205,7 @@ class process_controllers(base_controllers):
             chunks=self.build_chunk_records(file_chunks=file_chunks, project_object_id=project_object_id)
         )
         return ProcessResult(
-            is_success=True, signal=responses_signal.PROCESSING_SUCCESS.value, inserted_chunks=inserted_chunks
+            is_success=True, signal=ResponseSignal.PROCESSING_SUCCESS.value, inserted_chunks=inserted_chunks
         )
 
     def build_chunk_records(self, file_chunks: list[Document], project_object_id: ObjectId) -> list[DataChunk]:

@@ -1,10 +1,10 @@
 """Request body schemas for the data router."""
 from pydantic import BaseModel, Field, model_validator
 
-from app.helpers.constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, MAX_FILE_ID_LENGTH
+from app.helpers.Constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, MAX_FILE_ID_LENGTH
 
 
-class process_request(BaseModel):
+class ProcessRequest(BaseModel):
     """
     Purpose: Body of POST /process - which stored file to chunk and how.
     """
@@ -15,7 +15,7 @@ class process_request(BaseModel):
     do_reset : int = 0
 
     @model_validator(mode="after")
-    def validate_overlap_smaller_than_chunk(self) -> "process_request":
+    def validate_overlap_smaller_than_chunk(self) -> "ProcessRequest":
         """
         Purpose: Reject overlap values the text splitter cannot use.
         Returns:

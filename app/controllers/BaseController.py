@@ -1,10 +1,10 @@
 """Base controller: shared settings and the files directory used by every controller."""
-from app.helpers.config import Settings, get_settings
-from app.helpers.constants import FILE_ID_RANDOM_LENGTH, FILES_DIR_RELATIVE_PATH
+from app.helpers.Config import Settings, get_settings
+from app.helpers.Constants import FILE_ID_RANDOM_LENGTH, FILES_DIR_RELATIVE_PATH
 import os
 import secrets
 import string
-class base_controllers():
+class BaseController():
     """
     Purpose: Parent of all controllers; loads settings and resolves the uploads folder.
     """

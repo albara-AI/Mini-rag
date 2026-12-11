@@ -19,10 +19,10 @@ class IndexedSchema(Protocol):
         ...
 
 
-ModelT = TypeVar("ModelT", bound="base_data_model")
+ModelT = TypeVar("ModelT", bound="BaseDataModel")
 
 
-class base_data_model:
+class BaseDataModel:
     """
     Purpose: Parent of all repositories; binds the subclass collection and creates its indexes.
     Subclasses set collection_name and schema_class.

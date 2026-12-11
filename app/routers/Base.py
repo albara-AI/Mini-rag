@@ -1,7 +1,7 @@
 """Base API router: health/welcome endpoint under /api/v1."""
 from fastapi import APIRouter, Depends
-from app.helpers.config import get_settings, Settings
-from app.helpers.constants import API_V1_PREFIX
+from app.helpers.Config import get_settings, Settings
+from app.helpers.Constants import API_V1_PREFIX
 
 base_router = APIRouter(
     prefix=API_V1_PREFIX,

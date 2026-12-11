@@ -1,18 +1,18 @@
 """Chunk repository: bulk insert and delete for the chunks collection."""
-from app.models.dbSchemes.dataChunk import DataChunk
-from app.models.enums.dataBaseEnums import data_base_enums
-from app.models.baseDataModel import base_data_model
+from app.models.dbSchemes.DataChunk import DataChunk
+from app.models.enums.DataBaseEnum import DataBaseEnum
+from app.models.BaseDataModel import BaseDataModel
 from bson.objectid import ObjectId
 from pymongo import InsertOne
 
-from app.helpers.constants import CHUNK_INSERT_BATCH_SIZE
+from app.helpers.Constants import CHUNK_INSERT_BATCH_SIZE
 
 
-class ChunkModel(base_data_model):
+class ChunkModel(BaseDataModel):
     """
     Purpose: Data access for text chunks (collection "chunks").
     """
-    collection_name = data_base_enums.COLLECTION_CHUNK_NAME.value
+    collection_name = DataBaseEnum.COLLECTION_CHUNK_NAME.value
     schema_class = DataChunk
 
     async def insert_many_chunks(self, chunks: list[DataChunk], batch_size: int = CHUNK_INSERT_BATCH_SIZE) -> int:

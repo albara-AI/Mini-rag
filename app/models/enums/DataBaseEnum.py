@@ -1,7 +1,7 @@
 """Enum of MongoDB collection names."""
 from enum import Enum
 
-class data_base_enums(Enum):
+class DataBaseEnum(Enum):
     """
     Purpose: Single source of truth for collection names used by the repositories.
     """

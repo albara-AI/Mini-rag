@@ -1,11 +1,11 @@
 """Data API router: upload files to a project and process them into stored chunks."""
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status, Request
 from fastapi.responses import JSONResponse
-from app.helpers.config import get_settings, Settings
-from app.helpers.constants import DATA_ROUTE_PREFIX
-from app.controllers import data_controllers, process_controllers
-from app.controllers.processControllers import ProcessOptions
-from .schemes.dataSchemes import process_request
+from app.helpers.Config import get_settings, Settings
+from app.helpers.Constants import DATA_ROUTE_PREFIX
+from app.controllers import DataController, ProcessController
+from app.controllers.ProcessController import ProcessOptions
+from .schemes.Data import ProcessRequest
 
 
 # TECH-DEBT: see docs/tech-debt-tracker.md#td-002 (no authentication or project ownership checks)
@@ -49,7 +49,7 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
         200 {"signal", "file_id", "asset_id", "project_id"} on success;
         400 {"signal"} when validation or the disk write fails.
     """
-    result = await data_controllers(settings=app_settings).upload_project_file(
+    result = await DataController(settings=app_settings).upload_project_file(
         db_client=request.app.db_client, project_id=project_id, file=file
     )
     if not result.is_success:
@@ -66,7 +66,7 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
 
 
 @data_router.post("/process/{project_id}")
-async def process_endpoint(request: Request, process_request: process_request, project_id: str = Depends(validate_project_id)) -> JSONResponse:
+async def process_endpoint(request: Request, process_request: ProcessRequest, project_id: str = Depends(validate_project_id)) -> JSONResponse:
     """
     Purpose: POST /api/v1/data/process/{project_id} - split one stored file into chunks and save them,
              optionally replacing the project's existing chunks.
@@ -84,7 +84,7 @@ async def process_endpoint(request: Request, process_request: process_request, p
         overlap_size=process_request.overlap_size,
         do_reset=process_request.do_reset,
     )
-    result = await process_controllers(project_id=project_id).process_project_file(
+    result = await ProcessController(project_id=project_id).process_project_file(
         db_client=request.app.db_client, options=options
     )
     if not result.is_success:

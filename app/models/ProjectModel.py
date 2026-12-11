@@ -1,13 +1,13 @@
 """Project repository: CRUD for the projects collection."""
-from .baseDataModel import base_data_model
-from .dbSchemes.project import Project
-from .enums.dataBaseEnums import data_base_enums
+from .BaseDataModel import BaseDataModel
+from .dbSchemes.Project import Project
+from .enums.DataBaseEnum import DataBaseEnum
 
-class project_model(base_data_model):
+class ProjectModel(BaseDataModel):
     """
     Purpose: Data access for projects (collection "projects").
     """
-    collection_name = data_base_enums.COLLECTION_PROJECT_NAME.value
+    collection_name = DataBaseEnum.COLLECTION_PROJECT_NAME.value
     schema_class = Project
 
     async def create_project(self, project: Project) -> Project:

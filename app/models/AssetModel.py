@@ -1,13 +1,13 @@
 """Asset repository: CRUD for the assets collection (uploaded files)."""
-from .baseDataModel import base_data_model
-from .dbSchemes.assite import Asset
-from .enums.dataBaseEnums import data_base_enums
+from .BaseDataModel import BaseDataModel
+from .dbSchemes.Asset import Asset
+from .enums.DataBaseEnum import DataBaseEnum
 
-class assets_model(base_data_model):
+class AssetModel(BaseDataModel):
     """
     Purpose: Data access for assets (collection "assets").
     """
-    collection_name = data_base_enums.COLLECTION_ASSET_NAME.value
+    collection_name = DataBaseEnum.COLLECTION_ASSET_NAME.value
     schema_class = Asset
 
     async def create_project(self, asset: Asset) -> Asset:

@@ -3,6 +3,7 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class Settings(BaseSettings):
     """
     Purpose: Typed app configuration; environment variables override values from .env.
@@ -16,7 +17,26 @@ class Settings(BaseSettings):
     MONGODB_URL : str
     MONGODB_DATABASE : str
     MONGODB_TIMEOUT_MS : int = 30000
+    
+    GENERATION_BACKEND : str 
+    EMBEDDING_BACKEND : str 
 
+    OPENAI_API_KEY : str |None = None
+    OPENAI_API_URL : str |None = None
+
+    COHERE_API_KEY : str |None = None
+
+    GENERATION_MODEL_ID : str |None = None
+    EMBEDDING_MODEL_ID : str |None = None
+    EMBEDDING_MODEL_SIZE : int |None = None
+
+    DEFAULT_INPUT_MAX_CHARACTERS : int |None = None
+    DEFAULT_GENERATION_MAX_OUTPUT_TOKENS : int |None = None
+    DEFAULT_GENERATION_TEMPERATURE : float |None = None
+    
+    
+    
+    
     model_config = SettingsConfigDict(env_file=".env")
 
 
@@ -30,4 +50,4 @@ def get_settings() -> Settings:
     Raises:
         pydantic.ValidationError: if a required setting is missing or has the wrong type.
     """
-    return Settings()
+    return Settings() # pyright: ignore[reportCallIssue]

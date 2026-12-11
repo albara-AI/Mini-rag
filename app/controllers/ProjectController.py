@@ -1,8 +1,8 @@
 """Project controller: filesystem location of each project's uploads."""
-from .baseControllers import base_controllers
+from .BaseController import BaseController
 import os 
 
-class project_controllers(base_controllers):
+class ProjectController(BaseController):
     """
     Purpose: Business logic for project folders on disk.
     """

@@ -5,10 +5,12 @@ from fastapi import FastAPI, Request, Response, status
 from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 
-from app.helpers.config import get_settings
-from app.helpers.constants import BYTES_PER_MB, MULTIPART_OVERHEAD_BYTES, UPLOAD_PATH_PREFIX
-from app.models import responses_signal
-from app.routers import baseRouters, dataRouters
+from app.helpers.Config import get_settings
+from app.helpers.Constants import BYTES_PER_MB, MULTIPART_OVERHEAD_BYTES, UPLOAD_PATH_PREFIX
+from app.models import ResponseSignal
+from app.routers import Base, Data
+from app.stores.llm.LLMInterface import LLMInterface
+from app.stores.llm.LLMProviderFactory import LLMProviderFactory
 
 
 def is_upload_too_large(request: Request) -> bool:
@@ -40,7 +42,7 @@ async def reject_oversized_upload(request: Request, call_next: Callable[[Request
     if is_upload_too_large(request):
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content={"signal": responses_signal.FILE_SIZE_EXCEEDED.value},
+            content={"signal": ResponseSignal.FILE_SIZE_EXCEEDED.value},
         )
     return await call_next(request)
 
@@ -52,6 +54,8 @@ class MiniRagApp(FastAPI):
 
     mongo_conn: AsyncIOMotorClient
     db_client: AsyncIOMotorDatabase
+    generation_client: LLMInterface
+    embedding_client: LLMInterface
 
 
 def create_app() -> MiniRagApp:
@@ -66,7 +70,10 @@ def create_app() -> MiniRagApp:
     @app.on_event("startup")
     async def startup_db_client() -> None:
         """
-        Purpose: Open the Mongo client on startup and expose the database as app.db_client.
+        Purpose: Open the Mongo client and create the LLM clients on startup.
+        Exposes app.db_client, app.generation_client and app.embedding_client.
+        Raises:
+            ValueError: if GENERATION_BACKEND or EMBEDDING_BACKEND is not a known provider.
         """
         settings = get_settings()
         app.mongo_conn = AsyncIOMotorClient(
@@ -75,6 +82,23 @@ def create_app() -> MiniRagApp:
         )
         app.db_client = app.mongo_conn[settings.MONGODB_DATABASE]
 
+        llm_provider_factory = LLMProviderFactory(settings)
+
+        generation_client = llm_provider_factory.create(provider=settings.GENERATION_BACKEND)
+        if generation_client is None:
+            raise ValueError(f"Unknown GENERATION_BACKEND: {settings.GENERATION_BACKEND}")
+        generation_client.set_generation_model(model_id=settings.GENERATION_MODEL_ID)
+        app.generation_client = generation_client
+
+        embedding_client = llm_provider_factory.create(provider=settings.EMBEDDING_BACKEND)
+        if embedding_client is None:
+            raise ValueError(f"Unknown EMBEDDING_BACKEND: {settings.EMBEDDING_BACKEND}")
+        embedding_client.set_embedding_model(
+            model_id=settings.EMBEDDING_MODEL_ID,
+            embedding_size=settings.EMBEDDING_MODEL_SIZE,
+        )
+        app.embedding_client = embedding_client
+
     @app.on_event("shutdown")
     async def shutdown_db_client() -> None:
         """
@@ -82,6 +106,6 @@ def create_app() -> MiniRagApp:
         """
         app.mongo_conn.close()
 
-    app.include_router(baseRouters.base_router)
-    app.include_router(dataRouters.data_router)
+    app.include_router(Base.base_router)
+    app.include_router(Data.data_router)
     return app

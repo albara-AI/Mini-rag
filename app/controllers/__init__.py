@@ -1,5 +1,5 @@
-from .dataControllers import data_controllers
-from .projectControllers import project_controllers
-from .processControllers import process_controllers
+from .DataController import DataController
+from .ProjectController import ProjectController
+from .ProcessController import ProcessController
 
-__all__ = ["data_controllers", "project_controllers", "process_controllers"]
+__all__ = ["DataController", "ProjectController", "ProcessController"]

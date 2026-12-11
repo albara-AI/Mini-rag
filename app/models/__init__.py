@@ -1,4 +1,4 @@
-from .enums.responsesEnums import responses_signal
-from .enums.proccesEnums import procces_enums
+from .enums.ResponseEnums import ResponseSignal
+from .enums.ProcessingEnum import ProcessingEnum
 
-__all__ = ["responses_signal", "procces_enums"]
+__all__ = ["ResponseSignal", "ProcessingEnum"]
