@@ -15,16 +15,16 @@ class QdrantDBProvider(VectorDBInterface):
     Purpose: Store and search text embeddings in a local Qdrant database.
     """
 
-    def __init__(self, db_path: str, distance_method: str):
+    def __init__(self, db_path: str, distance_method: str | None):
         """
         Purpose: Prepare the provider without opening the connection yet.
         Args:
             db_path: folder where Qdrant keeps its local files.
-            distance_method: one of DistanceMethodEnums values ("cosine", "dot").
+            distance_method: one of DistanceMethodEnums values ("cosine", "dot"); None is rejected.
         Raises:
             ValueError: if distance_method is not supported.
         """
-        self.client = None
+        self.client: QdrantClient | None = None
         self.db_path = db_path
         self.logger = logging.getLogger(__name__)
 
@@ -50,6 +50,18 @@ class QdrantDBProvider(VectorDBInterface):
             self.client.close()
         self.client = None
 
+    def _get_client(self) -> QdrantClient:
+        """
+        Purpose: Return the open client, failing clearly when connect() was not called.
+        Returns:
+            The connected QdrantClient.
+        Raises:
+            RuntimeError: if the provider is not connected.
+        """
+        if self.client is None:
+            raise RuntimeError("QdrantDBProvider is not connected; call connect() first")
+        return self.client
+
     def is_collection_existed(self, collection_name: str) -> bool:
         """
         Purpose: Check whether a collection exists.
@@ -58,7 +70,7 @@ class QdrantDBProvider(VectorDBInterface):
         Returns:
             True if the collection exists, otherwise False.
         """
-        return self.client.collection_exists(collection_name=collection_name)
+        return self._get_client().collection_exists(collection_name=collection_name)
 
     def list_all_collections(self) -> List:
         """
@@ -66,9 +78,9 @@ class QdrantDBProvider(VectorDBInterface):
         Returns:
             List of CollectionDescription objects (each has a .name).
         """
-        return self.client.get_collections().collections
+        return self._get_client().get_collections().collections
 
-    def get_collection_info(self, collection_name: str) -> dict:
+    def get_collection_info(self, collection_name: str) -> models.CollectionInfo:
         """
         Purpose: Get the configuration and stats of one collection.
         Args:
@@ -76,7 +88,7 @@ class QdrantDBProvider(VectorDBInterface):
         Returns:
             Qdrant CollectionInfo for the collection.
         """
-        return self.client.get_collection(collection_name=collection_name)
+        return self._get_client().get_collection(collection_name=collection_name)
 
     def delete_collection(self, collection_name: str):
         """
@@ -87,7 +99,7 @@ class QdrantDBProvider(VectorDBInterface):
             True if it was deleted, None if it did not exist.
         """
         if self.is_collection_existed(collection_name):
-            return self.client.delete_collection(collection_name=collection_name)
+            return self._get_client().delete_collection(collection_name=collection_name)
 
     def create_collection(self, collection_name: str,
                           embedding_size: int,
@@ -105,7 +117,7 @@ class QdrantDBProvider(VectorDBInterface):
             _ = self.delete_collection(collection_name=collection_name)
 
         if not self.is_collection_existed(collection_name):
-            _ = self.client.create_collection(
+            _ = self._get_client().create_collection(
                 collection_name=collection_name,
                 vectors_config=models.VectorParams(
                     size=embedding_size,
@@ -135,7 +147,7 @@ class QdrantDBProvider(VectorDBInterface):
             return False
 
         try:
-            _ = self.client.upload_points(
+            _ = self._get_client().upload_points(
                 collection_name=collection_name,
                 points=[
                     models.PointStruct(
@@ -194,7 +206,7 @@ class QdrantDBProvider(VectorDBInterface):
             ]
 
             try:
-                _ = self.client.upload_points(
+                _ = self._get_client().upload_points(
                     collection_name=collection_name,
                     points=batch_points,
                 )
@@ -204,7 +216,7 @@ class QdrantDBProvider(VectorDBInterface):
 
         return True
 
-    def search_by_vector(self, collection_name: str, vector: list, limit: int = 5):
+    def search_by_vector(self, collection_name: str, vector: list, limit: int = 5) -> List[models.ScoredPoint]:
         """
         Purpose: Find the stored points closest to a query vector.
         Args:
@@ -214,7 +226,7 @@ class QdrantDBProvider(VectorDBInterface):
         Returns:
             List of ScoredPoint (id, score, payload), best match first.
         """
-        return self.client.query_points(
+        return self._get_client().query_points(
             collection_name=collection_name,
             query=vector,
             limit=limit

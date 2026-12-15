@@ -73,7 +73,8 @@ def create_app() -> MiniRagApp:
         Purpose: Open the Mongo client and create the LLM clients on startup.
         Exposes app.db_client, app.generation_client and app.embedding_client.
         Raises:
-            ValueError: if GENERATION_BACKEND or EMBEDDING_BACKEND is not a known provider.
+            ValueError: if GENERATION_BACKEND or EMBEDDING_BACKEND is not a known provider,
+                        or a model setting (GENERATION_MODEL_ID, EMBEDDING_MODEL_ID, EMBEDDING_MODEL_SIZE) is unset.
         """
         settings = get_settings()
         app.mongo_conn = AsyncIOMotorClient(
@@ -87,12 +88,16 @@ def create_app() -> MiniRagApp:
         generation_client = llm_provider_factory.create(provider=settings.GENERATION_BACKEND)
         if generation_client is None:
             raise ValueError(f"Unknown GENERATION_BACKEND: {settings.GENERATION_BACKEND}")
+        if settings.GENERATION_MODEL_ID is None:
+            raise ValueError("GENERATION_MODEL_ID must be set")
         generation_client.set_generation_model(model_id=settings.GENERATION_MODEL_ID)
         app.generation_client = generation_client
 
         embedding_client = llm_provider_factory.create(provider=settings.EMBEDDING_BACKEND)
         if embedding_client is None:
             raise ValueError(f"Unknown EMBEDDING_BACKEND: {settings.EMBEDDING_BACKEND}")
+        if settings.EMBEDDING_MODEL_ID is None or settings.EMBEDDING_MODEL_SIZE is None:
+            raise ValueError("EMBEDDING_MODEL_ID and EMBEDDING_MODEL_SIZE must be set")
         embedding_client.set_embedding_model(
             model_id=settings.EMBEDDING_MODEL_ID,
             embedding_size=settings.EMBEDDING_MODEL_SIZE,

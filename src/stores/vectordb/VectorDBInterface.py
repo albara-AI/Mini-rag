@@ -1,7 +1,7 @@
 """Abstract contract every vector database provider must implement."""
 
 from abc import ABC, abstractmethod
-from typing import List
+from typing import Any, List
 
 
 class VectorDBInterface(ABC):
@@ -45,7 +45,7 @@ class VectorDBInterface(ABC):
         pass
 
     @abstractmethod
-    def get_collection_info(self, collection_name: str) -> dict:
+    def get_collection_info(self, collection_name: str) -> Any:
         """
         Purpose: Get the configuration and stats of one collection.
         Args:
@@ -112,7 +112,7 @@ class VectorDBInterface(ABC):
         pass
 
     @abstractmethod
-    def search_by_vector(self, collection_name: str, vector: list, limit: int = 5):
+    def search_by_vector(self, collection_name: str, vector: list, limit: int = 5) -> List:
         """
         Purpose: Find the stored points closest to a query vector.
         Args:

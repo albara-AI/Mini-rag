@@ -11,6 +11,8 @@ BYTES_PER_MB = 1024 * 1024
 # Multipart boundaries and part headers add bytes on top of the file itself.
 MULTIPART_OVERHEAD_BYTES = 64 * 1024
 FILES_DIR_RELATIVE_PATH = "assets/file"
+# Local vector DB files (e.g. Qdrant) live under here, one subfolder per VECTOR_DB_PATH.
+DATABASE_DIR_RELATIVE_PATH = "assets/database"
 FILE_ID_RANDOM_LENGTH = 12
 DEFAULT_UPLOAD_FILE_NAME = "unnamed"
 MAX_FILE_ID_LENGTH = 255

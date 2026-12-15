@@ -1,5 +1,5 @@
 from ..LLMInterface import LLMInterface
-from ..LLMEnums import LLMEnums, OpenAIEnums
+from ..LLMEnums import OpenAIEnums
 from openai import OpenAI
 import logging
 

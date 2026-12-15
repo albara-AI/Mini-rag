@@ -41,8 +41,12 @@ class LLMProviderFactory:
             provider: provider name from settings, e.g. "OPENAI" or "COHERE".
         Returns:
             A ready provider, or None if the name is not a known provider.
+        Raises:
+            ValueError: if the chosen provider's API key is not set.
         """
         if provider == LLMEnums.OPENAI.value:
+            if self.config.OPENAI_API_KEY is None:
+                raise ValueError("OPENAI_API_KEY must be set to use the OPENAI provider")
             return OpenAIProvider(
                 api_key=self.config.OPENAI_API_KEY,
                 api_url=self.config.OPENAI_API_URL,
@@ -50,6 +54,8 @@ class LLMProviderFactory:
             )
 
         if provider == LLMEnums.COHERE.value:
+            if self.config.COHERE_API_KEY is None:
+                raise ValueError("COHERE_API_KEY must be set to use the COHERE provider")
             return CoHereProvider(
                 api_key=self.config.COHERE_API_KEY,
                 **self._shared_defaults(),
