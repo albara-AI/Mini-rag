@@ -1,6 +1,6 @@
 """Project repository: CRUD for the projects collection."""
 from .BaseDataModel import BaseDataModel
-from .dbSchemes.Project import Project
+from .db_schemes.project import Project
 from .enums.DataBaseEnum import DataBaseEnum
 
 class ProjectModel(BaseDataModel):

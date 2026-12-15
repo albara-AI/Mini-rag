@@ -1,16 +1,16 @@
-"""Application factory: builds the FastAPI app, its middleware, DB lifecycle hooks and routers."""
+"""Application factory: builds the FastAPI app, its middleware, DB lifecycle hooks and routes."""
 from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, Request, Response, status
 from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 
-from app.helpers.Config import get_settings
-from app.helpers.Constants import BYTES_PER_MB, MULTIPART_OVERHEAD_BYTES, UPLOAD_PATH_PREFIX
-from app.models import ResponseSignal
-from app.routers import Base, Data
-from app.stores.llm.LLMInterface import LLMInterface
-from app.stores.llm.LLMProviderFactory import LLMProviderFactory
+from src.helpers.config import get_settings
+from src.helpers.Constants import BYTES_PER_MB, MULTIPART_OVERHEAD_BYTES, UPLOAD_PATH_PREFIX
+from src.models import ResponseSignal
+from src.routes import base, data
+from src.stores.llm.LLMInterface import LLMInterface
+from src.stores.llm.LLMProviderFactory import LLMProviderFactory
 
 
 def is_upload_too_large(request: Request) -> bool:
@@ -60,7 +60,7 @@ class MiniRagApp(FastAPI):
 
 def create_app() -> MiniRagApp:
     """
-    Purpose: Build a new FastAPI app with the upload-size middleware, Mongo startup/shutdown hooks and all routers.
+    Purpose: Build a new FastAPI app with the upload-size middleware, Mongo startup/shutdown hooks and all routes.
     Returns:
         The configured FastAPI application.
     """
@@ -106,6 +106,6 @@ def create_app() -> MiniRagApp:
         """
         app.mongo_conn.close()
 
-    app.include_router(Base.base_router)
-    app.include_router(Data.data_router)
+    app.include_router(base.base_router)
+    app.include_router(data.data_router)
     return app

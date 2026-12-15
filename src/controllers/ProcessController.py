@@ -4,16 +4,16 @@ from typing import cast
 
 from .BaseController import BaseController
 from .ProjectController import ProjectController
-from app.helpers.Config import Settings
+from src.helpers.config import Settings
 import os 
 from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader    
-from app.models import ProcessingEnum
-from app.helpers.Constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, RESET_CHUNKS_FLAG, TEXT_FILE_ENCODING
-from app.models import ResponseSignal
-from app.models.ChunkModel import ChunkModel
-from app.models.dbSchemes.DataChunk import DataChunk
-from app.models.ProjectModel import ProjectModel
+from src.models import ProcessingEnum
+from src.helpers.Constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, RESET_CHUNKS_FLAG, TEXT_FILE_ENCODING
+from src.models import ResponseSignal
+from src.models.ChunkModel import ChunkModel
+from src.models.db_schemes.data_chunk import DataChunk
+from src.models.ProjectModel import ProjectModel
 from bson.objectid import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from langchain_core.documents import Document

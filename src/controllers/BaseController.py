@@ -1,6 +1,6 @@
 """Base controller: shared settings and the files directory used by every controller."""
-from app.helpers.Config import Settings, get_settings
-from app.helpers.Constants import FILE_ID_RANDOM_LENGTH, FILES_DIR_RELATIVE_PATH
+from src.helpers.config import Settings, get_settings
+from src.helpers.Constants import FILE_ID_RANDOM_LENGTH, FILES_DIR_RELATIVE_PATH
 import os
 import secrets
 import string

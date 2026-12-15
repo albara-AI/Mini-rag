@@ -1,7 +1,7 @@
 """Builds the right LLM provider (OpenAI or Cohere) from the app settings."""
 from typing import Any
 
-from app.helpers.Config import Settings
+from src.helpers.config import Settings
 
 from .LLMEnums import LLMEnums
 from .LLMInterface import LLMInterface

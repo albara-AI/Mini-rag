@@ -1,11 +1,11 @@
 """Data API router: upload files to a project and process them into stored chunks."""
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status, Request
 from fastapi.responses import JSONResponse
-from app.helpers.Config import get_settings, Settings
-from app.helpers.Constants import DATA_ROUTE_PREFIX
-from app.controllers import DataController, ProcessController
-from app.controllers.ProcessController import ProcessOptions
-from .schemes.Data import ProcessRequest
+from src.helpers.config import get_settings, Settings
+from src.helpers.Constants import DATA_ROUTE_PREFIX
+from src.controllers import DataController, ProcessController
+from src.controllers.ProcessController import ProcessOptions
+from .schemes.data import ProcessRequest
 
 
 # TECH-DEBT: see docs/tech-debt-tracker.md#td-002 (no authentication or project ownership checks)

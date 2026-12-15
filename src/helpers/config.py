@@ -33,10 +33,12 @@ class Settings(BaseSettings):
     DEFAULT_INPUT_MAX_CHARACTERS : int |None = None
     DEFAULT_GENERATION_MAX_OUTPUT_TOKENS : int |None = None
     DEFAULT_GENERATION_TEMPERATURE : float |None = None
-    
-    
-    
-    
+
+    # Optional until a VectorDBProviderFactory reads them; values must match VectorDBEnums / DistanceMethodEnums.
+    VECTOR_DB_BACKEND : str |None = None
+    VECTOR_DB_PATH : str |None = None
+    VECTOR_DB_DISTANCE_METHOD : str |None = None
+
     model_config = SettingsConfigDict(env_file=".env")
 
 

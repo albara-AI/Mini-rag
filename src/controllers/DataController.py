@@ -3,16 +3,16 @@ from dataclasses import dataclass
 
 from .BaseController import BaseController
 from fastapi import UploadFile 
-from app.models import ResponseSignal
+from src.models import ResponseSignal
 import os
 from .ProjectController import ProjectController
-from app.helpers.Config import Settings
-from app.models import ProcessingEnum
-from app.helpers.Constants import BYTES_PER_MB, DEFAULT_UPLOAD_FILE_NAME, LOGGER_NAME, PDF_CONTENT_TYPE, PDF_SIGNATURE
-from app.models.AssetModel import AssetModel
-from app.models.dbSchemes.Asset import Asset
-from app.models.enums.AssetTypeEnum import AssetTypeEnum
-from app.models.ProjectModel import ProjectModel
+from src.helpers.config import Settings
+from src.models import ProcessingEnum
+from src.helpers.Constants import BYTES_PER_MB, DEFAULT_UPLOAD_FILE_NAME, LOGGER_NAME, PDF_CONTENT_TYPE, PDF_SIGNATURE
+from src.models.AssetModel import AssetModel
+from src.models.db_schemes.asset import Asset
+from src.models.enums.AssetTypeEnum import AssetTypeEnum
+from src.models.ProjectModel import ProjectModel
 from bson.objectid import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 import logging
