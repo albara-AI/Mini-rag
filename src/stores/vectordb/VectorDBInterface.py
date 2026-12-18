@@ -3,6 +3,8 @@
 from abc import ABC, abstractmethod
 from typing import Any, List
 
+from src.models.db_schemes import RetrievedDocument
+
 
 class VectorDBInterface(ABC):
     """
@@ -112,14 +114,14 @@ class VectorDBInterface(ABC):
         pass
 
     @abstractmethod
-    def search_by_vector(self, collection_name: str, vector: list, limit: int = 5) -> List:
+    def search_by_vector(self, collection_name: str, vector: list, limit: int = 5) -> List[RetrievedDocument]:
         """
-        Purpose: Find the stored points closest to a query vector.
+        Purpose: Find the stored chunks closest to a query vector.
         Args:
             collection_name: collection to search.
             vector: query embedding.
             limit: maximum number of results.
         Returns:
-            The closest points, best match first.
+            RetrievedDocument (text, score) per hit, best match first; an empty list when nothing matches.
         """
         pass

@@ -6,6 +6,8 @@ from typing import List
 
 from qdrant_client import models, QdrantClient
 
+from src.models.db_schemes import RetrievedDocument
+
 from ..VectorDBInterface import VectorDBInterface
 from ..VectorDBEnums import DistanceMethodEnums
 
@@ -216,18 +218,23 @@ class QdrantDBProvider(VectorDBInterface):
 
         return True
 
-    def search_by_vector(self, collection_name: str, vector: list, limit: int = 5) -> List[models.ScoredPoint]:
+    def search_by_vector(self, collection_name: str, vector: list, limit: int = 5) -> List[RetrievedDocument]:
         """
-        Purpose: Find the stored points closest to a query vector.
+        Purpose: Find the stored chunks closest to a query vector.
         Args:
             collection_name: collection to search.
             vector: query embedding.
             limit: maximum number of results.
         Returns:
-            List of ScoredPoint (id, score, payload), best match first.
+            RetrievedDocument (text, score) per hit, best match first; an empty list when nothing matches.
         """
-        return self._get_client().query_points(
+        points = self._get_client().query_points(
             collection_name=collection_name,
             query=vector,
             limit=limit
         ).points
+
+        return [
+            RetrievedDocument(text=(point.payload or {}).get("text", ""), score=point.score)
+            for point in points
+        ]
