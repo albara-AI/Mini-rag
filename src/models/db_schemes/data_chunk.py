@@ -4,6 +4,7 @@ from typing import Any, Optional
 from bson.objectid import ObjectId
 from pymongo import ASCENDING
 from pydantic import BaseModel, ConfigDict, Field
+from ...stores.llm.LLMEnums import DocumentTypeEnum
 
 
 class DataChunk(BaseModel):

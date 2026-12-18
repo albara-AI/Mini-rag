@@ -8,10 +8,11 @@ from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from src.helpers.config import get_settings
 from src.helpers.Constants import BYTES_PER_MB, MULTIPART_OVERHEAD_BYTES, UPLOAD_PATH_PREFIX
 from src.models import ResponseSignal
-from src.routes import base, data
+from src.routes import base, data, nlp
 from src.stores.llm.LLMInterface import LLMInterface
 from src.stores.llm.LLMProviderFactory import LLMProviderFactory
-
+from src.stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
+from src.stores.vectordb.VectorDBInterface import VectorDBInterface  # 🔧 import the class, not the module
 
 def is_upload_too_large(request: Request) -> bool:
     """
@@ -47,34 +48,40 @@ async def reject_oversized_upload(request: Request, call_next: Callable[[Request
     return await call_next(request)
 
 
+# 🔧 docstring now mentions the LLM and vector DB clients
 class MiniRagApp(FastAPI):
     """
-    Purpose: FastAPI app that declares the Mongo client and database attributes set at startup.
+    Purpose: FastAPI app that declares the clients set at startup: Mongo, LLM (generation, embedding) and vector DB.
     """
 
     mongo_conn: AsyncIOMotorClient
     db_client: AsyncIOMotorDatabase
     generation_client: LLMInterface
     embedding_client: LLMInterface
+    vectordb_client: VectorDBInterface
 
 
+# 🔧 docstring: startup/shutdown hooks now cover Mongo, LLM and vector DB
 def create_app() -> MiniRagApp:
     """
-    Purpose: Build a new FastAPI app with the upload-size middleware, Mongo startup/shutdown hooks and all routes.
+    Purpose: Build a new FastAPI app with the upload-size middleware, startup/shutdown hooks
+             (Mongo, LLM and vector DB clients) and all routes.
     Returns:
         The configured FastAPI application.
     """
     app = MiniRagApp()
     app.middleware("http")(reject_oversized_upload)
 
+    # 🔧 docstring now covers the vector DB client and its errors
     @app.on_event("startup")
     async def startup_db_client() -> None:
         """
-        Purpose: Open the Mongo client and create the LLM clients on startup.
-        Exposes app.db_client, app.generation_client and app.embedding_client.
+        Purpose: Open the Mongo client, create the LLM clients and connect the vector DB on startup.
+        Exposes app.db_client, app.generation_client, app.embedding_client and app.vectordb_client.
         Raises:
-            ValueError: if GENERATION_BACKEND or EMBEDDING_BACKEND is not a known provider,
-                        or a model setting (GENERATION_MODEL_ID, EMBEDDING_MODEL_ID, EMBEDDING_MODEL_SIZE) is unset.
+            ValueError: if GENERATION_BACKEND, EMBEDDING_BACKEND or VECTOR_DB_BACKEND is not a known provider,
+                        a model setting (GENERATION_MODEL_ID, EMBEDDING_MODEL_ID, EMBEDDING_MODEL_SIZE) is unset,
+                        or a vector DB setting (VECTOR_DB_PATH, VECTOR_DB_DISTANCE_METHOD) is missing or invalid.
         """
         settings = get_settings()
         app.mongo_conn = AsyncIOMotorClient(
@@ -84,6 +91,8 @@ def create_app() -> MiniRagApp:
         app.db_client = app.mongo_conn[settings.MONGODB_DATABASE]
 
         llm_provider_factory = LLMProviderFactory(settings)
+        vector_DB_provider_factory = VectorDBProviderFactory(settings)
+        # 🔧 removed trailing whitespace from the blank line below
 
         generation_client = llm_provider_factory.create(provider=settings.GENERATION_BACKEND)
         if generation_client is None:
@@ -104,13 +113,23 @@ def create_app() -> MiniRagApp:
         )
         app.embedding_client = embedding_client
 
+        vectordb_client = vector_DB_provider_factory.create(provider=settings.VECTOR_DB_BACKEND)
+        if vectordb_client is None:
+            raise ValueError(f"Unknown VECTOR_DB_BACKEND: {settings.VECTOR_DB_BACKEND}")
+        vectordb_client.connect()
+        app.vectordb_client = vectordb_client
+
+    # 🔧 added blank line before the shutdown hook
+    # 🔧 docstring now mentions closing the vector DB
     @app.on_event("shutdown")
     async def shutdown_db_client() -> None:
         """
-        Purpose: Close the Mongo client when the app shuts down.
+        Purpose: Close the Mongo client and disconnect the vector DB when the app shuts down.
         """
         app.mongo_conn.close()
+        app.vectordb_client.disconnect()
 
     app.include_router(base.base_router)
     app.include_router(data.data_router)
+    app.include_router(nlp.nlp_router)
     return app

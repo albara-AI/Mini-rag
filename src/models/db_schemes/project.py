@@ -5,7 +5,6 @@ from bson.objectid import ObjectId
 from pymongo import ASCENDING
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-
 class Project(BaseModel):
     """
     Purpose: A project; project_id is the public alphanumeric id, id is the Mongo _id.

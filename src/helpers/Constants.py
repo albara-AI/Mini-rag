@@ -5,6 +5,7 @@ API_V1_PREFIX = "/api/v1"
 DATA_ROUTE_PREFIX = f"{API_V1_PREFIX}/data"
 UPLOAD_PATH_PREFIX = f"{DATA_ROUTE_PREFIX}/upload/"
 LOGGER_NAME = "uvicorn.error"
+NLP_ROUTE_PREFIX = f"{API_V1_PREFIX}/nlp"
 
 # Uploads
 BYTES_PER_MB = 1024 * 1024

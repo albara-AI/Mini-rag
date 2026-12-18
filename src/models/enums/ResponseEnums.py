@@ -12,3 +12,6 @@ class ResponseSignal(Enum):
     FILE_UPLOAD_FAILED = "file_upload_failed"
     PROCESSING_FAILED = "processing failed"
     PROCESSING_SUCCESS = "processing success"
+    PROJECT_NOT_FOUND_ERROR = "project_not_found_error"
+    INSERT_INTO_VECTORDB_ERROR = "insert_into_vectorDB_error"
+    INSERT_INTO_VECTORDB_SUCCESS = "insert_into_vectorDB_success"
