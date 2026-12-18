@@ -11,7 +11,7 @@ from ..stores.llm.LLMEnums import DocumentTypeEnum
 
 
 # 🔧 two blank lines before the class (PEP 8)
-class NlpController(BaseController):
+class NLPController(BaseController):
 
     # 🔧 added type hints and return type; removed the space before ") :"
     def __init__(

@@ -8,7 +8,7 @@ from .schemes.data import ProcessRequest
 import logging 
 from src.routes.schemes.nlp import PushRequest
 from ..models.ProjectModel import ProjectModel
-from ..controllers.NlpController import NlpController
+from src.controllers.NLPController import NLPController
 from ..models import ResponseSignal
 from ..models.ChunkModel import ChunkModel
 
@@ -42,7 +42,7 @@ async def index_project(request: Request, project_id: str, do_reset: PushRequest
                 "signal": ResponseSignal.PROJECT_NOT_FOUND_ERROR.value
             }
         )
-    nlp_controller = NlpController(
+    nlp_controller = NLPController(
         vectordb_client=request.app.vectordb_client,
         embedding_client=request.app.embedding_client,
         generation_client=request.app.generation_client
