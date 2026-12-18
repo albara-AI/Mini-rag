@@ -1,6 +1,12 @@
-from pydantic import BaseModel, Field, model_validator
+from typing import Optional
 
-from src.helpers.Constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, MAX_FILE_ID_LENGTH
+from pydantic import BaseModel
+
 
 class PushRequest(BaseModel):
-    do_reset : int = 0
+    do_reset: Optional[int] = 0
+
+
+class SearchRequest(BaseModel):
+    text: str
+    limit: Optional[int] = 5
