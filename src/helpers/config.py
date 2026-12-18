@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     VECTOR_DB_PATH : str |None = None
     VECTOR_DB_DISTANCE_METHOD : str |None = None
 
+    # Prompt template languages: folder names under src/stores/llm/templates/locales/.
+    PRIMARY_LANG : str = "en"
+    DEFAULT_LANG : str = "en"
+
     model_config = SettingsConfigDict(env_file=".env")
 
 
