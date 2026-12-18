@@ -11,8 +11,9 @@ from src.models import ResponseSignal
 from src.routes import base, data, nlp
 from src.stores.llm.LLMInterface import LLMInterface
 from src.stores.llm.LLMProviderFactory import LLMProviderFactory
+from src.stores.llm.templates.template_parser import TemplateParser
 from src.stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
-from src.stores.vectordb.VectorDBInterface import VectorDBInterface  # 🔧 import the class, not the module
+from src.stores.vectordb.VectorDBInterface import VectorDBInterface
 
 def is_upload_too_large(request: Request) -> bool:
     """
@@ -48,10 +49,10 @@ async def reject_oversized_upload(request: Request, call_next: Callable[[Request
     return await call_next(request)
 
 
-# 🔧 docstring now mentions the LLM and vector DB clients
 class MiniRagApp(FastAPI):
     """
-    Purpose: FastAPI app that declares the clients set at startup: Mongo, LLM (generation, embedding) and vector DB.
+    Purpose: FastAPI app that declares the clients set at startup: Mongo, LLM (generation, embedding),
+             vector DB and the prompt TemplateParser.
     """
 
     mongo_conn: AsyncIOMotorClient
@@ -59,9 +60,9 @@ class MiniRagApp(FastAPI):
     generation_client: LLMInterface
     embedding_client: LLMInterface
     vectordb_client: VectorDBInterface
+    template_parser: TemplateParser
 
 
-# 🔧 docstring: startup/shutdown hooks now cover Mongo, LLM and vector DB
 def create_app() -> MiniRagApp:
     """
     Purpose: Build a new FastAPI app with the upload-size middleware, startup/shutdown hooks
@@ -72,12 +73,11 @@ def create_app() -> MiniRagApp:
     app = MiniRagApp()
     app.middleware("http")(reject_oversized_upload)
 
-    # 🔧 docstring now covers the vector DB client and its errors
     @app.on_event("startup")
     async def startup_db_client() -> None:
         """
-        Purpose: Open the Mongo client, create the LLM clients and connect the vector DB on startup.
-        Exposes app.db_client, app.generation_client, app.embedding_client and app.vectordb_client.
+        Purpose: Open the Mongo client, create the LLM clients, connect the vector DB and load the prompt templates.
+        Exposes app.db_client, app.generation_client, app.embedding_client, app.vectordb_client and app.template_parser.
         Raises:
             ValueError: if GENERATION_BACKEND, EMBEDDING_BACKEND or VECTOR_DB_BACKEND is not a known provider,
                         a model setting (GENERATION_MODEL_ID, EMBEDDING_MODEL_ID, EMBEDDING_MODEL_SIZE) is unset,
@@ -92,7 +92,6 @@ def create_app() -> MiniRagApp:
 
         llm_provider_factory = LLMProviderFactory(settings)
         vector_DB_provider_factory = VectorDBProviderFactory(settings)
-        # 🔧 removed trailing whitespace from the blank line below
 
         generation_client = llm_provider_factory.create(provider=settings.GENERATION_BACKEND)
         if generation_client is None:
@@ -119,8 +118,11 @@ def create_app() -> MiniRagApp:
         vectordb_client.connect()
         app.vectordb_client = vectordb_client
 
-    # 🔧 added blank line before the shutdown hook
-    # 🔧 docstring now mentions closing the vector DB
+        app.template_parser = TemplateParser(
+            language=settings.PRIMARY_LANG,
+            default_language=settings.DEFAULT_LANG,
+        )
+
     @app.on_event("shutdown")
     async def shutdown_db_client() -> None:
         """
