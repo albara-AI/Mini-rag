@@ -51,7 +51,15 @@ class ChunkModel(BaseDataModel):
     
     async def get_project_chunks(self, project_id: ObjectId, page_no: int = 1,
                                  page_size: int = 50) -> list[DataChunk]:
-        
+        """
+        Purpose: Read one page of a project's chunks (no sort, like the course).
+        Args:
+            project_id: Mongo id of the project.
+            page_no: page number, starting from 1.
+            page_size: chunks per page.
+        Returns:
+            The page's chunks; an empty list after the last page.
+        """
         records = await self.collection.find({
             "chunk_project_id": project_id
         }).skip(
