@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>small-law-rag · المحامي القطري</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e3de;
+    --accent: #7a1f3d; --accent-soft: #f6e9ee; --ok: #1f7a4d; --ok-soft: #e6f4ec; --err: #b3261e; --err-soft: #fbeaea;
+    --post: #49cc90; --get: #61affe;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.6 "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; }
+  header { background: var(--accent); color: #fff; padding: 18px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 2px 0 0; opacity: .85; font-size: 13px; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+  .bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--card);
+         border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #bbb; display: inline-block; }
+  .dot.ok { background: var(--ok); } .dot.err { background: var(--err); }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
+  .step-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+         display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+  .step.done .num { background: var(--ok); color: #fff; }
+  .step-head h2 { margin: 0; font-size: 16px; flex: 1; }
+  .route { direction: ltr; font: 12px/1 ui-monospace, Menlo, monospace; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .method { color: #fff; border-radius: 4px; padding: 3px 6px; font-weight: 700; }
+  .method.post { background: var(--post); } .method.get { background: var(--get); }
+  .step-body { padding: 14px 16px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .row > label { flex: 1 1 180px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  input, select, textarea { font: inherit; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line);
+                            border-radius: 8px; background: #fff; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; flex: 0 0 auto !important; }
+  .check input { width: auto; }
+  button { font: inherit; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 9px 18px; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: progress; }
+  .result { margin-top: 12px; display: none; }
+  .result.show { display: block; }
+  .status { border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .status.ok { background: var(--ok-soft); color: var(--ok); }
+  .status.err { background: var(--err-soft); color: var(--err); }
+  .answer { white-space: pre-wrap; background: #fbfaf7; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 16px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .fact { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .fact b { display: block; font-size: 18px; }
+  .fact span { color: var(--muted); font-size: 12px; }
+  ul.hits { list-style: none; padding: 0; margin: 10px 0 0; }
+  ul.hits li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; white-space: pre-wrap; font-size: 14px; }
+  .score { direction: ltr; display: inline-block; font: 12px ui-monospace, monospace; background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 1px 6px; margin-inline-end: 6px; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  pre { direction: ltr; text-align: left; background: #1d1d1b; color: #e8e8e3; border-radius: 8px; padding: 10px; overflow: auto; max-height: 320px; font-size: 12px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>small-law-rag · المحامي القطري</h1>
+  <p>ارفع ملف، قسّمه، خزّنه، واسأل. كل خطوة بتستدعي نفس الـ API الموجود بـ /docs.</p>
+</header>
+<main>
+  <div class="bar">
+    <span class="dot" id="healthDot"></span>
+    <span id="healthText">بفحص التطبيق...</span>
+    <span style="flex:1"></span>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)">
+      رقم المشروع (project_id)
+      <input id="projectId" value="100" style="width:120px" dir="ltr">
+    </label>
+    <a href="/docs" target="_blank" style="font-size:13px;color:var(--accent)">/docs</a>
+  </div>
+
+  <section class="step" id="step1">
+    <div class="step-head"><div class="num">1</div><h2>رفع الملف</h2>
+      <div class="route"><span class="method post">POST</span>/api/v1/data/upload/{id}</div></div>
+    <div class="step-body">
+      <p class="hint">للقوانين استعمل ملف <b>.txt</b> منسوخ من موقع الميزان، لأنه الـ PDF غالباً ما بينقرا نصه.</p>
+      <div class="row"><label>الملف<input type="file" id="file" accept=".txt,.pdf"></label></div>
+      <button id="uploadBtn">ارفع</button>
+      <div class="result" id="uploadResult"></div>
+    </div>
+  </section>
+
+  <section class="step" id="step2">
+    <div class="step-head"><div class="num">2</div><h2>التقسيم (chunks)</h2>
+      <div class="route"><span class="method post">POST</span>/api/v1/data/process/{id}</div></div>
+    <div class="step-body">
+      <div class="row">
+        <label>file_id (بينعبى لحاله بعد الرفع)<input id="fileId" dir="ltr"></label>
+        <label>طريقة التقسيم
+          <select id="method"><option value="article">حسب المادة (للقوانين)</option><option value="character">حسب عدد الحروف</option></select>
+        </label>
+      </div>
+      <div class="row" id="lawFields">
+        <label>اسم القانون<input id="lawName" placeholder="مثلاً: قانون العمل"></label>
+        <label>رقمه<input id="lawNumber" placeholder="14"></label>
+        <label>سنته<input id="lawYear" type="number" placeholder="2004"></label>
+      </div>
+      <div class="row hidden" id="charFields">
+        <label>chunk_size<input id="chunkSize" type="number" value="500"></label>
+        <label>overlap_size<input id="overlapSize" type="number" value="50"></label>
+      </div>
+      <div class="row"><label class="check"><input type="checkbox" id="processReset" checked>امسح الـ chunks القديمة تبع هاد المشروع (do_reset)</label></div>
+      <button id="processBtn">قسّم</button>
+      <div class="result" id="processResult"></div>
+    </div>
+  </section>
+
+  <section class="step" id="step3">
+    <div class="step-head"><div class="num">3</div><h2>التخزين بالـ Vector DB</h2>
+      <div class="route"><span class="method post">POST</span>/api/v1/nlp/index/push/{id}</div></div>
+    <div class="step-body">
+      <p class="hint">بيحوّل كل chunk لـ embedding (Cohere) وبيخزنه بـ Qdrant.</p>
+      <div class="row"><label class="check"><input type="checkbox" id="pushReset" checked>ابدأ الـ collection من جديد (بدونها النقاط بتتكرر إذا عملت push مرتين)</label></div>
+      <button id="pushBtn">خزّن</button>
+      <div class="result" id="pushResult"></div>
+    </div>
+  </section>
+
+  <section class="step" id="step4">
+    <div class="step-head"><div class="num">4</div><h2>البحث</h2>
+      <div class="route"><span class="method post">POST</span>/api/v1/nlp/index/search/{id}</div></div>
+    <div class="step-body">
+      <p class="hint">بيرجّع أقرب الـ chunks للسؤال، بدون LLM.</p>
+      <div class="row">
+        <label style="flex:4">السؤال<input id="searchText" placeholder="اكتب سؤالك"></label>
+        <label style="flex:1">عدد النتائج<input id="searchLimit" type="number" value="3"></label>
+      </div>
+      <button id="searchBtn">ابحث</button>
+      <div class="result" id="searchResult"></div>
+    </div>
+  </section>
+
+  <section class="step" id="step5">
+    <div class="step-head"><div class="num">5</div><h2>الجواب</h2>
+      <div class="route"><span class="method post">POST</span>/api/v1/nlp/index/answer/{id}</div></div>
+    <div class="step-body">
+      <p class="hint">نفس البحث، وبعدها الـ LLM (Ollama) بيكتب الجواب من النتائج بس. ممكن ياخد دقيقة.</p>
+      <div class="row">
+        <label style="flex:4">السؤال<input id="answerText" placeholder="اكتب سؤالك"></label>
+        <label style="flex:1">عدد المستندات<input id="answerLimit" type="number" value="3"></label>
+      </div>
+      <button id="answerBtn">اسأل</button>
+      <div class="result" id="answerResult"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const API = "/api/v1";
+const $ = (id) => document.getElementById(id);
+
+// Turn any text into safe HTML (file contents and model answers are shown as text, never as markup).
+function esc(value) {
+  const div = document.createElement("div");
+  div.textContent = value == null ? "" : String(value);
+  return div.innerHTML;
+}
+
+function projectId() {
+  return $("projectId").value.trim();
+}
+
+// Call the API and return {ok, status, body}; network errors come back as ok=false.
+async function call(path, options) {
+  try {
+    const response = await fetch(API + path, options);
+    let body;
+    try { body = await response.json(); } catch { body = {}; }
+    return { ok: response.ok, status: response.status, body };
+  } catch (error) {
+    return { ok: false, status: 0, body: { error: String(error) } };
+  }
+}
+
+function postJson(path, data) {
+  return call(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+}
+
+function raw(result) {
+  return `<details><summary>الـ response كامل (HTTP ${result.status})</summary><pre>${esc(JSON.stringify(result.body, null, 2))}</pre></details>`;
+}
+
+function errorText(result) {
+  const body = result.body || {};
+  if (result.status === 0) return "التطبيق مش شغّال أو ما بيرد.";
+  if (result.status >= 500) return `خطأ بالسيرفر (HTTP ${result.status}). تأكد إنه Ollama و Mongo شغّالين، وشوف الـ terminal تبع التطبيق.`;
+  if (Array.isArray(body.detail)) return body.detail.map((d) => d.msg).join(" · ");
+  return body.signal || body.detail || `HTTP ${result.status}`;
+}
+
+function show(id, html) {
+  const box = $(id);
+  box.innerHTML = html;
+  box.classList.add("show");
+}
+
+function fail(id, result) {
+  show(id, `<div class="status err">${esc(errorText(result))}</div>${raw(result)}`);
+}
+
+function markDone(stepId) {
+  $(stepId).classList.add("done");
+}
+
+// Disable the button while its request runs.
+async function withBusy(button, label, task) {
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = label;
+  try { await task(); } finally { button.disabled = false; button.textContent = original; }
+}
+
+function checkProject(resultId) {
+  if (/^[A-Za-z0-9]+$/.test(projectId())) return true;
+  show(resultId, `<div class="status err">رقم المشروع لازم يكون حروف وأرقام إنجليزية بس.</div>`);
+  return false;
+}
+
+async function checkHealth() {
+  const result = await call("/", { method: "GET" });
+  $("healthDot").className = "dot " + (result.ok ? "ok" : "err");
+  $("healthText").textContent = result.ok
+    ? `التطبيق شغّال: ${result.body.app_name} v${result.body.app_version}`
+    : "التطبيق مش شغّال";
+}
+
+$("method").addEventListener("change", () => {
+  const isArticle = $("method").value === "article";
+  $("lawFields").classList.toggle("hidden", !isArticle);
+  $("charFields").classList.toggle("hidden", isArticle);
+});
+
+$("uploadBtn").addEventListener("click", () => withBusy($("uploadBtn"), "بيرفع...", async () => {
+  if (!checkProject("uploadResult")) return;
+  const file = $("file").files[0];
+  if (!file) return show("uploadResult", `<div class="status err">اختار ملف أول.</div>`);
+  const form = new FormData();
+  form.append("file", file);
+  const result = await call(`/data/upload/${projectId()}`, { method: "POST", body: form });
+  if (!result.ok) return fail("uploadResult", result);
+  $("fileId").value = result.body.file_id;
+  markDone("step1");
+  show("uploadResult", `<div class="status ok">انرفع. file_id: <span dir="ltr">${esc(result.body.file_id)}</span></div>${raw(result)}`);
+}));
+
+function processBody() {
+  const body = { file_id: $("fileId").value.trim() || null, do_reset: $("processReset").checked ? 1 : 0 };
+  if ($("method").value === "article") {
+    return { ...body, chunking_method: "article", law_name: $("lawName").value.trim() || null,
+             law_number: $("lawNumber").value.trim() || null, law_year: Number($("lawYear").value) || null };
+  }
+  return { ...body, chunking_method: "character",
+           chunk_size: Number($("chunkSize").value), overlap_size: Number($("overlapSize").value) };
+}
+
+function reportHtml(report) {
+  if (!report) return "";
+  const missing = report.sections.flatMap((s) => s.missing_numbers.map((n) => `${n} (${s.section})`));
+  const duplicates = report.sections.flatMap((s) => s.duplicates);
+  const longest = report.longest_article;
+  const unused = report.unused_headings.map((u) => `<li>سطر ${u.line}: ${esc(u.text)}</li>`).join("");
+  return `<div class="facts">
+      <div class="fact"><b>${report.articles_found}</b><span>مادة</span></div>
+      <div class="fact"><b>${report.sections.length}</b><span>جزء (section)</span></div>
+      <div class="fact"><b>${longest ? esc(longest.article_label) : "-"}</b><span>أطول مادة (${longest ? longest.characters : 0} حرف)</span></div>
+      <div class="fact"><b>${missing.length ? esc(missing.join("، ")) : "ولا شي"}</b><span>أرقام ناقصة</span></div>
+      <div class="fact"><b>${duplicates.length ? esc(duplicates.join("، ")) : "ولا شي"}</b><span>مواد مكررة</span></div>
+    </div>
+    ${unused ? `<details open><summary>أسطر بتشبه عنوان مادة وما انستعملت (تأكد منها)</summary><ul class="hits">${unused}</ul></details>` : ""}`;
+}
+
+$("processBtn").addEventListener("click", () => withBusy($("processBtn"), "بيقسّم...", async () => {
+  if (!checkProject("processResult")) return;
+  const result = await postJson(`/data/process/${projectId()}`, processBody());
+  if (!result.ok) {
+    return show("processResult", `<div class="status err">${esc(errorText(result))}</div>${reportHtml(result.body.report)}${raw(result)}`);
+  }
+  markDone("step2");
+  show("processResult", `<div class="status ok">انقسم لـ ${result.body.inserted_chunks} chunk من ${result.body.processed_files} ملف.</div>
+    ${reportHtml(result.body.report)}${raw(result)}`);
+}));
+
+$("pushBtn").addEventListener("click", () => withBusy($("pushBtn"), "بيخزّن...", async () => {
+  if (!checkProject("pushResult")) return;
+  const result = await postJson(`/nlp/index/push/${projectId()}`, { do_reset: $("pushReset").checked ? 1 : 0 });
+  if (!result.ok) return fail("pushResult", result);
+  const info = await call(`/nlp/index/info/${projectId()}`, { method: "GET" });
+  const points = info.ok && info.body.collection_info ? info.body.collection_info.points_count : "?";
+  markDone("step3");
+  show("pushResult", `<div class="status ok">انخزّن ${result.body.inserted_items_count} chunk. هلّق بالـ collection: ${points} نقطة.</div>${raw(result)}`);
+}));
+
+function hitsHtml(results) {
+  return `<ul class="hits">${(results || []).map((hit) =>
+    `<li><span class="score">${Number(hit.score).toFixed(3)}</span>${esc(hit.text)}</li>`).join("")}</ul>`;
+}
+
+$("searchBtn").addEventListener("click", () => withBusy($("searchBtn"), "بيدوّر...", async () => {
+  if (!checkProject("searchResult")) return;
+  const result = await postJson(`/nlp/index/search/${projectId()}`, { text: $("searchText").value, limit: Number($("searchLimit").value) || 3 });
+  if (!result.ok) return fail("searchResult", result);
+  markDone("step4");
+  show("searchResult", `<div class="status ok">لقى ${(result.body.results || []).length} نتيجة.</div>${hitsHtml(result.body.results)}${raw(result)}`);
+}));
+
+$("answerBtn").addEventListener("click", () => withBusy($("answerBtn"), "بيفكّر... (ممكن دقيقة)", async () => {
+  if (!checkProject("answerResult")) return;
+  const result = await postJson(`/nlp/index/answer/${projectId()}`, { text: $("answerText").value, limit: Number($("answerLimit").value) || 3 });
+  if (!result.ok) return fail("answerResult", result);
+  markDone("step5");
+  show("answerResult", `<div class="answer">${esc(result.body.answer)}</div>
+    <details><summary>الـ prompt اللي انبعت للموديل</summary><pre style="direction:rtl;text-align:right;white-space:pre-wrap">${esc(result.body.full_prompt)}</pre></details>${raw(result)}`);
+}));
+
+$("searchText").addEventListener("input", () => { $("answerText").value = $("searchText").value; });
+checkHealth();
+</script>
+</body>
+</html>
