@@ -63,3 +63,7 @@ EMBEDDING_MAX_CHARACTERS = 1500
 # Characters shared between the parts of one long article.
 ARTICLE_PART_OVERLAP_CHARACTERS = 100
 LAW_TEXT_MAX_LENGTH = 200
+
+# Small demo page (src/ui/index.html) served by the app at this path.
+UI_PATH_PREFIX = "/ui"
+UI_DIRECTORY_NAME = "ui"

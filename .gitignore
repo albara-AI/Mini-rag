@@ -232,3 +232,13 @@ __marimo__/
 # Claude loop harness (local only: CLAUDE.md, SPECS.md, docs, prompt, loop.sh, logs, tasks)
 claude-harness/
 /CLAUDE.md
+
+# Claude Code (local settings, memory, worktrees, any CLAUDE file)
+.claude/
+CLAUDE.local.md
+**/CLAUDE.md
+*claude*.md
+.mcp.json
+
+# Tests (kept locally, not pushed)
+tests/

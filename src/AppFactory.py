@@ -1,12 +1,16 @@
 """Application factory: builds the FastAPI app, its middleware, DB lifecycle hooks and routes."""
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response, status
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 
 from src.helpers.config import get_settings
-from src.helpers.Constants import BYTES_PER_MB, MULTIPART_OVERHEAD_BYTES, UPLOAD_PATH_PREFIX
+from src.helpers.Constants import (
+    BYTES_PER_MB, MULTIPART_OVERHEAD_BYTES, UI_DIRECTORY_NAME, UI_PATH_PREFIX, UPLOAD_PATH_PREFIX,
+)
 from src.models import ResponseSignal
 from src.routes import base, data, nlp
 from src.stores.llm.LLMInterface import LLMInterface
@@ -66,7 +70,7 @@ class MiniRagApp(FastAPI):
 def create_app() -> MiniRagApp:
     """
     Purpose: Build a new FastAPI app with the upload-size middleware, startup/shutdown hooks
-             (Mongo, LLM and vector DB clients) and all routes.
+             (Mongo, LLM and vector DB clients), all routes and the demo page at /ui.
     Returns:
         The configured FastAPI application.
     """
@@ -134,4 +138,6 @@ def create_app() -> MiniRagApp:
     app.include_router(base.base_router)
     app.include_router(data.data_router)
     app.include_router(nlp.nlp_router)
+    # The demo page calls the API from the same origin, so no CORS setup is needed.
+    app.mount(UI_PATH_PREFIX, StaticFiles(directory=Path(__file__).parent / UI_DIRECTORY_NAME, html=True), name="ui")
     return app
