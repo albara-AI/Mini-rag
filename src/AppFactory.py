@@ -74,7 +74,9 @@ def create_app() -> SmallLawRagApp:
     Returns:
         The configured FastAPI application.
     """
-    app = SmallLawRagApp()
+    settings = get_settings()
+    # The /docs page shows the project name and version from .env (APP_NAME, APP_VERSION).
+    app = SmallLawRagApp(title=settings.APP_NAME, version=settings.APP_VERSION)
     app.middleware("http")(reject_oversized_upload)
 
     @app.on_event("startup")
