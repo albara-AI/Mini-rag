@@ -1,4 +1,4 @@
-# Mini-RAG: AI lawyer for Qatar
+# small-law-rag: AI lawyer for Qatar
 
 A RAG app (FastAPI) that answers questions from documents you upload. Law files can be split **by article**, so every
 chunk knows which law and article it came from. Built step by step following the
@@ -20,8 +20,8 @@ upload file → process (chunks → MongoDB) → push (Cohere embeddings → Qdr
 ## 1. Get the code and install
 
 ```bash
-git clone git@github.com:albara-AI/Mini-rag.git
-cd Mini-rag
+git clone git@github.com:albara-AI/small-law-rag.git
+cd small-law-rag
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
@@ -61,14 +61,14 @@ cp .env.example .env
 Fill it in. A working local setup:
 
 ```ini
-APP_NAME="Mini-RAG"
+APP_NAME="small-law-rag"
 APP_VERSION="0.1"
 FILE_ALLOWED_TYPES=["text/plain", "application/pdf"]
 FILE_MAX_SIZE=10
 FILE_DEFAULT_CHUNK_SIZE=512000
 
 MONGODB_URL="mongodb://<user>:<password>@localhost:27017/?authSource=admin"   # same user/password as docker/.env
-MONGODB_DATABASE="mini-rag"
+MONGODB_DATABASE="small-law-rag"
 
 GENERATION_BACKEND=OPENAI
 EMBEDDING_BACKEND=COHERE

@@ -53,7 +53,7 @@ async def reject_oversized_upload(request: Request, call_next: Callable[[Request
     return await call_next(request)
 
 
-class MiniRagApp(FastAPI):
+class SmallLawRagApp(FastAPI):
     """
     Purpose: FastAPI app that declares the clients set at startup: Mongo, LLM (generation, embedding),
              vector DB and the prompt TemplateParser.
@@ -67,14 +67,14 @@ class MiniRagApp(FastAPI):
     template_parser: TemplateParser
 
 
-def create_app() -> MiniRagApp:
+def create_app() -> SmallLawRagApp:
     """
     Purpose: Build a new FastAPI app with the upload-size middleware, startup/shutdown hooks
              (Mongo, LLM and vector DB clients), all routes and the demo page at /ui.
     Returns:
         The configured FastAPI application.
     """
-    app = MiniRagApp()
+    app = SmallLawRagApp()
     app.middleware("http")(reject_oversized_upload)
 
     @app.on_event("startup")
