@@ -4,7 +4,9 @@ from fastapi.responses import JSONResponse
 from src.helpers.config import get_settings, Settings
 from src.helpers.Constants import DATA_ROUTE_PREFIX
 from src.controllers import DataController, ProcessController
-from src.controllers.ProcessController import ProcessOptions
+from src.controllers.LawArticleChunker import LawInfo
+from src.controllers.ProcessController import ProcessOptions, ProcessResult
+from src.models.enums.ChunkingMethodEnum import ChunkingMethodEnum
 from .schemes.data import ProcessRequest
 
 
@@ -75,23 +77,56 @@ async def process_endpoint(request: Request, process_request: ProcessRequest, pr
         process_request: body with file_id (optional), chunk_size, overlap_size and do_reset.
         project_id: alphanumeric project id from the URL (validated by validate_project_id).
     Returns:
-        200 {"signal", "inserted_chunks", "processed_files"} on success (unreadable files are skipped);
-        400 {"signal"}: no_file_found_with_this_id, not_found_files, or processing_failed for a file with no text.
+        200 {"signal", "inserted_chunks", "processed_files"} on success (unreadable files are skipped),
+        plus "report" for chunking_method "article";
+        400 {"signal"}: no_file_found_with_this_id, not_found_files, processing_failed for a file with no text,
+        or law_articles_not_found (+ "report") when an article-method file has no heading.
     """
     options = ProcessOptions(
         file_id=process_request.file_id,
         chunk_size=process_request.chunk_size,
         overlap_size=process_request.overlap_size,
         do_reset=process_request.do_reset,
+        chunking_method=process_request.chunking_method,
+        law=build_law_info(process_request=process_request),
     )
     result = await ProcessController(project_id=project_id).process_project_file(
         db_client=request.app.db_client, options=options
     )
     if not result.is_success:
-        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"signal": result.signal})
+        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content=with_report({"signal": result.signal}, result))
 
-    return JSONResponse(content={
+    return JSONResponse(content=with_report({
         "signal": result.signal,
         "inserted_chunks": result.inserted_chunks,
         "processed_files": result.processed_files,
-    })
+    }, result))
+
+
+def build_law_info(process_request: ProcessRequest) -> LawInfo | None:
+    """
+    Purpose: Collect the law fields of an article-method request (the schema already checked they are set).
+    Args:
+        process_request: validated /process body.
+    Returns:
+        LawInfo for chunking_method "article", otherwise None.
+    """
+    if process_request.chunking_method != ChunkingMethodEnum.ARTICLE:
+        return None
+    return LawInfo(
+        law_name=str(process_request.law_name),
+        law_number=str(process_request.law_number),
+        law_year=int(process_request.law_year or 0),
+    )
+
+
+def with_report(content: dict, result: ProcessResult) -> dict:
+    """
+    Purpose: Add the article chunking report to a /process response; character chunking responses stay as before.
+    Args:
+        content: response body without the report.
+        result: process outcome.
+    Returns:
+        content, plus "report" when the article method produced one.
+    """
+    return content if result.report is None else {**content, "report": result.report}

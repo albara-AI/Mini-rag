@@ -1,8 +1,9 @@
 """Process controller: load a project's stored file, split it into chunks and store them."""
 from dataclasses import dataclass
-from typing import cast
+from typing import Any, cast
 
 from .BaseController import BaseController
+from .LawArticleChunker import LawArticleChunker, LawChunkingResult, LawInfo
 from .ProjectController import ProjectController
 from src.helpers.config import Settings
 import logging
@@ -11,8 +12,10 @@ from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader    
 from src.models import ProcessingEnum
 from src.helpers.Constants import (
-    DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, LOGGER_NAME, RESET_CHUNKS_FLAG, TEXT_FILE_ENCODING,
+    DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, EMBEDDING_MAX_CHARACTERS, LOGGER_NAME, RESET_CHUNKS_FLAG,
+    TEXT_FILE_ENCODING,
 )
+from src.models.enums.ChunkingMethodEnum import ChunkingMethodEnum
 from src.models import ResponseSignal
 from src.models.AssetModel import AssetModel
 from src.models.ChunkModel import ChunkModel
@@ -31,13 +34,15 @@ logger = logging.getLogger(LOGGER_NAME)
 class ProcessOptions:
     """
     Purpose: What to process and how, independent of the HTTP request schema.
-    file_id None means every file asset of the project.
+    file_id None means every file asset of the project. law is set only for the article method.
     """
 
     file_id: str | None = None
     chunk_size: int = DEFAULT_CHUNK_SIZE
     overlap_size: int = DEFAULT_OVERLAP_SIZE
     do_reset: int = 0
+    chunking_method: ChunkingMethodEnum = ChunkingMethodEnum.CHARACTER
+    law: LawInfo | None = None
 
 
 @dataclass
@@ -50,6 +55,19 @@ class ProcessResult:
     signal: str
     inserted_chunks: int | None = None
     processed_files: int | None = None
+    report: dict[str, Any] | None = None
+
+
+@dataclass
+class FilesChunks:
+    """
+    Purpose: Chunk records of all processed files, or the reason chunking failed.
+    """
+
+    records: list[DataChunk]
+    processed_files: int = 0
+    failure_signal: str | None = None
+    report: dict[str, Any] | None = None
 
 
 class ProcessController(BaseController):
@@ -199,21 +217,22 @@ class ProcessController(BaseController):
         if not project_files:
             return ProcessResult(is_success=False, signal=ResponseSignal.NO_FILES_ERROR.value)
 
-        records, processed_files = self.chunk_project_files(
+        files_chunks = self.chunk_project_files(
             project_files=project_files, project_object_id=project_object_id, options=options
         )
-        if records is None:
-            return ProcessResult(is_success=False, signal=ResponseSignal.PROCESSING_FAILED.value)
+        if files_chunks.failure_signal:
+            return ProcessResult(is_success=False, signal=files_chunks.failure_signal, report=files_chunks.report)
 
         chunk_repository = await ChunkModel.create_instance(db_client=db_client)
         # Reset only once every file chunked fine, so a failed run keeps the old chunks (B4).
         if options.do_reset == RESET_CHUNKS_FLAG:
             await chunk_repository.delete_chunks_by_project_id(project_id=project_object_id)
 
-        inserted_chunks = await chunk_repository.insert_many_chunks(chunks=records)
+        inserted_chunks = await chunk_repository.insert_many_chunks(chunks=files_chunks.records)
         return ProcessResult(
             is_success=True, signal=ResponseSignal.PROCESSING_SUCCESS.value,
-            inserted_chunks=inserted_chunks, processed_files=processed_files,
+            inserted_chunks=inserted_chunks, processed_files=files_chunks.processed_files,
+            report=files_chunks.report,
         )
 
     async def get_project_files(self, db_client: AsyncIOMotorDatabase, project_object_id: ObjectId,
@@ -241,37 +260,87 @@ class ProcessController(BaseController):
         return {cast(ObjectId, asset.id): asset.asset_name for asset in assets}
 
     def chunk_project_files(self, project_files: dict[ObjectId, str], project_object_id: ObjectId,
-                            options: ProcessOptions) -> tuple[list[DataChunk] | None, int]:
+                            options: ProcessOptions) -> FilesChunks:
         """
         Purpose: Chunk every file; a file that cannot be loaded is logged and skipped (like the course).
         Args:
             project_files: {asset_id: file_id} from get_project_files.
             project_object_id: Mongo id of the project.
-            options: chunk sizes.
+            options: chunking method, chunk sizes and law info.
         Returns:
-            (chunk records of all files, number of processed files); records is None when a loaded
-            file gives no chunks (empty text).
+            FilesChunks with every file's records; failure_signal is processing_failed when a loaded file
+            gives no chunks, or law_articles_not_found when an article-method file has no heading.
         """
-        records: list[DataChunk] = []
-        processed_files = 0
+        result = FilesChunks(records=[])
         for asset_id, file_id in project_files.items():
             file_content = self.get_file_content(file_id=file_id)
             if file_content is None:
                 logger.error(f"Error while processing file: {file_id}")
                 continue
 
-            file_chunks = self.process_file_contents(
-                file_content=file_content, file_id=file_id,
-                chunk_size=options.chunk_size, overlap_size=options.overlap_size,
-            )
+            file_chunks, result.report = self.split_file(file_content=file_content, file_id=file_id, options=options)
             if not file_chunks:
-                return None, processed_files
+                result.failure_signal = self.empty_chunks_signal(options=options)
+                return result
 
-            records.extend(self.build_chunk_records(
+            result.records.extend(self.build_chunk_records(
                 file_chunks=file_chunks, project_object_id=project_object_id, asset_object_id=asset_id
             ))
-            processed_files += 1
-        return records, processed_files
+            result.processed_files += 1
+        return result
+
+    def split_file(self, file_content: list[Document], file_id: str,
+                   options: ProcessOptions) -> tuple[list[Document], dict[str, Any] | None]:
+        """
+        Purpose: Split one loaded file with the chosen method.
+        Args:
+            file_content: documents returned by get_file_content.
+            file_id: stored file name.
+            options: chunking method, chunk sizes and law info.
+        Returns:
+            (chunks, report); report is None for the character method.
+        """
+        if options.chunking_method == ChunkingMethodEnum.ARTICLE and options.law is not None:
+            result = self.process_law_file_contents(file_content=file_content, law=options.law)
+            return result.chunks, result.report
+        chunks = self.process_file_contents(
+            file_content=file_content, file_id=file_id,
+            chunk_size=options.chunk_size, overlap_size=options.overlap_size,
+        )
+        return chunks, None
+
+    def process_law_file_contents(self, file_content: list[Document], law: LawInfo) -> LawChunkingResult:
+        """
+        Purpose: Split a law file by article, keeping every chunk under the embedding limit.
+        Args:
+            file_content: documents returned by get_file_content (PDF pages are joined first).
+            law: law name, number and year from the request.
+        Returns:
+            LawChunkingResult (chunks + report).
+        """
+        text = "\n".join(document.page_content for document in file_content)
+        return LawArticleChunker(max_characters=self.article_max_characters()).split(text=text, law=law)
+
+    def article_max_characters(self) -> int:
+        """
+        Purpose: Longest article chunk: the embedding limit, or less if the provider cuts input earlier.
+        Returns:
+            min(EMBEDDING_MAX_CHARACTERS, DEFAULT_INPUT_MAX_CHARACTERS when it is set).
+        """
+        provider_limit = self.app_settings.DEFAULT_INPUT_MAX_CHARACTERS
+        return min(EMBEDDING_MAX_CHARACTERS, provider_limit) if provider_limit else EMBEDDING_MAX_CHARACTERS
+
+    def empty_chunks_signal(self, options: ProcessOptions) -> str:
+        """
+        Purpose: Pick the error for a file that gave no chunks; article mode never falls back to characters.
+        Args:
+            options: the process options.
+        Returns:
+            law_articles_not_found for the article method, otherwise processing_failed.
+        """
+        if options.chunking_method == ChunkingMethodEnum.ARTICLE:
+            return ResponseSignal.LAW_ARTICLES_NOT_FOUND.value
+        return ResponseSignal.PROCESSING_FAILED.value
 
     def build_chunk_records(self, file_chunks: list[Document], project_object_id: ObjectId,
                             asset_object_id: ObjectId | None = None) -> list[DataChunk]:
