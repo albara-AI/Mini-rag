@@ -124,7 +124,7 @@ class NLPController(BaseController):
             }) or ""
             for index, document in enumerate(retrieved_documents)
         ])
-        footer_prompt = self.template_parser.get("rag", "footer_prompt")
+        footer_prompt = self.template_parser.get("rag", "footer_prompt", {"query": query})
 
         chat_history = [
             self.generation_client.construct_prompt(
@@ -133,7 +133,7 @@ class NLPController(BaseController):
             )
         ]
 
-        # Like the course: the prompt holds the documents and the footer only, not the user's query.
+        # The footer carries the user's query, so the LLM sees the documents and then the question.
         full_prompt = "\n\n".join([documents_prompts, footer_prompt or ""])
 
         answer = self.generation_client.generate_text(prompt=full_prompt, chat_history=chat_history)

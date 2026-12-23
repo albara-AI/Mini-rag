@@ -29,11 +29,11 @@ async def index_project(request: Request, push_request: PushRequest,
             content={"signal": ResponseSignal.PROJECT_NOT_FOUND_ERROR.value},
         )
 
-    # Like the course: built without template_parser, so this raises TypeError (500). Kept on purpose (TD-012).
-    nlp_controller = NLPController(  # pyright: ignore[reportCallIssue]
+    nlp_controller = NLPController(
         vectordb_client=request.app.vectordb_client,
         generation_client=request.app.generation_client,
         embedding_client=request.app.embedding_client,
+        template_parser=request.app.template_parser,
     )
 
     has_records = True
@@ -86,11 +86,11 @@ async def get_project_index_info(request: Request,
 
     project = await NLPController.get_project(db_client=request.app.db_client, project_id=project_id)
 
-    # Like the course: built without template_parser, so this raises TypeError (500). Kept on purpose (TD-012).
-    nlp_controller = NLPController(  # pyright: ignore[reportCallIssue]
+    nlp_controller = NLPController(
         vectordb_client=request.app.vectordb_client,
         generation_client=request.app.generation_client,
         embedding_client=request.app.embedding_client,
+        template_parser=request.app.template_parser,
     )
 
     collection_info = nlp_controller.get_vector_db_collection_info(project=project)

@@ -25,9 +25,10 @@ class OpenAIProvider(LLMInterface):
         self.embedding_size = None
         self.enums = OpenAIEnums
 
+        # An empty OPENAI_API_URL means the official API; otherwise any OpenAI-compatible server (e.g. Ollama over ngrok).
         self.client = OpenAI(
             api_key=self.api_key,
-            base_url=self.api_url,
+            base_url=self.api_url if self.api_url else None,
         )
 
         self.logger = logging.getLogger(__name__)
