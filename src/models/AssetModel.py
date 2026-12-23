@@ -1,4 +1,6 @@
 """Asset repository: CRUD for the assets collection (uploaded files)."""
+from bson.objectid import ObjectId
+
 from .BaseDataModel import BaseDataModel
 from .db_schemes.asset import Asset
 from .enums.DataBaseEnum import DataBaseEnum
@@ -26,3 +28,33 @@ class AssetModel(BaseDataModel):
         )
         asset.id = result.inserted_id
         return asset
+
+    async def get_all_project_assets(self, asset_project_id: ObjectId, asset_type: str) -> list[Asset]:
+        """
+        Purpose: List every asset of one type (e.g. "file") that belongs to a project.
+        Args:
+            asset_project_id: Mongo id of the project.
+            asset_type: AssetTypeEnum value to keep.
+        Returns:
+            The matching assets; an empty list when there are none.
+        """
+        records = await self.collection.find({
+            "asset_project_id": asset_project_id,
+            "asset_type": asset_type,
+        }).to_list(length=None)
+        return [Asset(**record) for record in records]
+
+    async def get_asset_record(self, asset_project_id: ObjectId, asset_name: str) -> Asset | None:
+        """
+        Purpose: Find one asset of a project by its stored name (the file_id returned by upload).
+        Args:
+            asset_project_id: Mongo id of the project.
+            asset_name: stored file name.
+        Returns:
+            The asset, or None when the project has no asset with that name.
+        """
+        record = await self.collection.find_one({
+            "asset_project_id": asset_project_id,
+            "asset_name": asset_name,
+        })
+        return Asset(**record) if record else None

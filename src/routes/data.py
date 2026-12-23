@@ -68,19 +68,19 @@ async def upload_file(request : Request, file : UploadFile, project_id : str = D
 @data_router.post("/process/{project_id}")
 async def process_endpoint(request: Request, process_request: ProcessRequest, project_id: str = Depends(validate_project_id)) -> JSONResponse:
     """
-    Purpose: POST /api/v1/data/process/{project_id} - split one stored file into chunks and save them,
+    Purpose: POST /api/v1/data/process/{project_id} - split one stored file (or all of them) into chunks and save them,
              optionally replacing the project's existing chunks.
     Args:
         request: current request (gives access to app.db_client).
-        process_request: body with file_id, chunck_size, overlap_size and do_reset.
+        process_request: body with file_id (optional), chunk_size, overlap_size and do_reset.
         project_id: alphanumeric project id from the URL (validated by validate_project_id).
     Returns:
-        200 {"signal", "inserted_chunks"} on success;
-        400 {"signal": "processing failed"} for unsafe/unsupported files or empty results.
+        200 {"signal", "inserted_chunks", "processed_files"} on success (unreadable files are skipped);
+        400 {"signal"}: no_file_found_with_this_id, not_found_files, or processing_failed for a file with no text.
     """
     options = ProcessOptions(
         file_id=process_request.file_id,
-        chunk_size=process_request.chunck_size,
+        chunk_size=process_request.chunk_size,
         overlap_size=process_request.overlap_size,
         do_reset=process_request.do_reset,
     )
@@ -90,4 +90,8 @@ async def process_endpoint(request: Request, process_request: ProcessRequest, pr
     if not result.is_success:
         return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"signal": result.signal})
 
-    return JSONResponse(content={"signal": result.signal, "inserted_chunks": result.inserted_chunks})
+    return JSONResponse(content={
+        "signal": result.signal,
+        "inserted_chunks": result.inserted_chunks,
+        "processed_files": result.processed_files,
+    })

@@ -17,6 +17,8 @@ class DataChunk(BaseModel):
     chunk_metadata: dict
     chunk_order: int = Field(..., gt=0)
     chunk_project_id: ObjectId
+    # Optional so chunks stored before it existed still load; /process always sets it for new chunks.
+    chunk_asset_id: Optional[ObjectId] = None
     
     
     @classmethod

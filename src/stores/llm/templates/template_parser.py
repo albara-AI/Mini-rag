@@ -2,6 +2,7 @@
 import importlib
 import os
 from string import Template
+from types import ModuleType
 
 LOCALES_PACKAGE = "src.stores.llm.templates.locales"
 
@@ -45,25 +46,47 @@ class TemplateParser:
 
     def get(self, group: str, key: str, variables: dict | None = None) -> str | None:
         """
-        Purpose: Read one template and fill its $placeholders.
+        Purpose: Read one template and fill its $placeholders. Like the course, a group file missing
+                 in the current language is read from default_language.
         Args:
             group: template file name without .py, e.g. "rag".
             key: Template variable inside that file, e.g. "system_prompt".
             variables: values for the template's $placeholders.
         Returns:
-            The filled text, or None if the group file or the key does not exist.
+            The filled text, or None if the group file exists in neither language
+            or the attribute is not a Template.
         Raises:
+            AttributeError: if the group file has no such key (like the course).
             KeyError: if the template needs a variable that was not given.
         """
         if not group or not key or not group.isidentifier():
             return None
 
-        try:
-            module = importlib.import_module(f"{LOCALES_PACKAGE}.{self.language}.{group}")
-        except ModuleNotFoundError:
+        module = self.load_group(group=group, language=self.language)
+        if module is None:
+            module = self.load_group(group=group, language=self.default_language)
+        if module is None:
             return None
 
-        template = getattr(module, key, None)
+        template = getattr(module, key)
         if not isinstance(template, Template):
             return None
         return template.substitute(variables or {})
+
+    def load_group(self, group: str, language: str) -> ModuleType | None:
+        """
+        Purpose: Import one template file (group) of one language.
+        Args:
+            group: template file name without .py.
+            language: language folder name.
+        Returns:
+            The imported module, or None when that language has no such file.
+        """
+        module_name = f"{LOCALES_PACKAGE}.{language}.{group}"
+        try:
+            return importlib.import_module(module_name)
+        except ModuleNotFoundError as error:
+            # Only "this file does not exist" means fallback; a broken import inside the file must still fail.
+            if error.name != module_name:
+                raise
+            return None

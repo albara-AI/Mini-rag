@@ -54,7 +54,10 @@ class CoHereProvider(LLMInterface):
 
         if chat_history is None:
             chat_history = []
-        
+
+        max_output_tokens = max_output_tokens if max_output_tokens else self.default_generation_max_output_tokens
+        temperature = temperature if temperature else self.default_generation_temperature
+
         response = self.client.chat(
             model=self.generation_model_id,
             chat_history=chat_history,

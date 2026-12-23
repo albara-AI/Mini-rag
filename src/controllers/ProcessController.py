@@ -5,28 +5,36 @@ from typing import cast
 from .BaseController import BaseController
 from .ProjectController import ProjectController
 from src.helpers.config import Settings
-import os 
+import logging
+import os
 from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader    
 from src.models import ProcessingEnum
-from src.helpers.Constants import DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, RESET_CHUNKS_FLAG, TEXT_FILE_ENCODING
+from src.helpers.Constants import (
+    DEFAULT_CHUNK_SIZE, DEFAULT_OVERLAP_SIZE, LOGGER_NAME, RESET_CHUNKS_FLAG, TEXT_FILE_ENCODING,
+)
 from src.models import ResponseSignal
+from src.models.AssetModel import AssetModel
 from src.models.ChunkModel import ChunkModel
 from src.models.db_schemes.data_chunk import DataChunk
+from src.models.enums.AssetTypeEnum import AssetTypeEnum
 from src.models.ProjectModel import ProjectModel
 from bson.objectid import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+logger = logging.getLogger(LOGGER_NAME)
+
 
 @dataclass
 class ProcessOptions:
     """
     Purpose: What to process and how, independent of the HTTP request schema.
+    file_id None means every file asset of the project.
     """
 
-    file_id: str
+    file_id: str | None = None
     chunk_size: int = DEFAULT_CHUNK_SIZE
     overlap_size: int = DEFAULT_OVERLAP_SIZE
     do_reset: int = 0
@@ -41,6 +49,7 @@ class ProcessResult:
     is_success: bool
     signal: str
     inserted_chunks: int | None = None
+    processed_files: int | None = None
 
 
 class ProcessController(BaseController):
@@ -97,9 +106,8 @@ class ProcessController(BaseController):
         Args:
             file_id: stored file name inside the project folder.
         Returns:
-            TextLoader for .txt, PyMuPDFLoader for .pdf, or None for unsafe ids and unsupported types.
-        Raises:
-            ValueError: from PyMuPDFLoader when the PDF path does not exist.
+            TextLoader for .txt, PyMuPDFLoader for .pdf, or None for unsafe ids, missing files
+            and unsupported types (like the course, the caller skips them).
         """
         if not self.is_safe_file_id(file_id=file_id):
             return None
@@ -109,7 +117,10 @@ class ProcessController(BaseController):
             self.project_path,
             file_id
         )
-        
+
+        if not os.path.exists(file_path):
+            return None
+
         if file_ex == ProcessingEnum.TXT.value:
             # utf-8 is required so Arabic and mixed Arabic/English text files decode correctly.
             return TextLoader(file_path, encoding=TEXT_FILE_ENCODING)
@@ -124,9 +135,7 @@ class ProcessController(BaseController):
         Args:
             file_id: stored file name inside the project folder.
         Returns:
-            List of documents, or None when no loader applies.
-        Raises:
-            Exception: loader errors (e.g. missing .txt file) propagate to the caller.
+            List of documents, or None when no loader applies (unsafe, missing or unsupported file).
         """
         loader = self.get_file_lodder(file_id)
         
@@ -170,50 +179,108 @@ class ProcessController(BaseController):
 
     async def process_project_file(self, db_client: AsyncIOMotorDatabase, options: ProcessOptions) -> ProcessResult:
         """
-        Purpose: Full process use case - ensure the project, chunk one stored file and save the chunks.
+        Purpose: Full process use case like the course - pick the project's file(s), chunk them and save the chunks.
         Args:
             db_client: Mongo database handle.
-            options: file id, chunk sizes and reset flag.
+            options: file id (None = all project files), chunk sizes and reset flag.
         Returns:
-            ProcessResult with the inserted chunk count, or is_success False with "processing failed".
-        Raises:
-            Exception: loader errors for missing files propagate (the API answers 500, as before).
+            ProcessResult with inserted_chunks and processed_files, or is_success False with
+            no_file_found_with_this_id, not_found_files or processing_failed.
         """
         project_repository = await ProjectModel.create_instance(db_client=db_client)
         project = await project_repository.get_project_or_create_one(project_id=self.project_id)
-
-        file_content = self.get_file_content(file_id=options.file_id)
-        if file_content is None:
-            return ProcessResult(is_success=False, signal=ResponseSignal.PROCESSING_FAILED.value)
-
-        file_chunks = self.process_file_contents(
-            file_content=file_content,
-            file_id=options.file_id,
-            chunk_size=options.chunk_size,
-            overlap_size=options.overlap_size,
-        )
-        chunk_repository = await ChunkModel.create_instance(db_client=db_client)
-        if not file_chunks:
-            return ProcessResult(is_success=False, signal=ResponseSignal.PROCESSING_FAILED.value)
-
         project_object_id = cast(ObjectId, project.id)
-        # do_reset is an int flag in the API (0/1), so only the exact value 1 clears old chunks.
+
+        project_files = await self.get_project_files(
+            db_client=db_client, project_object_id=project_object_id, file_id=options.file_id
+        )
+        if project_files is None:
+            return ProcessResult(is_success=False, signal=ResponseSignal.FILE_ID_ERROR.value)
+        if not project_files:
+            return ProcessResult(is_success=False, signal=ResponseSignal.NO_FILES_ERROR.value)
+
+        records, processed_files = self.chunk_project_files(
+            project_files=project_files, project_object_id=project_object_id, options=options
+        )
+        if records is None:
+            return ProcessResult(is_success=False, signal=ResponseSignal.PROCESSING_FAILED.value)
+
+        chunk_repository = await ChunkModel.create_instance(db_client=db_client)
+        # Reset only once every file chunked fine, so a failed run keeps the old chunks (B4).
         if options.do_reset == RESET_CHUNKS_FLAG:
             await chunk_repository.delete_chunks_by_project_id(project_id=project_object_id)
 
-        inserted_chunks = await chunk_repository.insert_many_chunks(
-            chunks=self.build_chunk_records(file_chunks=file_chunks, project_object_id=project_object_id)
-        )
+        inserted_chunks = await chunk_repository.insert_many_chunks(chunks=records)
         return ProcessResult(
-            is_success=True, signal=ResponseSignal.PROCESSING_SUCCESS.value, inserted_chunks=inserted_chunks
+            is_success=True, signal=ResponseSignal.PROCESSING_SUCCESS.value,
+            inserted_chunks=inserted_chunks, processed_files=processed_files,
         )
 
-    def build_chunk_records(self, file_chunks: list[Document], project_object_id: ObjectId) -> list[DataChunk]:
+    async def get_project_files(self, db_client: AsyncIOMotorDatabase, project_object_id: ObjectId,
+                                file_id: str | None) -> dict[ObjectId, str] | None:
         """
-        Purpose: Turn splitter output into DataChunk records numbered from 1.
+        Purpose: Map asset id -> stored file name for the file(s) to process.
+        Args:
+            db_client: Mongo database handle.
+            project_object_id: Mongo id of the project.
+            file_id: one stored file name, or None for every file asset of the project.
+        Returns:
+            {asset_id: file_id}; None when file_id is given but the project has no such asset;
+            an empty dict when the project has no files.
+        """
+        asset_repository = await AssetModel.create_instance(db_client=db_client)
+        if file_id:
+            asset = await asset_repository.get_asset_record(asset_project_id=project_object_id, asset_name=file_id)
+            if asset is None:
+                return None
+            return {cast(ObjectId, asset.id): asset.asset_name}
+
+        assets = await asset_repository.get_all_project_assets(
+            asset_project_id=project_object_id, asset_type=AssetTypeEnum.FILE.value
+        )
+        return {cast(ObjectId, asset.id): asset.asset_name for asset in assets}
+
+    def chunk_project_files(self, project_files: dict[ObjectId, str], project_object_id: ObjectId,
+                            options: ProcessOptions) -> tuple[list[DataChunk] | None, int]:
+        """
+        Purpose: Chunk every file; a file that cannot be loaded is logged and skipped (like the course).
+        Args:
+            project_files: {asset_id: file_id} from get_project_files.
+            project_object_id: Mongo id of the project.
+            options: chunk sizes.
+        Returns:
+            (chunk records of all files, number of processed files); records is None when a loaded
+            file gives no chunks (empty text).
+        """
+        records: list[DataChunk] = []
+        processed_files = 0
+        for asset_id, file_id in project_files.items():
+            file_content = self.get_file_content(file_id=file_id)
+            if file_content is None:
+                logger.error(f"Error while processing file: {file_id}")
+                continue
+
+            file_chunks = self.process_file_contents(
+                file_content=file_content, file_id=file_id,
+                chunk_size=options.chunk_size, overlap_size=options.overlap_size,
+            )
+            if not file_chunks:
+                return None, processed_files
+
+            records.extend(self.build_chunk_records(
+                file_chunks=file_chunks, project_object_id=project_object_id, asset_object_id=asset_id
+            ))
+            processed_files += 1
+        return records, processed_files
+
+    def build_chunk_records(self, file_chunks: list[Document], project_object_id: ObjectId,
+                            asset_object_id: ObjectId | None = None) -> list[DataChunk]:
+        """
+        Purpose: Turn splitter output into DataChunk records numbered from 1 (per file, like the course).
         Args:
             file_chunks: chunks returned by process_file_contents.
             project_object_id: Mongo id of the owning project.
+            asset_object_id: Mongo id of the file asset the chunks come from.
         Returns:
             DataChunk list in the same order as file_chunks.
         """
@@ -223,6 +290,7 @@ class ProcessController(BaseController):
                 chunk_metadata=chunk.metadata,
                 chunk_order=order,
                 chunk_project_id=project_object_id,
+                chunk_asset_id=asset_object_id,
             )
             for order, chunk in enumerate(file_chunks, start=1)
         ]
